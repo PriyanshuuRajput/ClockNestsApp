@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+    x:Class="MVVM.Views.Account.Login"
+    BackgroundColor="#0d2a4559"
+    NavigationPage.HasNavigationBar="False">
+    
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="25">
+
+            <HorizontalStackLayout Spacing="12"
+                                   VerticalOptions="Center">
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#48D9F5" Offset="0.0" />
+                            <GradientStop Color="#25B7DC" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+
+                    <Image WidthRequest="27" HeightRequest="27">
+                        <Image.Source>
+                            <FontImageSource
+                                Glyph="{x:Static icons:FontAwesomeSolid.Cloud}"
+                                FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                Color="#063452"
+                                Size="27" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+
+                <Label Text="ClockNests"
+                       FontSize="28"
+                       TextColor="#EAF3F8"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+          <!--  <VerticalStackLayout Spacing="8">
+                <Label Text="Welcome back!"
+                       FontSize="30"
+                       FontAttributes="Bold"
+                       TextColor="#EAF3F8" />
+
+                <Label Text="Sign in to your account and continue managing your workforce."
+                       FontSize="14"
+                       TextColor="#B7CDDC" />
+            </VerticalStackLayout> -->
+
+            <Border BackgroundColor="White"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="22"
+                    Margin="0,4,0,0">
+
+                <VerticalStackLayout Spacing="16">
+
+                    <Label Text="CONSOLE ACCESS"
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           TextColor="#1899B5" />
+
+                    <Label Text="Login to your account"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="#0F172A" />
+
+                    <Label Text="Enter your credentials to access your account."
+                           FontSize="14"
+                           TextColor="#6E7A89" />
+
+                    <Label Text="Username or e-mail *"
+                           FontAttributes="Bold"
+                           TextColor="#172436" />
+                    <Border Stroke="#CBD5E1"
+                            StrokeThickness="1"
+                            BackgroundColor="#FFFFFF"
+                            StrokeShape="RoundRectangle 8">
+                        
+                        <Entry x:Name="UsernameEntry"
+                           Text="{Binding Username}"
+                           Placeholder="name@company.com"
+                           Keyboard="Email"
+                           ClearButtonVisibility="WhileEditing"
+                           BackgroundColor="#F7F9FB"
+                           TextColor="#172338"
+                           PlaceholderColor="#94A6BC"
+                           HeightRequest="40" />
+                        
+                    </Border>
+
+                    <Label Text="Password *"
+                           FontAttributes="Bold"
+                           TextColor="#25344A" />
+                    <Border Stroke="#CBD5E1"
+                            StrokeThickness="1"
+                            BackgroundColor="#FFFFFF"
+                            StrokeShape="RoundRectangle 8">
+                        
+                        <Entry x:Name="PasswordEntry"
+                           Text="{Binding Password}"
+                           Placeholder="Enter password"
+                           IsPassword="True"
+                           BackgroundColor="#F7F9FB"
+                           TextColor="#172338"
+                           PlaceholderColor="#94A6BC"
+                           HeightRequest="40" />
+                        
+                    </Border>
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="#D93045"
+                           FontSize="13"
+                           IsVisible="{Binding HasError}" />
+                    
+                    <Label Text="{Binding SuccessMessage}"
+                           TextColor="Green"
+                           FontSize="13"
+                           IsVisible="{Binding HasSuccess}" />
+
+                    <Label Text="Forgot password?"
+                           TextColor="#159DB8"
+                           HorizontalOptions="End">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Tapped="ForgotPassword" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <Button Text="Sign in"
+                            x:Name="SignInButton"
+                            Clicked="SignIn"
+                            IsEnabled="True"
+                            BackgroundColor="#1899B5"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="50" />
+
+                    <Grid ColumnDefinitions="*,Auto,*"
+                          ColumnSpacing="12"
+                          VerticalOptions="Center">
+                        <BoxView Grid.Column="0"
+                                 HeightRequest="1"
+                                 BackgroundColor="#DCE4ED"
+                                 VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="OR"
+                               TextColor="#6E7A89" />
+                        <BoxView Grid.Column="2"
+                                 HeightRequest="1"
+                                 BackgroundColor="#DCE4ED"
+                                 VerticalOptions="Center" />
+                    </Grid>
+
+                    <Button Text="Sign in with Google"
+                            ImageSource="google.svg"
+                            ContentLayout="Left,12"
+                            Clicked="GoogleSignIn_Clicked"
+                            BackgroundColor="White"
+                            TextColor="#35465F"
+                            BorderColor="#D0DCE9"
+                            BorderWidth="1"
+                            CornerRadius="10"
+                            HeightRequest="48" />
+                    
+
+                    <Button Text="Sign in with Microsoft"
+                            ImageSource="microsoft.svg"
+                            ContentLayout="Left,12"
+                            Clicked="MicrosoftSignIn_Clicked"
+                            BackgroundColor="White"
+                            TextColor="#35465F"
+                            BorderColor="#D0DCE9"
+                            BorderWidth="1"
+                            CornerRadius="10"
+                            HeightRequest="48" />
+
+                    <HorizontalStackLayout
+                        HorizontalOptions="Center"
+                        Spacing="4">
+                        <Label Text="Don't have an account?"
+                               TextColor="#77869C"
+                               FontSize="13" />
+                        <Label Text="Contact us"
+                               TextColor="#159DB8"
+                               FontAttributes="Bold"
+                               FontSize="13">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Tapped="ContactUs" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

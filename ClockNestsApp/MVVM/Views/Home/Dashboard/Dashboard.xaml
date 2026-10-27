@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+    x:Class="ClockNestsApp.MVVM.Views.Home.Dashboard.Dashboard"
+    BackgroundColor="#F3F7FB"
+    NavigationPage.HasNavigationBar="False">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="18" Padding="18,28,18,22">
+
+                <!-- Header -->
+                <Border BackgroundColor="White"
+                        Stroke="#E4ECF3"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="16,14">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                                <Image Source="clocknest.png"
+                                       WidthRequest="38"
+                                       HeightRequest="38"
+                                       Aspect="AspectFit"
+                                       VerticalOptions="Center" />
+                                <Label Text="ClockNests"
+                                       FontSize="22"
+                                       FontAttributes="Bold"
+                                       TextColor="#123B58"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <Label Text="Welcome back, Priyanshu"
+                                   FontSize="13"
+                                   TextColor="#78899A" />
+                        </VerticalStackLayout>
+
+                        <Grid Grid.Column="1" VerticalOptions="Center">
+                            <Border BackgroundColor="#DDF7FC"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 16"
+                                    WidthRequest="48"
+                                    HeightRequest="48">
+                                <Label Text="P"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#168DAA"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                            <Ellipse Fill="#E49A24"
+                                     WidthRequest="11"
+                                     HeightRequest="11"
+                                     HorizontalOptions="End"
+                                     VerticalOptions="Start"
+                                     Margin="0,-1,-1,0" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Attendance hero -->
+                <Border x:Name="AttendanceCard" BackgroundColor="#168FAE"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                        Padding="20">
+                    <VerticalStackLayout Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="YOUR ATTENDANCE" FontSize="11"
+                                       CharacterSpacing="0.6" FontAttributes="Bold"
+                                       TextColor="#D8F7FF" />
+                                <Label Text="Ready to start your day?"
+                                       FontSize="19" FontAttributes="Bold"
+                                       TextColor="White" />
+                                <Label Text="⌖  Main Office   ·   Shift 09:00 to 18:00"
+                                       FontSize="12" TextColor="#D8F7FF" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" BackgroundColor="#3AA4BD"
+                                    StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                    WidthRequest="48" HeightRequest="48"
+                                    VerticalOptions="Center">
+                                <Label Text="◷" FontSize="30" TextColor="White"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+
+                        <BoxView HeightRequest="1" Color="#55B0C5" />
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <Label Text="Today's clock-in" FontSize="12"
+                                       TextColor="#D8F7FF" />
+                                <Label x:Name="ClockInStatus" Text="Not clocked in"
+                                       FontSize="16" FontAttributes="Bold"
+                                       TextColor="White" />
+                            </VerticalStackLayout>
+                            <Button x:Name="ClockInButton" Grid.Column="1"
+                                    Text="Clock in" Clicked="ClockIn_Clicked"
+                                    BackgroundColor="White" TextColor="#168FAE"
+                                    FontAttributes="Bold" CornerRadius="12"
+                                    Padding="18,0" HeightRequest="44"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Quick overview -->
+                <Label Text="Quick overview" FontSize="19"
+                       FontAttributes="Bold" TextColor="#172B3A"
+                       Margin="0,2,0,-5" />
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12" RowSpacing="12">
+                    <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 18" Padding="14">
+                        <VerticalStackLayout Spacing="7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Today" FontSize="13" TextColor="#66788A"
+                                       VerticalOptions="Center" />
+                                <Border Grid.Column="1" BackgroundColor="#DDF3F8"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                        WidthRequest="34" HeightRequest="34">
+                                    <Label Text="◷" FontSize="20" TextColor="#168FAE"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                            <Label Text="0h 00m" FontSize="22" FontAttributes="Bold"
+                                   TextColor="#168FAE" />
+                            <Label Text="Hours worked" FontSize="11" TextColor="#8A9AAA" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1" BackgroundColor="White" Stroke="#E4ECF3"
+                            StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="14">
+                        <VerticalStackLayout Spacing="7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Leave balance" FontSize="13" TextColor="#66788A"
+                                       VerticalOptions="Center" />
+                                <Border Grid.Column="1" BackgroundColor="#EEE9FB"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                        WidthRequest="34" HeightRequest="34">
+                                    <Label Text="☀" FontSize="19" TextColor="#7C55D9"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                            <Label Text="18.5 days" FontSize="22" FontAttributes="Bold"
+                                   TextColor="#7C55D9" />
+                            <Label Text="Available" FontSize="11" TextColor="#8A9AAA" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" BackgroundColor="White" Stroke="#E4ECF3"
+                            StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="14">
+                        <VerticalStackLayout Spacing="7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="This week" FontSize="13" TextColor="#66788A"
+                                       VerticalOptions="Center" />
+                                <Border Grid.Column="1" BackgroundColor="#DDF7EA"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                        WidthRequest="34" HeightRequest="34">
+                                    <Label Text="▦" FontSize="18" TextColor="#159568"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                            <Label Text="35h 00m" FontSize="22" FontAttributes="Bold"
+                                   TextColor="#159568" />
+                            <Label Text="Of 40h target" FontSize="11" TextColor="#8A9AAA" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1" BackgroundColor="White"
+                            Stroke="#E4ECF3" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 18" Padding="14">
+                        <VerticalStackLayout Spacing="7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Leave requests" FontSize="13" TextColor="#66788A"
+                                       VerticalOptions="Center" />
+                                <Border Grid.Column="1" BackgroundColor="#FFF0D9"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                        WidthRequest="34" HeightRequest="34">
+                                    <Label Text="◷" FontSize="19" TextColor="#B87400"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                            <Label Text="2 pending" FontSize="22" FontAttributes="Bold"
+                                   TextColor="#E49A24" />
+                            <Label Text="Awaiting approval" FontSize="11" TextColor="#8A9AAA" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Weekly hours -->
+                <Label Text="Your week" FontSize="19" FontAttributes="Bold"
+                       TextColor="#172B3A" Margin="0,2,0,-5" />
+                <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18" Padding="16">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+                        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8"
+                              HeightRequest="84" VerticalOptions="End">
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="End"
+                                                 HorizontalOptions="Center" Spacing="0">
+                                <BoxView HeightRequest="58" WidthRequest="22" Color="#168FAE"
+                                         CornerRadius="7" VerticalOptions="End" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="End"
+                                                 HorizontalOptions="Center" Spacing="0">
+                                <BoxView HeightRequest="66" WidthRequest="22" Color="#168FAE"
+                                         CornerRadius="7" VerticalOptions="End" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="End"
+                                                 HorizontalOptions="Center" Spacing="0">
+                                <BoxView HeightRequest="54" WidthRequest="22" Color="#168FAE"
+                                         CornerRadius="7" VerticalOptions="End" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="3" VerticalOptions="End"
+                                                 HorizontalOptions="Center" Spacing="0">
+                                <BoxView HeightRequest="62" WidthRequest="22" Color="#168FAE"
+                                         CornerRadius="7" VerticalOptions="End" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="4" VerticalOptions="End"
+                                                 HorizontalOptions="Center" Spacing="0">
+                                <BoxView HeightRequest="8" WidthRequest="22" Color="#C9E6EE"
+                                         CornerRadius="7" VerticalOptions="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" Margin="0,2,0,0">
+                            <Label Text="Mon" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                            <Label Grid.Column="1" Text="Tue" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                            <Label Grid.Column="2" Text="Wed" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                            <Label Grid.Column="3" Text="Thu" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                            <Label Grid.Column="4" Text="Today" FontSize="11" FontAttributes="Bold"
+                                   TextColor="#168FAE" HorizontalTextAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Today's schedule -->
+                <Label Text="Today's schedule" FontSize="19" FontAttributes="Bold"
+                       TextColor="#172B3A" Margin="0,2,0,-5" />
+                <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18" Padding="16">
+                    <VerticalStackLayout Spacing="0">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,2,0,12">
+                            <Border BackgroundColor="#DDF7EA" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
+                                <Label Text="✓" FontSize="20" TextColor="#159568"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Check in" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
+                                <Label Text="09:00 AM" FontSize="12" TextColor="#78899A" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#EEF2F6" Margin="0,0,0,12" />
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,0,0,12">
+                            <Border BackgroundColor="#DDEEFF" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
+                                <Label Text="⌂" FontSize="20" TextColor="#2877D5"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Work" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
+                                <Label Text="09:00 AM to 01:00 PM" FontSize="12" TextColor="#78899A" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#EEF2F6" Margin="0,0,0,12" />
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,0,0,12">
+                            <Border BackgroundColor="#FFF0D9" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
+                                <Label Text="☕" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Break" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
+                                <Label Text="01:00 PM to 01:30 PM" FontSize="12" TextColor="#78899A" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#EEF2F6" Margin="0,0,0,12" />
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,0,0,2">
+                            <Border BackgroundColor="#EEF2F6" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
+                                <Label Text="↗" FontSize="21" TextColor="#78899A"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Check out" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
+                                <Label Text="06:00 PM expected" FontSize="12" TextColor="#78899A" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Announcements -->
+                <Label Text="Announcements" FontSize="19" FontAttributes="Bold"
+                       TextColor="#172B3A" Margin="0,2,0,-5" />
+                <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18" Padding="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border BackgroundColor="#FFF0D9" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12" WidthRequest="42" HeightRequest="42">
+                            <Label Text="📢" FontSize="19" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                            <Label Text="Office meeting" FontSize="14" FontAttributes="Bold"
+                                   TextColor="#25394A" />
+                            <Label Text="Team meeting at 11:00 AM in the conference room."
+                                   FontSize="12" TextColor="#78899A" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomTabBar Grid.Row="1" />
+    </Grid>
+</ContentPage>

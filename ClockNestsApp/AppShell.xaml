@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="ClockNestsApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dashboard="clr-namespace:ClockNestsApp.MVVM.Views.Home.Dashboard"
+    xmlns:attendance="clr-namespace:ClockNestsApp.MVVM.Views.Home.Attendance"
+    xmlns:leave="clr-namespace:ClockNestsApp.MVVM.Views.Home.Leave"
+    xmlns:payroll="clr-namespace:ClockNestsApp.MVVM.Views.Home.Payroll"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.TabBarIsVisible="True">
+    
+    <TabBar>
+        <ShellContent 
+            Title="Home"
+            Route="dashboard"
+            ContentTemplate="{DataTemplate dashboard:Dashboard}"/>
+        <ShellContent 
+            Title="Attendance"
+            Route="attendance"
+            ContentTemplate="{DataTemplate attendance:Attendance}"/>
+        <ShellContent 
+            Title="Leave"
+            Route="leave"
+            ContentTemplate="{DataTemplate leave:Leave}"/>
+        <ShellContent 
+            Title="Payroll"
+            Route="payroll"
+            ContentTemplate="{DataTemplate payroll:Payroll}"/>
+    </TabBar>
+
+</Shell>

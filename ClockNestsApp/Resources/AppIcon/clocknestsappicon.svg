@@ -1,0 +1,32 @@
+﻿
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="512"
+     height="512"
+     viewBox="0 0 512 512">
+
+    <!-- Background -->
+    <rect width="512"
+          height="512"
+          rx="112"
+          fill="#0D2A45"/>
+
+    <!-- Cyan rounded square -->
+    <rect x="76"
+          y="76"
+          width="360"
+          height="360"
+          rx="92"
+          fill="#29C3E5"/>
+
+    <!-- Cloud symbol -->
+    <path fill="#063452"
+          d="M175 320
+             C139 320 119 295 119 266
+             C119 237 141 214 170 212
+             C179 174 211 149 250 149
+             C292 149 325 179 330 219
+             C361 221 384 245 384 275
+             C384 301 363 320 335 320
+             Z"/>
+
+</svg>
