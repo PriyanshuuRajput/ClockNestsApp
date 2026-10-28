@@ -3,6 +3,7 @@ using ClockNestsApp.Services.Account;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Extensions.Logging;
 using MVVM.Views.Account;
+using Plugin.Maui.Biometric;
 
 namespace ClockNestsApp
 {
@@ -24,6 +25,9 @@ namespace ClockNestsApp
             {
                 client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
             });
+
+            // Register biometric 
+            builder.Services.AddSingleton<IBiometric>(BiometricAuthenticationService.Default);
             // Register HTTP client and login service
             builder.Services.AddScoped<AuthService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
@@ -31,7 +35,7 @@ namespace ClockNestsApp
             builder.Services.AddScoped<LoginViewModels>();
             builder.Services.AddScoped<Login>();
 
-            #if DEBUG
+#if DEBUG
             builder.Logging.AddDebug();
             #endif
 

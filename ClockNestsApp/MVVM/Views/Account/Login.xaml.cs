@@ -1,4 +1,5 @@
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
+using Plugin.Maui.Biometric;
 namespace MVVM.Views.Account;
 
 public partial class Login : ContentPage
@@ -45,7 +46,47 @@ public partial class Login : ContentPage
     {
         await DisplayAlertAsync("Forgot password","Password reset functionality is not configured yet.","OK");
     }
+    private async void BiometricSignIn(object sender, EventArgs e)
+    {
+        try
+        {
+            var biometric = BiometricAuthenticationService.Default;
 
+            var status = await biometric.GetAuthenticationStatusAsync();
+
+            if (status != BiometricHwStatus.Success)
+            {
+                await DisplayAlertAsync("Biometrics unavailable","Please set up fingerprint or Face ID, " +"or sign in using your password.","OK");
+                return;
+            }
+
+            var request = new AuthenticationRequest
+            {
+                Title = "ClockNests Login",
+                Subtitle = "Verify your identity",
+                Description = "Authenticate to continue",
+                AllowPasswordAuth = false,
+                AuthStrength = AuthenticatorStrength.Strong
+            };
+
+            var result = await biometric.AuthenticateAsync( request, CancellationToken.None);
+
+            if (result.Status == BiometricResponseStatus.Success)
+            {
+                // Biometric verification succeeded.
+                // Restore and validate the saved server session here.
+                await DisplayAlertAsync("Verified","Biometric verification succeeded. " +"Connect your saved login session to continue.","OK");
+            }
+            else
+            {
+                await DisplayAlertAsync("Sign in failed","Biometric verification was cancelled or unsuccessful. " +"Please use your password to sign in.","OK");
+            }
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Error","Biometric sign in is unavailable. Please use your password.","OK");
+        }
+    }
     private async void GoogleSignIn_Clicked(
         object sender, EventArgs e)
     {
