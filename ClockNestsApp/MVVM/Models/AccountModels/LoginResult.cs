@@ -6,5 +6,6 @@
         public string? ErrorMessage { get; set; }
         public string? RedirectAction { get; set; }
         public User? User { get; set; }
+        public MobileAppLoginDetails? MobileAppDetails { get; set; }
     }
 }

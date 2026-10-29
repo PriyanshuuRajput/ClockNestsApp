@@ -27,7 +27,7 @@ public partial class Login : ContentPage
             if (result.Success)
             {
                 //await DisplayAlertAsync("Success","Login successful!","OK");
-                Application.Current!.Windows[0].Page =new NavigationPage(new ClockNestsApp.MVVM.Views.Home.Dashboard.Dashboard());
+                OpenDashboard();
             }
         }
         finally
@@ -35,7 +35,12 @@ public partial class Login : ContentPage
             SignInButton.IsEnabled = true;
         }
     }
-
+    private void OpenDashboard()
+    {
+        Application.Current!.Windows[0].Page =
+            new NavigationPage(
+                new ClockNestsApp.MVVM.Views.Home.Dashboard.Dashboard());
+    }
     private async void ContactUs(object sender, TappedEventArgs e)
     {
         await DisplayAlertAsync("Contact us","Please contact ClockNests support.","OK");
@@ -64,6 +69,7 @@ public partial class Login : ContentPage
             {
                 Title = "ClockNests Login",
                 Subtitle = "Verify your identity",
+                NegativeText = "Use password instead",
                 Description = "Authenticate to continue",
                 AllowPasswordAuth = false,
                 AuthStrength = AuthenticatorStrength.Strong
@@ -75,7 +81,7 @@ public partial class Login : ContentPage
             {
                 // Biometric verification succeeded.
                 // Restore and validate the saved server session here.
-                await DisplayAlertAsync("Verified","Biometric verification succeeded. " +"Connect your saved login session to continue.","OK");
+                OpenDashboard();
             }
             else
             {
