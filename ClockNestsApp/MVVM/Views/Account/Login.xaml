@@ -137,7 +137,15 @@
                             FontAttributes="Bold"
                             CornerRadius="10"
                             HeightRequest="50" />
-
+                    <Button Text="Sign in with Fingerprint "
+                            x:Name="BiometricLoginButton"
+                            Clicked="BiometricSignIn"
+                            BackgroundColor="#DDF7FC"
+                            TextColor="#168FAE"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="50" />
+                    
                     <Grid ColumnDefinitions="*,Auto,*"
                           ColumnSpacing="12"
                           VerticalOptions="Center">

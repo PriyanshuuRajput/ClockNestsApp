@@ -10,101 +10,83 @@ namespace ClockNestsApp.Services.Account
     {
         private readonly IHttpClientFactory _httpClient;
         private readonly Security _security;
-        public AuthService(IHttpClientFactory httpClient , Security security)
+
+        public AuthService(IHttpClientFactory httpClient, Security security)
         {
             _httpClient = httpClient;
             _security = security;
         }
 
-        public async Task<LoginResult> LoginAsync(LoginViewModels login, string ReturnUrl)
+        public async Task<LoginResult> LoginAsync(LoginViewModels login)
         {
             try
             {
-                //var companyRequiresTwoFactorAuth = false;
-                //int? companySystemDaysRemaining = null;
-                //var systemLicenceDueToExpire = false;
-
                 var client = _httpClient.CreateClient("ClockNestClient");
-                var saltResponse = await client.PostAsJsonAsync("clocknest/account/usersaltbyusername/get",login.Username);
-                var saltJson = await saltResponse.Content.ReadAsStringAsync();
-                if (!saltResponse.IsSuccessStatusCode)
-                {
-                    return new LoginResult
-                    {
-                        Success = false,
-                        ErrorMessage = "Unable to retrieve user salt."
-                    };
-                }
 
-                string? userSalt;
-                try
-                {
-                    userSalt = JsonSerializer.Deserialize<string>(saltJson);
-                }
-                catch (JsonException)
-                {
-                    userSalt = saltJson.Trim();
-                }
+                var saltResponse = await client.PostAsJsonAsync("clocknest/account/usersaltbyusername/get",login.Username);
+
+                if (!saltResponse.IsSuccessStatusCode)
+                    return Failed("Unable to retrieve user salt.");
+
+                var saltJson = await saltResponse.Content.ReadAsStringAsync();
+
+                var userSalt = JsonSerializer.Deserialize<string>(saltJson)?? saltJson.Trim().Trim('"');
 
                 if (string.IsNullOrWhiteSpace(userSalt))
-                {
-                    return new LoginResult
-                    {
-                        Success = false,
-                        ErrorMessage = "Invalid user salt response."
-                    };
-                }
-
-
-                var hashedPassword = _security.HashPassword(login.Password, userSalt);
+                    return Failed("Invalid user salt.");
 
                 var user = new User
                 {
                     UserName = login.Username,
-                    Password = hashedPassword
+                    Password = _security.HashPassword(login.Password, userSalt)
                 };
 
-                var response = await client.PostAsJsonAsync("clocknest/account/login", user);
+                var response = await client.PostAsJsonAsync("clocknest/account/loginmobileapp",user);
+
                 if (!response.IsSuccessStatusCode)
-                {
-                    return new LoginResult
-                    {
-                        Success = false,
-                        ErrorMessage = "Authentication failed."
-                    };
-                }
+                    return Failed("Authentication failed.");
 
-                var responseContent = await response.Content.ReadAsStringAsync();
+                var mobileDetails = await response.Content
+                    .ReadFromJsonAsync<MobileAppLoginDetails>(
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        });
 
-                var loginResponse = JsonSerializer.Deserialize<LoginResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-                User? userData = loginResponse?.User;
-
-                if (userData == null)
-                {
-                    userData = JsonSerializer.Deserialize<User>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                }
-
-                if (userData == null)
-                {
-                    return new LoginResult
-                    {
-                        Success = false,
-                        ErrorMessage = "Invalid login response."
-                    };
-                }
+                if (mobileDetails == null || mobileDetails.UserId <= 0)
+                    return Failed("Invalid mobile login response.");
 
                 return new LoginResult
                 {
                     Success = true,
-                    User = userData,
+                    User = new User
+                    {
+                        Id = mobileDetails.UserId,
+                        UserName = login.Username,
+                        EmployeeId = mobileDetails.EmployeeId,
+                        CompanyId = mobileDetails.CompanyId
+                    },
+                    MobileAppDetails = mobileDetails,
                     RedirectAction = "/dashboard"
                 };
             }
-            catch (Exception ex)
+            catch (HttpRequestException)
             {
-                throw new Exception(ex.Message);
+                return Failed("Unable to connect to the server.");
             }
+            catch (JsonException)
+            {
+                return Failed("Invalid server response.");
+            }
+        }
+
+        private static LoginResult Failed(string message)
+        {
+            return new LoginResult
+            {
+                Success = false,
+                ErrorMessage = message
+            };
         }
     }
 }
