@@ -47,7 +47,7 @@
 
         public int? PhotoId { get; set; }
 
-        //public Photo Photo { get; set; }
+        public Photo Photo { get; set; }
 
         //public List<UserAccess> UserAccess { get; set; }
 

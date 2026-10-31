@@ -36,10 +36,11 @@
                                        TextColor="#123B58"
                                        VerticalOptions="Center" />
                             </HorizontalStackLayout>
-                            <Label Text="Welcome back, Priyanshu"
-                                   FontSize="13"
-                                   TextColor="#78899A" />
-                        </VerticalStackLayout>
+                                <Label x:Name="EmployeeName"
+                                       Text="Welcome back"
+                                       FontSize="13"
+                                       TextColor="#78899A" />
+                            </VerticalStackLayout>
 
                         <Grid Grid.Column="1" VerticalOptions="Center">
                             <Border BackgroundColor="#DDF7FC"
@@ -47,10 +48,10 @@
                                     StrokeShape="RoundRectangle 16"
                                     WidthRequest="48"
                                     HeightRequest="48">
-                                <Label Text="P"
-                                       FontSize="16"
-                                       FontAttributes="Bold"
-                                       TextColor="#168DAA"
+                                <Image x:Name="Photo"
+                                       Aspect="AspectFill"
+                                       WidthRequest="48"
+                                       HeightRequest="48"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center" />
                             </Border>

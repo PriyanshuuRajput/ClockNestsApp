@@ -1,4 +1,6 @@
-﻿namespace ClockNestsApp.MVVM.Models.AccountModels
+﻿using ClockNestsApp.MVVM.Models.EmployeeModels;
+
+namespace ClockNestsApp.MVVM.Models
 {
     public class MobileAppLoginDetails
     {
@@ -26,7 +28,7 @@
 
         //public List<ManagerAppAccessType> ManagerAppAccess { get; set; } = new();
 
-        //public List<Employee> OtherEmployees { get; set; } = new();
+        public List<Employee> OtherEmployees { get; set; } = new();
 
         public bool IsRegisteredForFaceRecognition { get; set; }
 

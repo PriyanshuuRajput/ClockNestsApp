@@ -25,12 +25,18 @@ namespace ClockNestsApp.Services.Account
 
                 var saltResponse = await client.PostAsJsonAsync("clocknest/account/usersaltbyusername/get",login.Username);
 
-                if (!saltResponse.IsSuccessStatusCode)
-                    return Failed("Unable to retrieve user salt.");
-
                 var saltJson = await saltResponse.Content.ReadAsStringAsync();
 
-                var userSalt = JsonSerializer.Deserialize<string>(saltJson)?? saltJson.Trim().Trim('"');
+                string? userSalt;
+
+                try
+                {
+                    userSalt = JsonSerializer.Deserialize<string>(saltJson);
+                }
+                catch (JsonException)
+                {
+                    userSalt = saltJson.Trim().Trim('"');
+                }
 
                 if (string.IsNullOrWhiteSpace(userSalt))
                     return Failed("Invalid user salt.");
@@ -40,9 +46,22 @@ namespace ClockNestsApp.Services.Account
                     UserName = login.Username,
                     Password = _security.HashPassword(login.Password, userSalt)
                 };
+                var authResponse = await client.PostAsJsonAsync("clocknest/account/login",user);
+
+                if (!authResponse.IsSuccessStatusCode)
+                    return Failed("Authentication failed.");
+
+                var authJson = await authResponse.Content.ReadAsStringAsync();
+
+                var loginResponse = JsonSerializer.Deserialize<LoginResponse>(
+                    authJson,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
 
                 var response = await client.PostAsJsonAsync("clocknest/account/loginmobileapp",user);
-
+                var mjson = await response.Content.ReadAsStringAsync();
                 if (!response.IsSuccessStatusCode)
                     return Failed("Authentication failed.");
 

@@ -1,5 +1,8 @@
+using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
+using ClockNestsApp.MVVM.Views.Home.Dashboard;
 using Plugin.Maui.Biometric;
+using System.Text.Json;
 namespace MVVM.Views.Account;
 
 public partial class Login : ContentPage
@@ -24,10 +27,11 @@ public partial class Login : ContentPage
         {
             var result = await _viewModel.LoginAsync();
 
-            if (result.Success)
+            if (result.Success && result.MobileAppDetails != null)
             {
-                //await DisplayAlertAsync("Success","Login successful!","OK");
-                OpenDashboard();
+                var json = JsonSerializer.Serialize(result.MobileAppDetails);
+                await SecureStorage.Default.SetAsync("mobile_app_details", json);
+                OpenDashboard(result.MobileAppDetails , result.User);
             }
         }
         finally
@@ -35,19 +39,18 @@ public partial class Login : ContentPage
             SignInButton.IsEnabled = true;
         }
     }
-    private void OpenDashboard()
+    private void OpenDashboard(MobileAppLoginDetails details, User? employee)
     {
         Application.Current!.Windows[0].Page =
             new NavigationPage(
-                new ClockNestsApp.MVVM.Views.Home.Dashboard.Dashboard());
+                new Dashboard(details, employee));
     }
     private async void ContactUs(object sender, TappedEventArgs e)
     {
         await DisplayAlertAsync("Contact us","Please contact ClockNests support.","OK");
     }
 
-    private async void ForgotPassword(
-        object sender, TappedEventArgs e)
+    private async void ForgotPassword(object sender, TappedEventArgs e)
     {
         await DisplayAlertAsync("Forgot password","Password reset functionality is not configured yet.","OK");
     }
@@ -79,9 +82,24 @@ public partial class Login : ContentPage
 
             if (result.Status == BiometricResponseStatus.Success)
             {
-                // Biometric verification succeeded.
-                // Restore and validate the saved server session here.
-                OpenDashboard();
+                //var detailsJson = await SecureStorage.Default.GetAsync("mobile_details");
+                //var userJson = await SecureStorage.Default.GetAsync("employee_user");
+
+                //if (string.IsNullOrWhiteSpace(detailsJson) ||
+                //    string.IsNullOrWhiteSpace(userJson))
+                //{
+                //    await DisplayAlertAsync("Login required","Please sign in using your password first.","OK");
+                //    return;
+                //}
+
+                //var details = JsonSerializer.Deserialize<MobileAppLoginDetails>(detailsJson);
+                //var employee = JsonSerializer.Deserialize<User>(userJson);
+
+                //if (details == null)
+                //    return;
+                var  employee = new User();
+                var details = new MobileAppLoginDetails(); ;
+                OpenDashboard(details, employee);
             }
             else
             {

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ClockNestsApp.Controls.ClockIn"
+             BackgroundColor="#80000000"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto">
+        
+        <BoxView Grid.Row="0" Color="Transparent">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="CloseTapped"/>
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border x:Name="Sheet"
+                Grid.Row="1"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 22,22,0,0"
+                Padding="20,10,20,28">
+
+            <VerticalStackLayout Spacing="12">
+
+                <BoxView Color="#D5DEE7"
+                         WidthRequest="36"
+                         HeightRequest="4"
+                         CornerRadius="2"
+                         HorizontalOptions="Center"/>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Ready to clock in?"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#172B3A"/>
+                    <Label x:Name="TimeLabel"
+                           FontSize="12"
+                           TextColor="#78899A"/>
+                </VerticalStackLayout>
+
+                <Border BackgroundColor="#DDF7EA"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12,10">
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="📍" FontSize="18" VerticalOptions="Center"/>
+                        <Label Text="Location verified: Main Office"
+                               FontSize="13"
+                               TextColor="#0F6B4A"
+                               VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="White"
+                        Stroke="#E4ECF3"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border BackgroundColor="#DDEEFF"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                WidthRequest="40"
+                                HeightRequest="40">
+                            <Label Text="📶"
+                                   FontSize="18"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="2"
+                                             VerticalOptions="Center">
+                            <Label Text="Office Wi-Fi detected"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#172B3A"/>
+                            <Label Text="Second check passed"
+                                   FontSize="12"
+                                   TextColor="#78899A"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Button Text="Clock in"
+                        Clicked="ClockInClicked"
+                        BackgroundColor="#168FAE"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="14"
+                        HeightRequest="50"/>
+
+                <Button Text="Cancel"
+                        Clicked="CancelClicked"
+                        BackgroundColor="Transparent"
+                        TextColor="#78899A"
+                        HeightRequest="40"/>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

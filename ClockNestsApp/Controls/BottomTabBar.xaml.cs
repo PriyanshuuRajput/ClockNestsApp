@@ -62,5 +62,20 @@ public partial class BottomTabBar : ContentView
         await Shell.Current.GoToAsync($"//{v.ClassId}");
     }
 
-    void OnFabTapped(object? sender, TappedEventArgs e) => ClockInTapped?.Invoke(this, EventArgs.Empty);
+    async void OnFabTapped(object? sender, TappedEventArgs e)
+    {
+        try
+        {
+            var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+
+            if (page == null)
+                return;
+
+            await page.Navigation.PushModalAsync(new ClockIn(), false);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+    }
 }

@@ -23,7 +23,8 @@ namespace ClockNestsApp
 
             builder.Services.AddHttpClient("ClockNestClient", client =>
             {
-                client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
+               // client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
+                client.BaseAddress = new Uri("https://localhost:7137/");
             });
 
             // Register biometric 
