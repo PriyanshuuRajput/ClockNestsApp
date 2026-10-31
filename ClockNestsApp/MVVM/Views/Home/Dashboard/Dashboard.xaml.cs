@@ -1,11 +1,25 @@
 
+using ClockNestsApp.MVVM.Models;
+
 namespace ClockNestsApp.MVVM.Views.Home.Dashboard;
 
 public partial class Dashboard : ContentPage
 {
-    public Dashboard()
+    private readonly MobileAppLoginDetails _details;
+
+    public Dashboard(MobileAppLoginDetails details, User? user)
     {
         InitializeComponent();
+
+        _details = details;
+        EmployeeName.Text = $"Welcome back, {_details.EmployeeName ?? "Employee"}";
+        var employee = details.OtherEmployees?.FirstOrDefault(e => e.Id == user.EmployeeId);
+
+        if (employee?.EmployeePhoto?.Photo is { Length: > 0 } photoBytes)
+        {
+            Photo.Source = ImageSource.FromStream(
+                () => new MemoryStream(photoBytes));
+        }
     }
 
     private static async Task LoadDashboardAsync()
