@@ -15,7 +15,7 @@ namespace ClockNestsApp
         {
             var loginPage = _serviceProvider.GetRequiredService<Login>();
 
-            return new Window(loginPage);
+            return new Window(new NavigationPage(loginPage));
         }
     }
 }

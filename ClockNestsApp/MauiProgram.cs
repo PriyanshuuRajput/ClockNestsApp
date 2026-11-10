@@ -1,4 +1,6 @@
-﻿using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
+﻿
+using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
+using ClockNestsApp.MVVM.Views.Account;
 using ClockNestsApp.Services.Account;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Extensions.Logging;
@@ -12,6 +14,7 @@ namespace ClockNestsApp
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
             builder
                 .UseMauiApp<App>()
                 .UseFontAwesome()
@@ -23,22 +26,32 @@ namespace ClockNestsApp
 
             builder.Services.AddHttpClient("ClockNestClient", client =>
             {
-               // client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
-                client.BaseAddress = new Uri("https://localhost:7137/");
+                // Production API
+                client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
+
+                // Local API
+               // client.BaseAddress = new Uri("https://localhost:7137/");
             });
 
-            // Register biometric 
-            builder.Services.AddSingleton<IBiometric>(BiometricAuthenticationService.Default);
-            // Register HTTP client and login service
-            builder.Services.AddScoped<AuthService>();
+            // Biometric
+            builder.Services.AddSingleton<IBiometric>(
+                BiometricAuthenticationService.Default);
+
+            // Services
+            builder.Services.AddTransient<AuthService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
-            // Register ViewModel and Page
-            builder.Services.AddScoped<LoginViewModels>();
-            builder.Services.AddScoped<Login>();
+
+            // Login
+            builder.Services.AddTransient<LoginViewModels>();
+            builder.Services.AddTransient<Login>();
+
+            // Forgot Password
+            builder.Services.AddTransient<ForgotPasswordViewModel>();
+            builder.Services.AddTransient<Forgot>();
 
 #if DEBUG
             builder.Logging.AddDebug();
-            #endif
+#endif
 
             return builder.Build();
         }

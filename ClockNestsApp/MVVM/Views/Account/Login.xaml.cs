@@ -1,5 +1,6 @@
 using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
+using ClockNestsApp.MVVM.Views.Account;
 using ClockNestsApp.MVVM.Views.Home.Dashboard;
 using Plugin.Maui.Biometric;
 using System.Text.Json;
@@ -52,7 +53,16 @@ public partial class Login : ContentPage
 
     private async void ForgotPassword(object sender, TappedEventArgs e)
     {
-        await DisplayAlertAsync("Forgot password","Password reset functionality is not configured yet.","OK");
+        try
+        {
+            var forgotPage = Application.Current!.Handler!.MauiContext!.Services.GetRequiredService<Forgot>();
+
+            await Navigation.PushAsync(forgotPage);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Navigation Error", ex.Message, "OK");
+        }
     }
     private async void BiometricSignIn(object sender, EventArgs e)
     {

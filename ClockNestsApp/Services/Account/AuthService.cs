@@ -1,6 +1,7 @@
 ﻿using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.AccountModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
+using ClockNestsApp.MVVM.ViewModels.EmailModels;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -98,7 +99,116 @@ namespace ClockNestsApp.Services.Account
                 return Failed("Invalid server response.");
             }
         }
+        public async Task<ForgotPasswordResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            try
+            {
+                var client = _httpClient.CreateClient("ClockNestClient");
+                var response = await client.PostAsJsonAsync("clocknest/account/forgotpasswordv2/post",model.Email);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return new ForgotPasswordResult
+                    {
+                        IsSuccess = false,
+                        ErrorMessage = "Unable to process password reset."
+                    };
+                }
+                var forgotPasswordDetails =await response.Content.ReadFromJsonAsync<ForgotPasswordDetails>(
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
 
+                if (forgotPasswordDetails == null || string.IsNullOrWhiteSpace(forgotPasswordDetails.AuthorisationCode))
+                {
+                    return new ForgotPasswordResult
+                    {
+                        IsSuccess = false,
+                        ErrorMessage = "Invalid password reset response."
+                    };
+                }
+
+                var emailDetails = await ForgotPasswordEmail(forgotPasswordDetails);
+                var emailResponse = await SendEmail(emailDetails);
+
+                return new ForgotPasswordResult
+                {
+                    IsSuccess = emailResponse.IsSuccessStatusCode,
+                    ErrorMessage = emailResponse.IsSuccessStatusCode ? null: "Unable to send reset email."
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return new ForgotPasswordResult
+                {
+                    IsSuccess = false,
+                    ErrorMessage = "Unable to connect to server."
+                };
+            }
+            catch (JsonException)
+            {
+                return new ForgotPasswordResult
+                {
+                    IsSuccess = false,
+                    ErrorMessage = "Invalid server response."
+                };
+            }
+        }
+        public async Task<HttpResponseMessage> SendEmail(EmailDetails emailDetails)
+        {
+            var client = _httpClient.CreateClient("ClockNestClient");
+            return await client.PostAsJsonAsync("clocknest/email/post", emailDetails);
+        }
+        public async Task<EmailDetails> ForgotPasswordEmail(ForgotPasswordDetails forgotPasswordDetails)
+        {
+            var baseUrl = GetBaseUrl();
+
+            var forgotPasswordEmailViewModel = new ForgotPasswordEmailViewModel
+            {
+                Subject = "Reset Password",
+                To = forgotPasswordDetails?.Email,
+                FullName = forgotPasswordDetails.FullName,
+                PasswordResetUrl = baseUrl + "/reset-password/" + forgotPasswordDetails.AuthorisationCode + "/" + forgotPasswordDetails.UserId
+            };
+
+            return await GenerateEmail(forgotPasswordEmailViewModel, EmailDetails.EmailToOptions.AsSpecified);
+        }
+        public async Task<EmailDetails> GenerateEmail(ForgotPasswordEmailViewModel emailModel, EmailDetails.EmailToOptions emailToOption)
+        {
+            var model = new ForgotPasswordEmailViewModel
+            {
+                FullName = emailModel.FullName,
+                To = emailModel.To,
+                PasswordResetUrl = emailModel.PasswordResetUrl,
+                Subject = "Reset Your Password"
+            };
+
+            var htmlBody = await RenderForgotPasswordEmailAsync(model);
+
+            var email = new EmailDetails
+            {
+                To = emailModel.To,
+                Subject = emailModel.Subject,
+                Body = htmlBody,
+                IsBodyHtml = true,
+                ImageCollection = null,
+                ImagePath = null,
+                EmailToOption = emailToOption
+            };
+
+            return email;
+        }
+        private string GetBaseUrl()
+        {
+            return "https://hatchdesk-001-site1.ftempurl.com";
+        }
+        private async Task<string> RenderForgotPasswordEmailAsync(ForgotPasswordEmailViewModel model)
+        {
+            using var stream = await FileSystem.OpenAppPackageFileAsync("_ForgotPassword.html");
+            using var reader = new StreamReader(stream);
+            var html = await reader.ReadToEndAsync();
+            return html.Replace("{{FullName}}", model.FullName ?? "").Replace("{{PasswordResetUrl}}", model.PasswordResetUrl ?? "#");
+        }
         private static LoginResult Failed(string message)
         {
             return new LoginResult

@@ -61,7 +61,7 @@
 		<MauiFont Include="Resources\Fonts\*" />
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
-		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<MauiAsset Include="Resources\Raw\_ForgotPassword.html" LogicalName="_ForgotPassword.html" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -92,6 +92,9 @@
 
 	<ItemGroup>
 	  <MauiXaml Update="Controls\ClockIn.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Account\Forgot.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="MVVM\Views\Account\Login.xaml">
