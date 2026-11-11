@@ -2,6 +2,7 @@
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.Views.Account;
 using ClockNestsApp.Services.Account;
+using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Extensions.Logging;
 using MVVM.Views.Account;
@@ -40,6 +41,8 @@ namespace ClockNestsApp
             // Services
             builder.Services.AddTransient<AuthService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
+            builder.Services.AddSingleton<DeepLinkService>();
+            builder.Services.AddSingleton<ResetLinkHandler>();
 
             // Login
             builder.Services.AddTransient<LoginViewModels>();

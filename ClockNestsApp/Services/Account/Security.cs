@@ -1,6 +1,8 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using ClockNestsApp.MVVM.Models.Enums;
+using Microsoft.Extensions.Configuration;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ClockNestsApp.Services.Account
 {
@@ -25,29 +27,28 @@ namespace ClockNestsApp.Services.Account
             }
         }
 
-        //public bool DoesPasswordMatchPolicy(PasswordPolicyType passwordPolicyType, string password, string userNameOrEmail)
-        //{
+        public bool DoesPasswordMatchPolicy(PasswordPolicyType passwordPolicyType,string password,string userNameOrEmail)
+        {
+            string regularExpression =
+                @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*(_|[^\w])).+$";
 
-        //    var passwordMatchesPolicy = false;
-        //    string regularExpression = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*(_|[^\w])).+$";
+            switch (passwordPolicyType)
+            {
+                case PasswordPolicyType.Basic:
+                    return password.Length > 7;
 
-        //    switch (passwordPolicyType)
-        //    {
-        //        case PasswordPolicyType.Basic:
-        //            passwordMatchesPolicy = (password.Length > 7);
-        //            break;
-        //        case PasswordPolicyType.Intermediate:
-        //            passwordMatchesPolicy = Regex.IsMatch(password, regularExpression);
-        //            break;
-        //        case PasswordPolicyType.Advance:
-        //            passwordMatchesPolicy = Regex.IsMatch(password, regularExpression) & !password.ToLower().Contains(userNameOrEmail.ToLower());
-        //            break;
+                case PasswordPolicyType.Intermediate:
+                    return Regex.IsMatch(password, regularExpression);
 
-        //        default:
-        //            break;
-        //    }
+                case PasswordPolicyType.Advance:
+                    return Regex.IsMatch(password, regularExpression)
+                        && !password.Contains(
+                            userNameOrEmail,
+                            StringComparison.OrdinalIgnoreCase);
 
-        //    return passwordMatchesPolicy;
-        //}
+                default:
+                    return false;
+            }
+        }
     }
 }

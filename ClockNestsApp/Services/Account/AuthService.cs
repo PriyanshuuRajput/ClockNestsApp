@@ -1,5 +1,6 @@
 ﻿using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.AccountModels;
+using ClockNestsApp.MVVM.Models.Enums;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.ViewModels.EmailModels;
 using System.Net.Http.Json;
@@ -151,6 +152,206 @@ namespace ClockNestsApp.Services.Account
                 {
                     IsSuccess = false,
                     ErrorMessage = "Invalid server response."
+                };
+            }
+        }
+        public async Task<bool> ValidatePasswordToken(string? authCode, int id)
+        {
+            if (string.IsNullOrWhiteSpace(authCode))
+                return false;
+
+            try
+            {
+                var details = new ForgotPasswordDetails
+                {
+                    UserId = id,
+                    AuthorisationCode = authCode
+                };
+
+                var client = _httpClient.CreateClient("ClockNestClient");
+
+                var response = await client.PostAsJsonAsync("clocknest/account/forgotpasswordvalidation/post",details);
+
+                return response.IsSuccessStatusCode;
+            }
+            catch (HttpRequestException)
+            {
+                return false;
+            }
+        }
+        public async Task<PasswordChangeData?> PasswordReset(string authCode, int id)
+        {
+            var details = new ForgotPasswordDetails
+            {
+                UserId = id,
+                AuthorisationCode = authCode
+            };
+
+            var client = _httpClient.CreateClient("ClockNestClient");
+
+            var response = await client.PostAsJsonAsync("clocknest/account/forgotpasswordvalidation/post", details);
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            var user = await response.Content.ReadFromJsonAsync<User>(
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+
+            if (user == null)
+                return null;
+
+            return new PasswordChangeData
+            {
+                Username = user.UserName,
+                UserId = user.Id,
+                CompanyId = user.CompanyId ?? 0,
+                IsResetPassword = true,
+                AuthCode = authCode
+            };
+        }
+        public async Task<PasswordChangeResult> PasswordChange(PasswordChangeModels model)
+        {
+            try
+            {
+                var client = _httpClient.CreateClient("ClockNestClient");
+                if (model.IsResetPassword)
+                {
+                    bool isValid = await ValidatePasswordToken(model.AuthCode, model.Id);
+
+                    if (!isValid)
+                    {
+                        return new PasswordChangeResult
+                        {
+                            Success = false,
+                            ErrorMessage = "Password reset link is invalid or expired."
+                        };
+                    }
+                }
+                PasswordPolicyType passwordPolicyType = PasswordPolicyType.Basic;
+
+                var configResponse = await client.PostAsJsonAsync("clocknest/generic/systemconfig/get",model.CompanyId);
+
+                if (!configResponse.IsSuccessStatusCode)
+                {
+                    return new PasswordChangeResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Unable to retrieve password policy."
+                    };
+                }
+
+                var systemConfig =
+                    await configResponse.Content.ReadFromJsonAsync<SystemConfig>(
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        });
+
+                if (systemConfig?.PasswordPolicyTypeId != null)
+                {
+                    passwordPolicyType =
+                        (PasswordPolicyType)systemConfig.PasswordPolicyTypeId.Value;
+                }
+
+                if (!_security.DoesPasswordMatchPolicy(passwordPolicyType,model.Password,model.Username))
+                {
+                    return new PasswordChangeResult
+                    {
+                        Success = false,
+                        ErrorMessage =
+                            $"Password does not match password policy: {passwordPolicyType}"
+                    };
+                }
+
+                var saltResponse = await client.PostAsJsonAsync("clocknest/account/usersaltbyusername/get",model.Username);
+
+                if (!saltResponse.IsSuccessStatusCode)
+                {
+                    return new PasswordChangeResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Unable to retrieve password salt."
+                    };
+                }
+
+                var userSalt = await saltResponse.Content.ReadFromJsonAsync<string>();
+
+                if (string.IsNullOrWhiteSpace(userSalt))
+                {
+                    return new PasswordChangeResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Invalid password salt."
+                    };
+                }
+
+                string hashedPassword = _security.HashPassword(model.Password, userSalt);
+
+                var user = new User
+                {
+                    Id = model.Id,
+                    UserName = model.Username,
+                    Password = hashedPassword,
+                    CompanyId = model.CompanyId
+                };
+
+                var changeResponse = await client.PostAsJsonAsync("clocknest/account/changepassword/post",user);
+
+                if (changeResponse.StatusCode ==
+                    System.Net.HttpStatusCode.Conflict)
+                {
+                    return new PasswordChangeResult
+                    {
+                        Success = false,
+                        ErrorMessage =
+                            "New password cannot be the same as your old password."
+                    };
+                }
+
+                if (!changeResponse.IsSuccessStatusCode)
+                {
+                    var error = await changeResponse.Content.ReadAsStringAsync();
+
+                    return new PasswordChangeResult
+                    {
+                        Success = false,
+                        ErrorMessage = string.IsNullOrWhiteSpace(error)
+                            ? "Password update failed."
+                            : error
+                    };
+                }
+
+                return new PasswordChangeResult
+                {
+                    Success = true,
+                    RedirectAction = "/login"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return new PasswordChangeResult
+                {
+                    Success = false,
+                    ErrorMessage = "Unable to connect to the server."
+                };
+            }
+            catch (JsonException)
+            {
+                return new PasswordChangeResult
+                {
+                    Success = false,
+                    ErrorMessage = "Invalid server response."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new PasswordChangeResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
                 };
             }
         }
