@@ -1,7 +1,9 @@
 using ClockNestsApp.MVVM.Models;
+using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.Views.Account;
 using ClockNestsApp.MVVM.Views.Home.Dashboard;
+using ClockNestsApp.Services.Dashboard;
 using Plugin.Maui.Biometric;
 using System.Text.Json;
 namespace MVVM.Views.Account;
@@ -32,7 +34,9 @@ public partial class Login : ContentPage
             {
                 var json = JsonSerializer.Serialize(result.MobileAppDetails);
                 await SecureStorage.Default.SetAsync("mobile_app_details", json);
-                OpenDashboard(result.MobileAppDetails , result.User);
+                var service = Application.Current.Handler!.MauiContext!.Services;
+                var dashboardService = service.GetRequiredService<DashboardService>();
+                OpenDashboard(result.MobileAppDetails , result.User, dashboardService);
             }
         }
         finally
@@ -40,11 +44,11 @@ public partial class Login : ContentPage
             SignInButton.IsEnabled = true;
         }
     }
-    private void OpenDashboard(MobileAppLoginDetails details, User? employee)
+    private void OpenDashboard(MobileAppLoginDetails details, User? employee , DashboardService dashboardService)
     {
         Application.Current!.Windows[0].Page =
             new NavigationPage(
-                new Dashboard(details, employee));
+                new Dashboard(details, employee, dashboardService));
     }
     private async void ContactUs(object sender, TappedEventArgs e)
     {
@@ -92,24 +96,24 @@ public partial class Login : ContentPage
 
             if (result.Status == BiometricResponseStatus.Success)
             {
-                //var detailsJson = await SecureStorage.Default.GetAsync("mobile_details");
-                //var userJson = await SecureStorage.Default.GetAsync("employee_user");
+                var detailsJson = await SecureStorage.Default.GetAsync("mobile_app_details");
 
-                //if (string.IsNullOrWhiteSpace(detailsJson) ||
-                //    string.IsNullOrWhiteSpace(userJson))
-                //{
-                //    await DisplayAlertAsync("Login required","Please sign in using your password first.","OK");
-                //    return;
-                //}
+                if (string.IsNullOrWhiteSpace(detailsJson))
+                {
+                    await DisplayAlertAsync("Login required","Please sign in using your password first.","OK");
+                    return;
+                }
 
-                //var details = JsonSerializer.Deserialize<MobileAppLoginDetails>(detailsJson);
-                //var employee = JsonSerializer.Deserialize<User>(userJson);
+                var details = JsonSerializer.Deserialize<MobileAppLoginDetails>(detailsJson);
 
-                //if (details == null)
-                //    return;
-                var  employee = new User();
-                var details = new MobileAppLoginDetails(); ;
-                OpenDashboard(details, employee);
+                if (details == null)
+                    return;
+
+                var services = Application.Current!.Handler!.MauiContext!.Services;
+
+                var dashboardService = services.GetRequiredService<DashboardService>();
+
+                OpenDashboard(details, null, dashboardService);
             }
             else
             {

@@ -1,6 +1,6 @@
 ﻿using ClockNestsApp.MVVM.Models.EmployeeModels;
 
-namespace ClockNestsApp.MVVM.Models
+namespace ClockNestsApp.MVVM.Models.MobileAppModels
 {
     public class MobileAppLoginDetails
     {
@@ -24,7 +24,7 @@ namespace ClockNestsApp.MVVM.Models
 
         //public List<CostCentre> CostCentres { get; set; } = new();
 
-        //public List<MobileAppAccessType> MobileAppAccess { get; set; } = new();
+        public List<MobileAppAccessType> MobileAppAccess { get; set; } = new();
 
         //public List<ManagerAppAccessType> ManagerAppAccess { get; set; } = new();
 

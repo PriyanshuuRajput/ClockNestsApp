@@ -1,30 +1,81 @@
-
+using ClockNestsApp.Controls;
 using ClockNestsApp.MVVM.Models;
+using ClockNestsApp.MVVM.Models.MobileAppModels;
+using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
+using ClockNestsApp.Services.Dashboard;
 
 namespace ClockNestsApp.MVVM.Views.Home.Dashboard;
 
 public partial class Dashboard : ContentPage
 {
     private readonly MobileAppLoginDetails _details;
-
-    public Dashboard(MobileAppLoginDetails details, User? user)
+    private readonly User? _user;
+    private readonly DashboardService _dashboardService;
+    private readonly MobileAppViewModel _viewModel;
+    public Dashboard(MobileAppLoginDetails details, User? user, DashboardService dashboardService)
     {
         InitializeComponent();
-
+        BottomBar.ClockInTapped += OnClockInTapped;
         _details = details;
+        _user = user;
+        _dashboardService = dashboardService;
+        _viewModel = new MobileAppViewModel(dashboardService, details);
         EmployeeName.Text = $"Welcome back, {_details.EmployeeName ?? "Employee"}";
-        var employee = details.OtherEmployees?.FirstOrDefault(e => e.Id == user.EmployeeId);
+        BindingContext = _viewModel;
+
+        var employee = details.OtherEmployees?.FirstOrDefault(e => e.Id == user?.EmployeeId);
 
         if (employee?.EmployeePhoto?.Photo is { Length: > 0 } photoBytes)
         {
             Photo.Source = ImageSource.FromStream(
                 () => new MemoryStream(photoBytes));
         }
+
+        UpdateAttendanceUI();
     }
 
-    private static async Task LoadDashboardAsync()
+    protected override async void OnAppearing()
     {
-        await Task.Delay(1000);
+        base.OnAppearing();
+        await LoadDashboardAsync();
+    }
+
+    private void UpdateAttendanceUI()
+    {
+        ClockInStatus.Text = _details.IsClockedIn? _details.ClockInTime?.ToString("hh:mm tt") ?? "Clocked in": "Not clocked in";
+
+        ClockInButton.Text = _details.IsClockedIn? "Clock out": "Clock in";
+        BottomBar.SetClockedIn(_details.IsClockedIn);
+    }
+
+    private async Task LoadDashboardAsync()
+    {
+        try
+        {
+            await _viewModel.LoadDashboardAsync();
+
+            if (!string.IsNullOrWhiteSpace(_viewModel.ErrorMessage))
+            {
+                await DisplayAlertAsync(
+                    "Dashboard Error",
+                    _viewModel.ErrorMessage,
+                    "OK");
+                return;
+            }
+
+            // Dashboard API data is available here:
+            var dashboard = _viewModel.DashboardDetails;
+
+            if (dashboard != null)
+            {
+                // Example: update your dashboard labels here.
+                // HolidayBalanceLabel.Text = _viewModel.HolidayBalance;
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", ex.Message, "OK");
+        }
     }
 
     private async void OnDashboardRefresh(object sender, EventArgs e)
@@ -33,9 +84,9 @@ public partial class Dashboard : ContentPage
         {
             await LoadDashboardAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            await DisplayAlertAsync("Refresh Failed","Unable to refresh dashboard.","OK");
+            await DisplayAlertAsync("Refresh Failed", ex.Message, "OK");
         }
         finally
         {
@@ -45,6 +96,67 @@ public partial class Dashboard : ContentPage
 
     private async void ClockIn_Clicked(object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Clock In","Your clock-in API will be connected here.","OK");
+        var clockInPage = new ClockIn();
+
+        await Navigation.PushModalAsync(clockInPage, false);
     }
+    private async void OnClockInTapped(object? sender, EventArgs e)
+    {
+        if (_viewModel.IsClockInLoading)
+            return;
+
+        bool wasClockedIn = _details.IsClockedIn;
+
+        if (wasClockedIn)
+        {
+            bool confirm = await DisplayAlertAsync("Clock out", "Do you want to clock out now?", "Yes", "Cancel");
+            if (!confirm) return;
+        }
+
+        bool success = false;
+        string? message = null;
+
+        try
+        {
+            await BottomBar.ShowLoadingAsync();
+
+            success = wasClockedIn
+                ? await _viewModel.SubmitClockOutAsync()
+                : await _viewModel.SubmitClockInAsync();
+
+            message = _viewModel.ClockInMessage;
+
+            if (success)
+                UpdateAttendanceUI();   // label, button aur FAB state yahin se update
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            message = ex.Message;
+        }
+        finally
+        {
+            await Task.WhenAll(
+                BottomBar.ShowResultAsync(success),
+                ShowToastAsync(message, success));
+        }
+    }
+
+    private async Task ShowToastAsync(string? message, bool success)
+    {
+        StatusToastLabel.Text = message ?? (success ? "Done" : "Something went wrong");
+        StatusToast.BackgroundColor = Color.FromArgb(success ? "#2EAD6B" : "#D64545");
+
+        StatusToast.TranslationY = -20;
+        StatusToast.IsVisible = true;
+        await Task.WhenAll(
+            StatusToast.FadeToAsync(1, 200),
+            StatusToast.TranslateToAsync(0, 0, 200, Easing.CubicOut));
+
+        await Task.Delay(2200);
+
+        await StatusToast.FadeToAsync(0, 200);
+        StatusToast.IsVisible = false;
+    }
+
 }

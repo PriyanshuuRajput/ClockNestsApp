@@ -7,10 +7,29 @@ public partial class BottomTabBar : ContentView
     static readonly Color Active = Color.FromArgb("#168FAE");
     static readonly Color Inactive = Color.FromArgb("#78899A");
 
+    CancellationTokenSource? _pulseCts;
+    bool _busy;
+
+    static readonly Color Teal = Color.FromArgb("#168FAE");
+    static readonly Color Green = Color.FromArgb("#2EAD6B");
+    static readonly Color Red = Color.FromArgb("#D64545");
+    static readonly Color Orange = Color.FromArgb("#E49A24");
+    bool _isClockedIn;
+    Color IdleColor => _isClockedIn ? Orange : Teal;
+
     public static readonly BindableProperty LeaveBadgeCountProperty =
         BindableProperty.Create(nameof(LeaveBadgeCount), typeof(int), typeof(BottomTabBar), 2,
             propertyChanged: (b, _, __) => ((BottomTabBar)b).Refresh());
+    public void SetClockedIn(bool isClockedIn)
+    {
+        _isClockedIn = isClockedIn;
+        ClockInfo.Text = isClockedIn ? "Clock out" : "Clock in";
+        ClockInfo.TextColor = IdleColor;
+        FabRing.Fill = new SolidColorBrush(IdleColor);
 
+        if (!_busy)
+            Fab.BackgroundColor = IdleColor;
+    }
     public int LeaveBadgeCount
     {
         get => (int)GetValue(LeaveBadgeCountProperty);
@@ -62,20 +81,68 @@ public partial class BottomTabBar : ContentView
         await Shell.Current.GoToAsync($"//{v.ClassId}");
     }
 
-    async void OnFabTapped(object? sender, TappedEventArgs e)
+    void OnFabTapped(object? sender, TappedEventArgs e)
     {
-        try
-        {
-            var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        if (_busy) return;
+        ClockInTapped?.Invoke(this, EventArgs.Empty);
+    }
 
-            if (page == null)
-                return;
+    public async Task ShowLoadingAsync()
+    {
+        _busy = true;
+        HapticFeedback.Default.Perform(HapticFeedbackType.Click);
 
-            await page.Navigation.PushModalAsync(new ClockIn(), false);
-        }
-        catch (Exception ex)
+        await Fab.ScaleToAsync(0.9, 80);
+        await Fab.ScaleToAsync(1, 120, Easing.SpringOut);
+
+        FabIcon.IsVisible = false;
+        FabSpinner.IsVisible = true;
+        FabSpinner.IsRunning = true;
+
+        _pulseCts = new CancellationTokenSource();
+        _ = PulseLoopAsync(_pulseCts.Token);
+    }
+
+    async Task PulseLoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
         {
-            System.Diagnostics.Debug.WriteLine(ex);
+            FabRing.Scale = 1;
+            FabRing.Opacity = 0.35;
+            await Task.WhenAll(
+                FabRing.ScaleToAsync(1.7, 800, Easing.CubicOut),
+                FabRing.FadeToAsync(0, 800));
         }
+    }
+
+    public async Task ShowResultAsync(bool success)
+    {
+        _pulseCts?.Cancel();
+        FabRing.Opacity = 0;
+        FabSpinner.IsRunning = false;
+        FabSpinner.IsVisible = false;
+
+        FabIcon.Source = success ? "checkicon.png" : "fingerprinticon.png";
+        FabIcon.IsVisible = true;
+        Fab.BackgroundColor = success ? Green : Red;
+
+        HapticFeedback.Default.Perform(HapticFeedbackType.LongPress);
+
+        if (success)
+        {
+            await FabIcon.ScaleToAsync(1.35, 120, Easing.CubicOut);
+            await FabIcon.ScaleToAsync(1, 150, Easing.SpringOut);
+        }
+        else
+        {
+            foreach (var x in new double[] { -8, 8, -6, 6, 0 })
+                await Fab.TranslateToAsync(x, 0, 50);
+        }
+
+        await Task.Delay(1200);
+
+        Fab.BackgroundColor = IdleColor;
+        FabIcon.Source = "fingerprinticon.png";
+        _busy = false;
     }
 }

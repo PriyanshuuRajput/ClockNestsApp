@@ -2,6 +2,8 @@
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.Views.Account;
 using ClockNestsApp.Services.Account;
+using ClockNestsApp.Services.Dashboard;
+using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Extensions.Logging;
 using MVVM.Views.Account;
@@ -23,7 +25,7 @@ namespace ClockNestsApp
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-
+            builder.Services.AddTransient<AuthTokenHandler>();
             builder.Services.AddHttpClient("ClockNestClient", client =>
             {
                 // Production API
@@ -31,7 +33,7 @@ namespace ClockNestsApp
 
                 // Local API
                // client.BaseAddress = new Uri("https://localhost:7137/");
-            });
+            }).AddHttpMessageHandler<AuthTokenHandler>();
 
             // Biometric
             builder.Services.AddSingleton<IBiometric>(
@@ -39,6 +41,7 @@ namespace ClockNestsApp
 
             // Services
             builder.Services.AddTransient<AuthService>();
+            builder.Services.AddTransient<DashboardService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
             //builder.Services.AddSingleton<DeepLinkService>();
             //builder.Services.AddSingleton<ResetLinkHandler>();

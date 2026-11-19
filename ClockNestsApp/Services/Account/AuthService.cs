@@ -1,6 +1,7 @@
 ﻿using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.AccountModels;
 using ClockNestsApp.MVVM.Models.Enums;
+using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.ViewModels.EmailModels;
 using System.Net.Http.Json;
@@ -61,6 +62,14 @@ namespace ClockNestsApp.Services.Account
                     {
                         PropertyNameCaseInsensitive = true
                     });
+
+                if (loginResponse == null || string.IsNullOrWhiteSpace(loginResponse.Token))
+                {
+                    return Failed("Authentication token not received.");
+                }
+
+                // Securely save JWT token
+                await SecureStorage.SetAsync("auth_token", loginResponse.Token);
 
                 var response = await client.PostAsJsonAsync("clocknest/account/loginmobileapp",user);
                 var mjson = await response.Content.ReadAsStringAsync();

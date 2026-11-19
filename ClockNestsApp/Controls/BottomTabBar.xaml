@@ -34,7 +34,7 @@
                 </VerticalStackLayout>
 
                 <!-- Clock in label under FAB -->
-                <Label Grid.Column="2" Text="Clock in" FontSize="11" FontAttributes="Bold"
+                <Label x:Name="ClockInfo" Grid.Column="2" Text="Clock in" FontSize="11" FontAttributes="Bold"
                        TextColor="#168FAE" VerticalOptions="End" HorizontalOptions="Center"/>
 
                 <!-- Leave -->
@@ -71,16 +71,26 @@
         </Border>
 
         <!-- FAB -->
-        <Border x:Name="Fab" VerticalOptions="Start" HorizontalOptions="Center"
-                WidthRequest="60" HeightRequest="60" BackgroundColor="#168FAE"
-                Stroke="#F3F7FB" StrokeThickness="5">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="30"/>
-            </Border.StrokeShape>
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnFabTapped"/>
-            </Border.GestureRecognizers>
-            <Image Source="fingerprinticon.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center" VerticalOptions="Center"/>
-        </Border>
+        <Grid VerticalOptions="Start" HorizontalOptions="Center" WidthRequest="60" HeightRequest="60">
+            <Ellipse x:Name="FabRing" Fill="#168FAE" Opacity="0" />
+            <Border x:Name="Fab" BackgroundColor="#168FAE"
+            Stroke="#F3F7FB" StrokeThickness="5">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="30"/>
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFabTapped"/>
+                </Border.GestureRecognizers>
+                <Grid>
+                    <Image x:Name="FabIcon" Source="fingerprinticon.png"
+                   WidthRequest="30" HeightRequest="30"
+                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                    <ActivityIndicator x:Name="FabSpinner" Color="White"
+                               WidthRequest="28" HeightRequest="28"
+                               IsRunning="False" IsVisible="False"
+                               HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </ContentView>

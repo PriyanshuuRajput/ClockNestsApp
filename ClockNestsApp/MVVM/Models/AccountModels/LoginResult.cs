@@ -1,4 +1,6 @@
-﻿namespace ClockNestsApp.MVVM.Models.AccountModels
+﻿using ClockNestsApp.MVVM.Models.MobileAppModels;
+
+namespace ClockNestsApp.MVVM.Models.AccountModels
 {
     public  class LoginResult
     {
