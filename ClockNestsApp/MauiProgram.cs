@@ -36,8 +36,7 @@ namespace ClockNestsApp
             }).AddHttpMessageHandler<AuthTokenHandler>();
 
             // Biometric
-            builder.Services.AddSingleton<IBiometric>(
-                BiometricAuthenticationService.Default);
+            builder.Services.AddSingleton<IBiometric>(BiometricAuthenticationService.Default);
 
             // Services
             builder.Services.AddTransient<AuthService>();

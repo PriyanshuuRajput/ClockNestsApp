@@ -42,9 +42,14 @@ public partial class Dashboard : ContentPage
 
     private void UpdateAttendanceUI()
     {
-        ClockInStatus.Text = _details.IsClockedIn? _details.ClockInTime?.ToString("hh:mm tt") ?? "Clocked in": "Not clocked in";
+        ClockInStatus.Text = _details.IsClockedIn
+            ? _details.ClockInTime?.ToString("hh:mm tt") ?? "Clocked in"
+            : "Not clocked in";
 
-        ClockInButton.Text = _details.IsClockedIn? "Clock out": "Clock in";
+        AttendanceTitle.Text = _details.IsClockedIn
+            ? "You're clocked in"
+            : "Ready to start your day?";
+
         BottomBar.SetClockedIn(_details.IsClockedIn);
     }
 
@@ -53,13 +58,11 @@ public partial class Dashboard : ContentPage
         try
         {
             await _viewModel.LoadDashboardAsync();
+            await LoadEmployeePhotoAsync();
 
             if (!string.IsNullOrWhiteSpace(_viewModel.ErrorMessage))
             {
-                await DisplayAlertAsync(
-                    "Dashboard Error",
-                    _viewModel.ErrorMessage,
-                    "OK");
+                await DisplayAlertAsync("Dashboard Error",_viewModel.ErrorMessage,"OK");
                 return;
             }
 
@@ -77,7 +80,22 @@ public partial class Dashboard : ContentPage
             await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
+    private async Task LoadEmployeePhotoAsync()
+    {
+        try
+        {
+            var photoBytes = await _viewModel.GetEmployeePhotoAsync();
 
+            if (photoBytes is { Length: > 0 })
+            {
+                Photo.Source = ImageSource.FromStream(() => new MemoryStream(photoBytes));
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Employee photo error: {ex.Message}");
+        }
+    }
     private async void OnDashboardRefresh(object sender, EventArgs e)
     {
         try
@@ -92,13 +110,6 @@ public partial class Dashboard : ContentPage
         {
             DashboardRefreshView.IsRefreshing = false;
         }
-    }
-
-    private async void ClockIn_Clicked(object sender, EventArgs e)
-    {
-        var clockInPage = new ClockIn();
-
-        await Navigation.PushModalAsync(clockInPage, false);
     }
     private async void OnClockInTapped(object? sender, EventArgs e)
     {

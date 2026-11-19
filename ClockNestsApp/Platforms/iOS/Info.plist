@@ -30,5 +30,7 @@
 	<string>Assets.xcassets/appicon.appiconset</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Need you face to unlock! </string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Location is used to record where you clock in and out.</string>
 </dict>
 </plist>

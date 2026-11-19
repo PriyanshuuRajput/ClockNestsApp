@@ -4,8 +4,7 @@ namespace ClockNestsApp.Services.Shared
 {
     public class AuthTokenHandler : DelegatingHandler
     {
-        protected override async Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var token = await SecureStorage.GetAsync("auth_token"); 
 
