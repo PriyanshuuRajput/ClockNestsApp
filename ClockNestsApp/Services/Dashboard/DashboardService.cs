@@ -18,11 +18,15 @@ namespace ClockNestsApp.Services.Dashboard
         public Task<MobileAppActionResponse?> GetDashboardDetailsAsync(MobileAppAction request) => PostAsync("ClockNest/mobileapp/homescreendetails/get", request);
 
         public Task<MobileAppActionResponse?> SubmitInAsync(MobileAppAction request) => PostAsync("ClockNest/timeattendance/mobileappaction/post", request);
-
+        public Task<MobileAppActionResponse?> GetEmployeePhotoAsync(MobileAppAction request) => PostAsync("ClockNest/mobileapp/employeephoto/get", request);
         private async Task<MobileAppActionResponse?> PostAsync(string url, MobileAppAction request)
         {
             using var response = await _client.PostAsJsonAsync(url, request);
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                throw new Exception($"{(int)response.StatusCode}: {body}");
+            }
             return await response.Content.ReadFromJsonAsync<MobileAppActionResponse>(JsonOptions);
         }
     }

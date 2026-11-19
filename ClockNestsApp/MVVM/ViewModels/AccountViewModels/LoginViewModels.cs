@@ -1,4 +1,5 @@
-﻿using ClockNestsApp.MVVM.Models.AccountModels;
+﻿using ClockNestsApp.Controls;
+using ClockNestsApp.MVVM.Models.AccountModels;
 using ClockNestsApp.Services.Account;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -67,10 +68,13 @@ public partial class LoginViewModels : ObservableObject
 
         if (IsBusy)
         {
+            const string msg = "Login is already in progress. Please wait.";
+            await ToastView.ShowErrorAsync(msg);
+
             return new LoginResult
             {
                 Success = false,
-                ErrorMessage = "Login is already in progress."
+                ErrorMessage = msg
             };
         }
 
@@ -82,12 +86,13 @@ public partial class LoginViewModels : ObservableObject
 
             if (result.Success)
             {
-                SuccessMessage = "Login successful!";
+                await ToastView.ShowSuccessAsync("Login successful!");
                 HasSuccess = true;
             }
             else
             {
-                ErrorMessage = result.ErrorMessage ?? "Login failed. Please try again.";
+                ErrorMessage = "Login failed. Please check your credentials.";
+                await ToastView.ShowErrorAsync(ErrorMessage);
                 HasError = true;
             }
 
@@ -96,7 +101,8 @@ public partial class LoginViewModels : ObservableObject
         catch (Exception ex)
         {
             Console.WriteLine(ex.Message);
-            ErrorMessage ="Unable to connect to server. Please try again.";
+            ErrorMessage = "Unable to connect to server. Please try again.";
+            await ToastView.ShowErrorAsync(ErrorMessage);
             HasError = true;
             return new LoginResult
             {

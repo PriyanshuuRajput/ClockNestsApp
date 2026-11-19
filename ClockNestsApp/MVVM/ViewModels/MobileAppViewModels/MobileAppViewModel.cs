@@ -57,7 +57,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
         }
         public string HolidayBalance => DashboardDetails == null ? "0" : (DashboardDetails.HolidayEntitlement - DashboardDetails.HolidayBooked).ToString("0.##");
 
-            public string SickBalance => DashboardDetails == null ? "0" : (DashboardDetails.SickEntitlement - DashboardDetails.SickBooked).ToString("0.##");
+        public string SickBalance => DashboardDetails == null ? "0" : (DashboardDetails.SickEntitlement - DashboardDetails.SickBooked).ToString("0.##");
 
         public string AbsenceBalance => DashboardDetails == null ? "0" : (DashboardDetails.AbsenceEntitlement - DashboardDetails.AbsenceBooked).ToString("0.##");
         public ICommand RefreshCommand { get; }
@@ -139,7 +139,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
 
                 IsClockInLoading = true;
                 OnPropertyChanged(nameof(IsClockInLoading));
-
+                var (lat, lng) = await GetLocationAsync();
                 var request = new MobileAppAction
                 {
                     UserId = _details.UserId,
@@ -151,6 +151,8 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                     {
                         EmployeeId = _details.EmployeeId.Value,
                         ClockingType = type,
+                        Latitude = lat.HasValue ? (decimal?)lat.Value : null,
+                        Longitude = lng.HasValue ? (decimal?)lng.Value : null,
                         ClockingDevice = ClockingDevice.SmartPhone
                     }
                 };
@@ -192,7 +194,50 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 OnPropertyChanged(nameof(IsClockInLoading));
             }
         }
+        private async Task<(double? Lat, double? Lng)> GetLocationAsync()
+        {
+            try
+            {
+                return await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+                    if (status != PermissionStatus.Granted)
+                        status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
 
+                    if (status != PermissionStatus.Granted)
+                        return ((double?)null, (double?)null);
+
+                    var loc = await Geolocation.Default.GetLastKnownLocationAsync();
+                    if (loc == null || (DateTimeOffset.Now - loc.Timestamp) > TimeSpan.FromMinutes(2))
+                    {
+                        loc = await Geolocation.Default.GetLocationAsync(
+                            new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10)));
+                    }
+
+                    return (loc?.Latitude, loc?.Longitude);
+                });
+            }
+            catch (Exception)   
+            {
+                return (null, null);
+            }
+        }
+        public async Task<byte[]?> GetEmployeePhotoAsync()
+        {
+            var request = new MobileAppAction
+            {
+                UserId = _details.UserId,
+                EmployeeId = _details.EmployeeId,
+                MobileAppAccess = _mobileAppAccess
+            };
+
+            var response = await _dashboardService.GetEmployeePhotoAsync(request);
+
+            if (response == null || response.HasAccessChanged)
+                return null;
+
+            return response.EmployeePhotoByteArray;
+        }
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
