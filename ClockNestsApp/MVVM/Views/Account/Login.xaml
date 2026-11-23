@@ -5,222 +5,187 @@
     xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
     xmlns:controls="clr-namespace:ClockNestsApp.Controls"
     x:Class="MVVM.Views.Account.Login"
-    BackgroundColor="#0d2a4559"
     NavigationPage.HasNavigationBar="False">
 
-    <Grid>
-        <ScrollView>
-        <VerticalStackLayout Padding="25" Spacing="25">
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#0B2A43" Offset="0.0" />
+            <GradientStop Color="#0F3F5E" Offset="1.0" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
 
-            <HorizontalStackLayout Spacing="12"
-                                   VerticalOptions="Center">
-                <Border StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#48D9F5" Offset="0.0" />
-                            <GradientStop Color="#25B7DC" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
+    <Grid RowDefinitions="Auto,*">
 
-                    <Image WidthRequest="27" HeightRequest="27">
-                        <Image.Source>
-                            <FontImageSource
-                                Glyph="{x:Static icons:FontAwesomeSolid.Cloud}"
-                                FontFamily="{x:Static icons:FontAwesome.FontFamily}"
-                                Color="#063452"
-                                Size="27" />
-                        </Image.Source>
-                    </Image>
-                </Border>
+        <controls:ToastView Grid.Row="0" />
 
-                <Label Text="ClockNests"
-                       FontSize="28"
-                       TextColor="#EAF3F8"
-                       VerticalOptions="Center" />
-            </HorizontalStackLayout>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,24,24,32" Spacing="24">
 
-            <!--  <VerticalStackLayout Spacing="8">
-                <Label Text="Welcome back!"
-                       FontSize="30"
-                       FontAttributes="Bold"
-                       TextColor="#EAF3F8" />
-
-                <Label Text="Sign in to your account and continue managing your workforce."
-                       FontSize="14"
-                       TextColor="#B7CDDC" />
-            </VerticalStackLayout> -->
-
-            <Border BackgroundColor="White"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 20"
-                    Padding="22"
-                    Margin="0,4,0,0">
-
-                <VerticalStackLayout Spacing="16">
-
-                    <Label Text="CONSOLE ACCESS"
-                           FontSize="12"
-                           FontAttributes="Bold"
-                           TextColor="#1899B5" />
-
-                    <Label Text="Login to your account"
-                           FontSize="24"
-                           FontAttributes="Bold"
-                           TextColor="#0F172A" />
-
-                    <Label Text="Enter your credentials to access your account."
-                           FontSize="14"
-                           TextColor="#6E7A89" />
-
-                    <Label Text="Username or e-mail *"
-                           FontAttributes="Bold"
-                           TextColor="#172436" />
-                    <Border Stroke="#CBD5E1"
-                            StrokeThickness="1"
-                            BackgroundColor="#FFFFFF"
-                            StrokeShape="RoundRectangle 8">
-
-                        <Entry x:Name="UsernameEntry"
-                           Text="{Binding Username}"
-                           Placeholder="name@company.com"
-                           Keyboard="Email"
-                           ClearButtonVisibility="WhileEditing"
-                           BackgroundColor="#F7F9FB"
-                           TextColor="#172338"
-                           PlaceholderColor="#94A6BC"
-                           HeightRequest="40" />
-
+                <!-- Brand -->
+                <VerticalStackLayout Spacing="10" HorizontalOptions="Center" Margin="0,12,0,0">
+                    <Border StrokeThickness="0"
+                            StrokeShape="RoundRectangle 18"
+                            Padding="14"
+                            HorizontalOptions="Center">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#48D9F5" Offset="0.0" />
+                                <GradientStop Color="#25B7DC" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Image WidthRequest="30" HeightRequest="30">
+                            <Image.Source>
+                                <FontImageSource
+                                    Glyph="{x:Static icons:FontAwesomeSolid.Cloud}"
+                                    FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                    Color="#063452"
+                                    Size="30" />
+                            </Image.Source>
+                        </Image>
                     </Border>
 
-                    <Label Text="Password *"
+                    <Label Text="ClockNests"
+                           FontSize="28"
                            FontAttributes="Bold"
-                           TextColor="#25344A" />
-                        <Border Stroke="#CBD5E1"
-                            StrokeThickness="1"
-                            BackgroundColor="#FFFFFF"
-                            StrokeShape="RoundRectangle 8">
+                           TextColor="#EAF3F8"
+                           HorizontalOptions="Center" />
 
-                            <Entry x:Name="PasswordEntry"
-                           Text="{Binding Password}"
-                           Placeholder="Enter password"
-                           IsPassword="True"
-                           BackgroundColor="#F7F9FB"
-                           TextColor="#172338"
-                           PlaceholderColor="#94A6BC"
-                           HeightRequest="40" />
+                    <Label Text="Manage your workforce, anywhere."
+                           FontSize="14"
+                           TextColor="#B7CDDC"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
 
-                        </Border>
-                    
-                        <Label Text="Forgot password?"
-                           TextColor="#159DB8"
-                           HorizontalOptions="End">
+                <!-- Card -->
+                <Border BackgroundColor="White"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="22">
+
+                    <VerticalStackLayout Spacing="14">
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Welcome back"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A" />
+                            <Label Text="Sign in to access your account."
+                                   FontSize="14"
+                                   TextColor="#6E7A89" />
+                        </VerticalStackLayout>
+                        
+                        <controls:FormView x:Name="UsernameEntry"
+                                           Placeholder="Username and e-mail"
+                                           Icon="{x:Static icons:FontAwesomeSolid.User}"
+                                           Keyboard="Email"
+                                           ReturnType="Next"
+                                           Text="{Binding Username}"
+                                           Completed="OnUsernameCompleted" />
+                        <VerticalStackLayout Spacing="8">
+
+                            <controls:FormView x:Name="PasswordEntry"
+                                        Placeholder="Password"
+                                        Icon="{x:Static icons:FontAwesomeSolid.Lock}"
+                                        IsPassword="True"
+                                        ReturnType="Go"
+                                        Text="{Binding Password}"
+                                        Completed="OnPasswordCompleted" />
+
+                            <Label Text="Forgot password?"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="#159DB8"
+                                           HorizontalOptions="End">
+
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="ForgotPassword" />
+                                </Label.GestureRecognizers>
+
+                            </Label>
+
+                        </VerticalStackLayout>
+
+                        <!-- Primary action -->
+                        <Button Text="Sign in"
+                                x:Name="SignInButton"
+                                Clicked="SignIn"
+                                BackgroundColor="#1899B5"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="16"
+                                CornerRadius="12"
+                                HeightRequest="52"
+                                Margin="0,6,0,0">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button"
+                                             Binding="{Binding IsBusy}"
+                                             Value="True">
+                                    <Setter Property="Text" Value="Signing in..." />
+                                    <Setter Property="IsEnabled" Value="False" />
+                                    <Setter Property="Opacity" Value="0.7" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+
+                        <!-- Secondary action -->
+                        <Button x:Name="BiometricLoginButton"
+                                Text="Sign in with fingerprint"
+                                ImageSource="{FontImageSource Glyph={x:Static icons:FontAwesomeSolid.Fingerprint}, FontFamily={x:Static icons:FontAwesome.FontFamily}, Color=#168FAE, Size=18}"
+                                ContentLayout="Left,10"
+                                Clicked="BiometricSignIn"
+                                BackgroundColor="#DDF7FC"
+                                TextColor="#168FAE"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="48" />
+
+                        <!-- Divider -->
+                        <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12" Margin="0,4">
+                            <BoxView Grid.Column="0" HeightRequest="1" BackgroundColor="#DCE4ED" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="or continue with" FontSize="12" TextColor="#6E7A89" />
+                            <BoxView Grid.Column="2" HeightRequest="1" BackgroundColor="#DCE4ED" VerticalOptions="Center" />
+                        </Grid>
+
+                        <!-- Social -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Button Grid.Column="0"
+                                    Text="Google"
+                                    ImageSource="google.svg"
+                                    ContentLayout="Left,8"
+                                    Clicked="GoogleSignIn_Clicked"
+                                    BackgroundColor="White"
+                                    TextColor="#35465F"
+                                    BorderColor="#D0DCE9"
+                                    BorderWidth="1"
+                                    CornerRadius="12"
+                                    HeightRequest="48" />
+                            <Button Grid.Column="1"
+                                    Text="Microsoft"
+                                    ImageSource="microsoft.svg"
+                                    ContentLayout="Left,8"
+                                    Clicked="MicrosoftSignIn_Clicked"
+                                    BackgroundColor="White"
+                                    TextColor="#35465F"
+                                    BorderColor="#D0DCE9"
+                                    BorderWidth="1"
+                                    CornerRadius="12"
+                                    HeightRequest="48" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Footer -->
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                    <Label Text="Don't have an account?" TextColor="#B7CDDC" FontSize="13" />
+                    <Label Text="Contact us" TextColor="#48D9F5" FontAttributes="Bold" FontSize="13">
                         <Label.GestureRecognizers>
-                            <TapGestureRecognizer
-                                Tapped="ForgotPassword" />
+                            <TapGestureRecognizer Tapped="ContactUs" />
                         </Label.GestureRecognizers>
                     </Label>
+                </HorizontalStackLayout>
 
-                        <Grid>
-                            <Button Text="Sign in"
-                                    x:Name="SignInButton"
-                                    Clicked="SignIn"
-                                    BackgroundColor="#1899B5"
-                                    TextColor="White"
-                                    FontAttributes="Bold"
-                                    CornerRadius="10"
-                                    HeightRequest="50">
-                                <Button.Triggers>
-                                    <DataTrigger TargetType="Button"
-                                         Binding="{Binding IsBusy}"
-                                         Value="True">
-                                        <Setter Property="Text" Value="Signing in..." />
-                                        <Setter Property="IsEnabled" Value="False" />
-                                        <Setter Property="Opacity" Value="0.7" />
-                                    </DataTrigger>
-                                </Button.Triggers>
-                            </Button>
-
-                            <!--<ActivityIndicator IsRunning="{Binding IsBusy}"
-                                               IsVisible="{Binding IsBusy}"
-                                               Color="White"
-                                               HeightRequest="22"
-                                               WidthRequest="22"
-                                               HorizontalOptions="Start"
-                                               VerticalOptions="Center"
-                                               Margin="22,0,0,0" />-->
-                        </Grid>
-                        <Button Text="Sign in with Fingerprint "
-                            x:Name="BiometricLoginButton"
-                            Clicked="BiometricSignIn"
-                            BackgroundColor="#DDF7FC"
-                            TextColor="#168FAE"
-                            FontAttributes="Bold"
-                            CornerRadius="10"
-                            HeightRequest="50" />
-
-                    <Grid ColumnDefinitions="*,Auto,*"
-                          ColumnSpacing="12"
-                          VerticalOptions="Center">
-                        <BoxView Grid.Column="0"
-                                 HeightRequest="1"
-                                 BackgroundColor="#DCE4ED"
-                                 VerticalOptions="Center" />
-                        <Label Grid.Column="1"
-                               Text="OR"
-                               TextColor="#6E7A89" />
-                        <BoxView Grid.Column="2"
-                                 HeightRequest="1"
-                                 BackgroundColor="#DCE4ED"
-                                 VerticalOptions="Center" />
-                    </Grid>
-
-                    <Button Text="Sign in with Google"
-                            ImageSource="google.svg"
-                            ContentLayout="Left,12"
-                            Clicked="GoogleSignIn_Clicked"
-                            BackgroundColor="White"
-                            TextColor="#35465F"
-                            BorderColor="#D0DCE9"
-                            BorderWidth="1"
-                            CornerRadius="10"
-                            HeightRequest="48" />
-
-
-                    <Button Text="Sign in with Microsoft"
-                            ImageSource="microsoft.svg"
-                            ContentLayout="Left,12"
-                            Clicked="MicrosoftSignIn_Clicked"
-                            BackgroundColor="White"
-                            TextColor="#35465F"
-                            BorderColor="#D0DCE9"
-                            BorderWidth="1"
-                            CornerRadius="10"
-                            HeightRequest="48" />
-
-                    <HorizontalStackLayout
-                        HorizontalOptions="Center"
-                        Spacing="4">
-                        <Label Text="Don't have an account?"
-                               TextColor="#77869C"
-                               FontSize="13" />
-                        <Label Text="Contact us"
-                               TextColor="#159DB8"
-                               FontAttributes="Bold"
-                               FontSize="13">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer
-                                    Tapped="ContactUs" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                    </HorizontalStackLayout>
-
-                </VerticalStackLayout>
-            </Border>
-        </VerticalStackLayout>
-    </ScrollView>
-       
-        <controls:ToastView x:Name="Toast"
-                    VerticalOptions="Start"
-                    HorizontalOptions="Fill" />
+            </VerticalStackLayout>
+        </ScrollView>
     </Grid>
 </ContentPage>

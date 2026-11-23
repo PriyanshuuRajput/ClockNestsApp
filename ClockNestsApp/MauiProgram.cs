@@ -53,9 +53,31 @@ namespace ClockNestsApp
             builder.Services.AddTransient<ForgotPasswordViewModel>();
             builder.Services.AddTransient<Forgot>();
 
-#if DEBUG
-            builder.Logging.AddDebug();
-#endif
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BorderlessEntry", (handler, view) =>
+            {
+                if (view is not Entry { StyleId: "BorderlessEntry" })
+                    return;
+
+                #if ANDROID
+                    handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                    handler.PlatformView.Background = null;
+                    handler.PlatformView.SetPadding(0, 0, 0, 0);
+                #elif IOS || MACCATALYST
+                    handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                #elif WINDOWS
+                    var tb = handler.PlatformView;
+                    tb.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+                    tb.Resources["TextControlBorderThemeThickness"] = new Microsoft.UI.Xaml.Thickness(0);
+                    tb.Resources["TextControlBorderThemeThicknessFocused"] = new Microsoft.UI.Xaml.Thickness(0);
+                    tb.Resources["TextControlBackgroundFocused"] = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+                    tb.Resources["TextControlBackgroundPointerOver"] = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+                #endif
+            });
+
+            #if DEBUG
+                builder.Logging.AddDebug();
+            #endif
 
             return builder.Build();
         }

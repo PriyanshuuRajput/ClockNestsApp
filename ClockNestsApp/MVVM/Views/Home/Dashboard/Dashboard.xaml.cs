@@ -12,6 +12,8 @@ public partial class Dashboard : ContentPage
     private readonly User? _user;
     private readonly DashboardService _dashboardService;
     private readonly MobileAppViewModel _viewModel;
+    private bool _firstLoad = true;
+    private bool _skeletonOn;
     public Dashboard(MobileAppLoginDetails details, User? user, DashboardService dashboardService)
     {
         InitializeComponent();
@@ -34,6 +36,31 @@ public partial class Dashboard : ContentPage
         UpdateAttendanceUI();
     }
 
+    private void StartSkeleton()
+    {
+        _skeletonOn = true;
+        SkeletonLayer.IsVisible = true;
+        MainContent.IsVisible = false;
+        _ = PulseSkeletonAsync();
+    }
+
+    private void StopSkeleton()
+    {
+        _skeletonOn = false;
+        SkeletonLayer.IsVisible = false;
+        SkeletonLayer.Opacity = 1;
+        MainContent.IsVisible = true;
+    }
+
+    private async Task PulseSkeletonAsync()
+    {
+        while (_skeletonOn)
+        {
+            await SkeletonLayer.FadeToAsync(0.45, 700, Easing.SinInOut);
+            if (!_skeletonOn) break;
+            await SkeletonLayer.FadeToAsync(1, 700, Easing.SinInOut);
+        }
+    }
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -55,29 +82,32 @@ public partial class Dashboard : ContentPage
 
     private async Task LoadDashboardAsync()
     {
+        bool showSkeleton = _firstLoad;
+        if (showSkeleton) StartSkeleton();
+
         try
         {
-            await _viewModel.LoadDashboardAsync();
-            await LoadEmployeePhotoAsync();
+            await Task.WhenAll(
+                _viewModel.LoadDashboardAsync(),
+                LoadEmployeePhotoAsync());
 
             if (!string.IsNullOrWhiteSpace(_viewModel.ErrorMessage))
             {
-                await DisplayAlertAsync("Dashboard Error",_viewModel.ErrorMessage,"OK");
+                await DisplayAlertAsync("Dashboard Error", _viewModel.ErrorMessage, "OK");
                 return;
-            }
-
-            // Dashboard API data is available here:
-            var dashboard = _viewModel.DashboardDetails;
-
-            if (dashboard != null)
-            {
-                // Example: update your dashboard labels here.
-                // HolidayBalanceLabel.Text = _viewModel.HolidayBalance;
             }
         }
         catch (Exception ex)
         {
             await DisplayAlertAsync("Error", ex.Message, "OK");
+        }
+        finally
+        {
+            if (showSkeleton)
+            {
+                _firstLoad = false;
+                StopSkeleton();
+            }
         }
     }
     private async Task LoadEmployeePhotoAsync()

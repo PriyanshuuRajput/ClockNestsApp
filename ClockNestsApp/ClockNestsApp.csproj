@@ -63,6 +63,7 @@
 		
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
+		<AndroidResource Remove="Platforms\Android\Resources\values\styles.xml" />
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\_ForgotPassword.html" LogicalName="_ForgotPassword.html" />
@@ -99,6 +100,9 @@
 
 	<ItemGroup>
 	  <MauiXaml Update="Controls\ClockIn.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Controls\FormView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Controls\ToastView.xaml">

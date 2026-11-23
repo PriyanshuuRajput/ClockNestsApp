@@ -3,9 +3,97 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+    xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
     x:Class="ClockNestsApp.MVVM.Views.Home.Dashboard.Dashboard"
     BackgroundColor="#F3F7FB"
     NavigationPage.HasNavigationBar="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E4ECF3" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="18" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="IconChip" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="WidthRequest" Value="34" />
+                <Setter Property="HeightRequest" Value="34" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="11" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="ChipGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="SectionTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#172B3A" />
+                <Setter Property="Margin" Value="2,6,0,-6" />
+            </Style>
+
+            <Style x:Key="StatTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="TextColor" Value="#66788A" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="StatValue" TargetType="Label">
+                <Setter Property="FontSize" Value="24" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <Style x:Key="StatCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#8A9AAA" />
+            </Style>
+
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+
+            <Style x:Key="RowSub" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="#78899A" />
+            </Style>
+
+            <Style x:Key="Divider" TargetType="BoxView">
+                <Setter Property="HeightRequest" Value="1" />
+                <Setter Property="Color" Value="#EEF2F6" />
+                <Setter Property="Margin" Value="48,0,0,0" />
+            </Style>
+            
+            <Style x:Key="SkelBlock" TargetType="BoxView">
+                <Setter Property="Color" Value="#E4ECF3" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+
+            <Style x:Key="SkelChip" TargetType="BoxView">
+                <Setter Property="Color" Value="#E4ECF3" />
+                <Setter Property="WidthRequest" Value="34" />
+                <Setter Property="HeightRequest" Value="34" />
+                <Setter Property="CornerRadius" Value="11" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
 
     <Grid RowDefinitions="*,Auto">
         <RefreshView
@@ -14,307 +102,571 @@
             RefreshColor="#168FAE"
             Refreshing="OnDashboardRefresh">
             <ScrollView>
-                <VerticalStackLayout Spacing="18" Padding="18,28,18,22">
+                <Grid>
+                    <VerticalStackLayout x:Name="MainContent" IsVisible="False" Spacing="16" Padding="18,28,18,24">
 
-                    <!-- Header -->
-                    <Border BackgroundColor="White"
-                            Stroke="#E4ECF3"
-                            StrokeThickness="1"
-                            StrokeShape="RoundRectangle 16"
-                            Padding="16,14">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
-                                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <!-- Header -->
+                        <Border Style="{StaticResource Card}" Padding="16,14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
                                     <Image Source="clocknest.png"
-                                           WidthRequest="38"
-                                           HeightRequest="38"
+                                           WidthRequest="40"
+                                           HeightRequest="40"
                                            Aspect="AspectFit"
                                            VerticalOptions="Center" />
-                                    <Label Text="ClockNests"
-                                           FontSize="22"
-                                           FontAttributes="Bold"
-                                           TextColor="#123B58"
-                                           VerticalOptions="Center" />
+                                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                        <Label Text="ClockNests"
+                                               FontSize="20"
+                                               FontAttributes="Bold"
+                                               TextColor="#123B58" />
+                                        <Label x:Name="EmployeeName"
+                                               Text="Welcome back"
+                                               FontSize="13"
+                                               TextColor="#78899A"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
                                 </HorizontalStackLayout>
-                                <Label x:Name="EmployeeName"
-                                       Text="Welcome back"
-                                       FontSize="13"
-                                       TextColor="#78899A" />
-                            </VerticalStackLayout>
 
-                            <Grid Grid.Column="1" VerticalOptions="Center">
-                                <Border BackgroundColor="#DDF7FC"
-                                        StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 16"
-                                        WidthRequest="48"
-                                        HeightRequest="48">
-                                    <Image x:Name="Photo"
-                                           Aspect="AspectFill"
-                                           WidthRequest="48"
-                                           HeightRequest="48"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
-                                </Border>
-                                <Ellipse Fill="#E49A24"
-                                         WidthRequest="11"
-                                         HeightRequest="11"
-                                         HorizontalOptions="End"
-                                         VerticalOptions="Start"
-                                         Margin="0,-1,-1,0" />
+                                <Grid Grid.Column="1" VerticalOptions="Center">
+                                    <Border BackgroundColor="#DDF7FC"
+                                            Stroke="White"
+                                            StrokeThickness="2"
+                                            StrokeShape="RoundRectangle 16"
+                                            WidthRequest="48"
+                                            HeightRequest="48">
+                                        <Image x:Name="Photo"
+                                               Aspect="AspectFill"
+                                               WidthRequest="48"
+                                               HeightRequest="48" />
+                                    </Border>
+                                    <Ellipse Fill="#E49A24"
+                                             Stroke="White"
+                                             StrokeThickness="2"
+                                             WidthRequest="13"
+                                             HeightRequest="13"
+                                             HorizontalOptions="End"
+                                             VerticalOptions="Start"
+                                             Margin="0,-3,-3,0" />
+                                </Grid>
                             </Grid>
-                        </Grid>
-                    </Border>
+                        </Border>
 
-                    <!-- Attendance -->
-                    <Border x:Name="AttendanceCard" BackgroundColor="#168FAE"
-                            StrokeThickness="0" StrokeShape="RoundRectangle 22"
-                            Padding="20">
-                        <VerticalStackLayout Spacing="14">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                <VerticalStackLayout Spacing="4">
-                                    <Label Text="YOUR ATTENDANCE" FontSize="11"
-                                           CharacterSpacing="0.6" FontAttributes="Bold"
-                                           TextColor="#D8F7FF" />
-                                    <Label x:Name="AttendanceTitle" Text="Ready to start your day?"
-                                           FontSize="19" FontAttributes="Bold" TextColor="White" />
-                                    <Label Text="⌖  Main Office   ·   Shift 09:00 to 18:00"
-                                           FontSize="12" TextColor="#D8F7FF" />
-                                </VerticalStackLayout>
-                                <Border Grid.Column="1" BackgroundColor="#3AA4BD"
-                                        StrokeThickness="0" StrokeShape="RoundRectangle 14"
-                                        WidthRequest="48" HeightRequest="48"
-                                        VerticalOptions="Center">
-                                    <Label Text="◷" FontSize="30" TextColor="White"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
-                                </Border>
-                            </Grid>
+                        <!-- Attendance -->
+                        <Border x:Name="AttendanceCard"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 22"
+                                Padding="20">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1BA3C4" Offset="0.0" />
+                                    <GradientStop Color="#127F9C" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#127F9C" Opacity="0.25" Radius="16" Offset="0,8" />
+                            </Border.Shadow>
 
-                            <BoxView HeightRequest="1" Color="#55B0C5" />
+                            <VerticalStackLayout Spacing="14">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <VerticalStackLayout Spacing="5">
+                                        <Label Text="YOUR ATTENDANCE"
+                                               FontSize="11"
+                                               CharacterSpacing="0.8"
+                                               FontAttributes="Bold"
+                                               TextColor="#D8F7FF" />
+                                        <Label x:Name="AttendanceTitle"
+                                               Text="Ready to start your day?"
+                                               FontSize="20"
+                                               FontAttributes="Bold"
+                                               TextColor="White" />
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="{x:Static icons:FontAwesomeSolid.LocationDot}"
+                                                   FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                                   FontSize="11"
+                                                   TextColor="#D8F7FF"
+                                                   VerticalOptions="Center" />
+                                            <Label Text="Main Office  ·  Shift 09:00 to 18:00"
+                                                   FontSize="12"
+                                                   TextColor="#D8F7FF"
+                                                   VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
 
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="Today's clock-in" FontSize="12" TextColor="#D8F7FF" />
-                                <Label x:Name="ClockInStatus" Text="Not clocked in"
-                                       FontSize="16" FontAttributes="Bold" TextColor="White" />
-                                <Label x:Name="PendingLabel" FontSize="11"
-                                       TextColor="#FFE9B8" IsVisible="False" />
-                            </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </Border>
+                                    <Border Grid.Column="1"
+                                            BackgroundColor="#33FFFFFF"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 16"
+                                            WidthRequest="50"
+                                            HeightRequest="50"
+                                            VerticalOptions="Start">
+                                        <Label Text="{x:Static icons:FontAwesomeSolid.Clock}"
+                                               FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                               FontSize="22"
+                                               TextColor="White"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                </Grid>
 
-                    <!-- Quick overview -->
-                    <Label Text="Quick overview" FontSize="19"
-                           FontAttributes="Bold" TextColor="#172B3A"
-                           Margin="0,2,0,-5" />
+                                <BoxView HeightRequest="1" Color="#4DFFFFFF" />
 
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
-                          ColumnSpacing="12" RowSpacing="12">
-
-                        <!-- Today -->
-                        <Border BackgroundColor="White" Stroke="#E4ECF3"
-                                StrokeThickness="1" StrokeShape="RoundRectangle 18"
-                                Padding="14">
-                            <VerticalStackLayout Spacing="7">
-                                <Label Text="Today" FontSize="13" TextColor="#66788A"/>
-                                <Label Text="0h 00m" FontSize="22" FontAttributes="Bold"
-                                       TextColor="#168FAE"/>
-                                <Label Text="Hours worked" FontSize="11" TextColor="#8A9AAA"/>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                    <VerticalStackLayout Spacing="3">
+                                        <Label Text="Today's clock-in" FontSize="12" TextColor="#D8F7FF" />
+                                        <Label x:Name="ClockInStatus"
+                                               Text="Not clocked in"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="White" />
+                                        <Label x:Name="PendingLabel"
+                                               FontSize="11"
+                                               TextColor="#FFE9B8"
+                                               IsVisible="False" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                        <Label Text="Expected out" FontSize="12" TextColor="#D8F7FF" />
+                                        <Label Text="06:00 PM"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="White" />
+                                    </VerticalStackLayout>
+                                </Grid>
                             </VerticalStackLayout>
                         </Border>
 
-                        <!-- Holiday -->
-                        <Border Grid.Column="1" BackgroundColor="White"
-                                Stroke="#E4ECF3" StrokeThickness="1"
-                                StrokeShape="RoundRectangle 18" Padding="14">
-                            <VerticalStackLayout Spacing="7">
-                                <Label Text="Holiday balance" FontSize="13"
-                                       TextColor="#66788A"/>
-                                <Label Text="{Binding HolidayBalance}" FontSize="22"
-                                       FontAttributes="Bold" TextColor="#7C55D9"/>
-                                <Label Text="Days available" FontSize="11"
-                                       TextColor="#8A9AAA"/>
-                            </VerticalStackLayout>
-                        </Border>
+                        <!-- Quick overview -->
+                        <Label Text="Quick overview" Style="{StaticResource SectionTitle}" />
 
-                        <!-- This week -->
-                        <Border Grid.Row="1" BackgroundColor="White"
-                                Stroke="#E4ECF3" StrokeThickness="1"
-                                StrokeShape="RoundRectangle 18" Padding="14">
-                            <VerticalStackLayout Spacing="7">
-                                <Label Text="This week" FontSize="13" TextColor="#66788A"/>
-                                <Label Text="35h 00m" FontSize="22" FontAttributes="Bold"
-                                       TextColor="#159568"/>
-                                <Label Text="Of 40h target" FontSize="11"
-                                       TextColor="#8A9AAA"/>
-                            </VerticalStackLayout>
-                        </Border>
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
+                              ColumnSpacing="12" RowSpacing="12">
 
-                        <!-- Leave requests -->
-                        <Border Grid.Row="1" Grid.Column="1" BackgroundColor="White"
-                                Stroke="#E4ECF3" StrokeThickness="1"
-                                StrokeShape="RoundRectangle 18" Padding="14">
-                            <VerticalStackLayout Spacing="7">
-                                <Label Text="Leave requests" FontSize="13"
-                                       TextColor="#66788A"/>
-                                <Label Text="2 pending" FontSize="22"
-                                       FontAttributes="Bold" TextColor="#E49A24"/>
-                                <Label Text="Awaiting approval" FontSize="11"
-                                       TextColor="#8A9AAA"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <!-- Sick -->
-                        <Border Grid.Row="2" BackgroundColor="White"
-                                Stroke="#E4ECF3" StrokeThickness="1"
-                                StrokeShape="RoundRectangle 18" Padding="14">
-                            <VerticalStackLayout Spacing="7">
-                                <Label Text="Sick balance" FontSize="13"
-                                       TextColor="#66788A"/>
-                                <Label Text="{Binding SickBalance}" FontSize="22"
-                                       FontAttributes="Bold" TextColor="#168FAE"/>
-                                <Label Text="Days remaining" FontSize="11"
-                                       TextColor="#8A9AAA"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <!-- Absence -->
-                        <Border Grid.Row="2" Grid.Column="1" BackgroundColor="White"
-                                Stroke="#E4ECF3" StrokeThickness="1"
-                                StrokeShape="RoundRectangle 18" Padding="14">
-                            <VerticalStackLayout Spacing="7">
-                                <Label Text="Absence balance" FontSize="13"
-                                       TextColor="#66788A"/>
-                                <Label Text="{Binding AbsenceBalance}" FontSize="22"
-                                       FontAttributes="Bold" TextColor="#E49A24"/>
-                                <Label Text="Days remaining" FontSize="11"
-                                       TextColor="#8A9AAA"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                    </Grid>
-
-                    <!-- Weekly hours -->
-                    <Label Text="Your week" FontSize="19" FontAttributes="Bold"
-                           TextColor="#172B3A" Margin="0,2,0,-5" />
-                    <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
-                            StrokeShape="RoundRectangle 18" Padding="16">
-                        <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
-                            <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8"
-                                  HeightRequest="84" VerticalOptions="End">
-                                <VerticalStackLayout Grid.Column="0" VerticalOptions="End"
-                                                     HorizontalOptions="Center" Spacing="0">
-                                    <BoxView HeightRequest="58" WidthRequest="22" Color="#168FAE"
-                                             CornerRadius="7" VerticalOptions="End" />
+                            <!-- Today -->
+                            <Border Style="{StaticResource Card}"
+                                    SemanticProperties.Description="Hours worked today">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF7FC">
+                                            <Label Style="{StaticResource ChipGlyph}"
+                                                   Text="{x:Static icons:FontAwesomeSolid.Stopwatch}"
+                                                   TextColor="#168FAE" />
+                                        </Border>
+                                        <Label Text="Today" Style="{StaticResource StatTitle}" />
+                                    </HorizontalStackLayout>
+                                    <Label x:Name="TodayHoursLabel" Text="0h 00m"
+                                           Style="{StaticResource StatValue}" TextColor="#168FAE" />
+                                    <Label Text="Hours worked" Style="{StaticResource StatCaption}" />
                                 </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="1" VerticalOptions="End"
-                                                     HorizontalOptions="Center" Spacing="0">
-                                    <BoxView HeightRequest="66" WidthRequest="22" Color="#168FAE"
-                                             CornerRadius="7" VerticalOptions="End" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="2" VerticalOptions="End"
-                                                     HorizontalOptions="Center" Spacing="0">
-                                    <BoxView HeightRequest="54" WidthRequest="22" Color="#168FAE"
-                                             CornerRadius="7" VerticalOptions="End" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="3" VerticalOptions="End"
-                                                     HorizontalOptions="Center" Spacing="0">
-                                    <BoxView HeightRequest="62" WidthRequest="22" Color="#168FAE"
-                                             CornerRadius="7" VerticalOptions="End" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="4" VerticalOptions="End"
-                                                     HorizontalOptions="Center" Spacing="0">
-                                    <BoxView HeightRequest="8" WidthRequest="22" Color="#C9E6EE"
-                                             CornerRadius="7" VerticalOptions="End" />
-                                </VerticalStackLayout>
-                            </Grid>
-                            <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" Margin="0,2,0,0">
-                                <Label Text="Mon" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
-                                <Label Grid.Column="1" Text="Tue" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
-                                <Label Grid.Column="2" Text="Wed" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
-                                <Label Grid.Column="3" Text="Thu" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
-                                <Label Grid.Column="4" Text="Today" FontSize="11" FontAttributes="Bold"
-                                       TextColor="#168FAE" HorizontalTextAlignment="Center" />
-                            </Grid>
-                        </Grid>
-                    </Border>
-
-                    <!-- Today's schedule -->
-                    <Label Text="Today's schedule" FontSize="19" FontAttributes="Bold"
-                           TextColor="#172B3A" Margin="0,2,0,-5" />
-                    <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
-                            StrokeShape="RoundRectangle 18" Padding="16">
-                        <VerticalStackLayout Spacing="0">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,2,0,12">
-                                <Border BackgroundColor="#DDF7EA" StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
-                                    <Label Text="✓" FontSize="20" TextColor="#159568"
-                                           HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Border>
-                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                    <Label Text="Check in" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
-                                    <Label Text="09:00 AM" FontSize="12" TextColor="#78899A" />
-                                </VerticalStackLayout>
-                            </Grid>
-                            <BoxView HeightRequest="1" Color="#EEF2F6" Margin="0,0,0,12" />
-
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,0,0,12">
-                                <Border BackgroundColor="#DDEEFF" StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
-                                    <Label Text="⌂" FontSize="20" TextColor="#2877D5"
-                                           HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Border>
-                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                    <Label Text="Work" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
-                                    <Label Text="09:00 AM to 01:00 PM" FontSize="12" TextColor="#78899A" />
-                                </VerticalStackLayout>
-                            </Grid>
-                            <BoxView HeightRequest="1" Color="#EEF2F6" Margin="0,0,0,12" />
-
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,0,0,12">
-                                <Border BackgroundColor="#FFF0D9" StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
-                                    <Label Text="☕" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Border>
-                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                    <Label Text="Break" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
-                                    <Label Text="01:00 PM to 01:30 PM" FontSize="12" TextColor="#78899A" />
-                                </VerticalStackLayout>
-                            </Grid>
-                            <BoxView HeightRequest="1" Color="#EEF2F6" Margin="0,0,0,12" />
-
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,0,0,2">
-                                <Border BackgroundColor="#EEF2F6" StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 11" WidthRequest="36" HeightRequest="36">
-                                    <Label Text="↗" FontSize="21" TextColor="#78899A"
-                                           HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Border>
-                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                    <Label Text="Check out" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
-                                    <Label Text="06:00 PM expected" FontSize="12" TextColor="#78899A" />
-                                </VerticalStackLayout>
-                            </Grid>
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <!-- Announcements -->
-                    <Label Text="Announcements" FontSize="19" FontAttributes="Bold"
-                           TextColor="#172B3A" Margin="0,2,0,-5" />
-                    <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
-                            StrokeShape="RoundRectangle 18" Padding="14">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <Border BackgroundColor="#FFF0D9" StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 12" WidthRequest="42" HeightRequest="42">
-                                <Label Text="📢" FontSize="19" HorizontalOptions="Center" VerticalOptions="Center" />
                             </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
-                                <Label Text="Office meeting" FontSize="14" FontAttributes="Bold"
-                                       TextColor="#25394A" />
-                                <Label Text="Team meeting at 11:00 AM in the conference room."
-                                       FontSize="12" TextColor="#78899A" />
-                            </VerticalStackLayout>
+
+                            <!-- Holiday -->
+                            <Border Grid.Column="1" Style="{StaticResource Card}"
+                                    SemanticProperties.Description="Holiday balance">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Border Style="{StaticResource IconChip}" BackgroundColor="#EEE8FB">
+                                            <Label Style="{StaticResource ChipGlyph}"
+                                                   Text="{x:Static icons:FontAwesomeSolid.Umbrella}"
+                                                   TextColor="#7C55D9" />
+                                        </Border>
+                                        <Label Text="Holiday" Style="{StaticResource StatTitle}" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding HolidayBalance}"
+                                           Style="{StaticResource StatValue}" TextColor="#7C55D9" />
+                                    <Label Text="Days available" Style="{StaticResource StatCaption}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- This week -->
+                            <Border Grid.Row="1" Style="{StaticResource Card}"
+                                    SemanticProperties.Description="Hours worked this week">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF3EA">
+                                            <Label Style="{StaticResource ChipGlyph}"
+                                                   Text="{x:Static icons:FontAwesomeSolid.CalendarWeek}"
+                                                   TextColor="#159568" />
+                                        </Border>
+                                        <Label Text="This week" Style="{StaticResource StatTitle}" />
+                                    </HorizontalStackLayout>
+                                    <Label x:Name="WeekHoursLabel" Text="35h 00m"
+                                           Style="{StaticResource StatValue}" TextColor="#159568" />
+                                    <ProgressBar x:Name="WeekProgress" Progress="0.875"
+                                                 ProgressColor="#159568" HeightRequest="4" />
+                                    <Label Text="Of 40h target" Style="{StaticResource StatCaption}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Leave requests -->
+                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}"
+                                    SemanticProperties.Description="Pending leave requests">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Border Style="{StaticResource IconChip}" BackgroundColor="#FFF0D9">
+                                            <Label Style="{StaticResource ChipGlyph}"
+                                                   Text="{x:Static icons:FontAwesomeSolid.Hourglass}"
+                                                   TextColor="#E49A24" />
+                                        </Border>
+                                        <Label Text="Requests" Style="{StaticResource StatTitle}" />
+                                    </HorizontalStackLayout>
+                                    <Label x:Name="LeaveRequestsLabel" Text="2 pending"
+                                           Style="{StaticResource StatValue}" TextColor="#E49A24" />
+                                    <Label Text="Awaiting approval" Style="{StaticResource StatCaption}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Sick -->
+                            <Border Grid.Row="2" Style="{StaticResource Card}"
+                                    SemanticProperties.Description="Sick balance">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF7FC">
+                                            <Label Style="{StaticResource ChipGlyph}"
+                                                   Text="{x:Static icons:FontAwesomeSolid.BriefcaseMedical}"
+                                                   TextColor="#168FAE" />
+                                        </Border>
+                                        <Label Text="Sick" Style="{StaticResource StatTitle}" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding SickBalance}"
+                                           Style="{StaticResource StatValue}" TextColor="#168FAE" />
+                                    <Label Text="Days remaining" Style="{StaticResource StatCaption}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Absence -->
+                            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}"
+                                    SemanticProperties.Description="Absence balance">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Border Style="{StaticResource IconChip}" BackgroundColor="#FFF0D9">
+                                            <Label Style="{StaticResource ChipGlyph}"
+                                                   Text="{x:Static icons:FontAwesomeSolid.UserClock}"
+                                                   TextColor="#E49A24" />
+                                        </Border>
+                                        <Label Text="Absence" Style="{StaticResource StatTitle}" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding AbsenceBalance}"
+                                           Style="{StaticResource StatValue}" TextColor="#E49A24" />
+                                    <Label Text="Days remaining" Style="{StaticResource StatCaption}" />
+                                </VerticalStackLayout>
+                            </Border>
                         </Grid>
-                    </Border>
-                </VerticalStackLayout>
+
+                        <!-- Weekly hours -->
+                        <Label Text="Your week" Style="{StaticResource SectionTitle}" />
+                        <Border Style="{StaticResource Card}" Padding="16,16,16,12">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8"
+                                      HeightRequest="104" VerticalOptions="End">
+                                    <VerticalStackLayout Grid.Column="0" VerticalOptions="End" HorizontalOptions="Center" Spacing="4">
+                                        <Label Text="7.2h" FontSize="10" TextColor="#78899A" HorizontalOptions="Center" />
+                                        <BoxView HeightRequest="58" WidthRequest="24" Color="#168FAE" CornerRadius="7" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="End" HorizontalOptions="Center" Spacing="4">
+                                        <Label Text="8.3h" FontSize="10" TextColor="#78899A" HorizontalOptions="Center" />
+                                        <BoxView HeightRequest="66" WidthRequest="24" Color="#168FAE" CornerRadius="7" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" VerticalOptions="End" HorizontalOptions="Center" Spacing="4">
+                                        <Label Text="6.8h" FontSize="10" TextColor="#78899A" HorizontalOptions="Center" />
+                                        <BoxView HeightRequest="54" WidthRequest="24" Color="#168FAE" CornerRadius="7" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="3" VerticalOptions="End" HorizontalOptions="Center" Spacing="4">
+                                        <Label Text="7.8h" FontSize="10" TextColor="#78899A" HorizontalOptions="Center" />
+                                        <BoxView HeightRequest="62" WidthRequest="24" Color="#168FAE" CornerRadius="7" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="4" VerticalOptions="End" HorizontalOptions="Center" Spacing="4">
+                                        <Label Text="0.0h" FontSize="10" FontAttributes="Bold" TextColor="#168FAE" HorizontalOptions="Center" />
+                                        <BoxView HeightRequest="8" WidthRequest="24" Color="#9ED9E6" CornerRadius="7" />
+                                    </VerticalStackLayout>
+                                </Grid>
+
+                                <BoxView HeightRequest="1" Color="#EEF2F6" />
+
+                                <Grid ColumnDefinitions="*,*,*,*,*">
+                                    <Label Text="Mon" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="1" Text="Tue" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="2" Text="Wed" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="3" Text="Thu" FontSize="11" TextColor="#78899A" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="4" Text="Today" FontSize="11" FontAttributes="Bold"
+                                           TextColor="#168FAE" HorizontalTextAlignment="Center" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Today's schedule -->
+                        <Label Text="Today's schedule" Style="{StaticResource SectionTitle}" />
+                        <Border Style="{StaticResource Card}" Padding="16,14">
+                            <VerticalStackLayout Spacing="12">
+
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF7EA">
+                                        <Label Style="{StaticResource ChipGlyph}"
+                                               Text="{x:Static icons:FontAwesomeSolid.Check}"
+                                               TextColor="#159568" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Check in" Style="{StaticResource RowTitle}" />
+                                        <Label Text="09:00 AM" Style="{StaticResource RowSub}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" />
+
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Style="{StaticResource IconChip}" BackgroundColor="#DDEEFF">
+                                        <Label Style="{StaticResource ChipGlyph}"
+                                               Text="{x:Static icons:FontAwesomeSolid.Briefcase}"
+                                               TextColor="#2877D5" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Work" Style="{StaticResource RowTitle}" />
+                                        <Label Text="09:00 AM to 01:00 PM" Style="{StaticResource RowSub}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" />
+
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Style="{StaticResource IconChip}" BackgroundColor="#FFF0D9">
+                                        <Label Style="{StaticResource ChipGlyph}"
+                                               Text="{x:Static icons:FontAwesomeSolid.MugHot}"
+                                               TextColor="#E49A24" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Break" Style="{StaticResource RowTitle}" />
+                                        <Label Text="01:00 PM to 01:30 PM" Style="{StaticResource RowSub}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" />
+
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Style="{StaticResource IconChip}" BackgroundColor="#EEF2F6">
+                                        <Label Style="{StaticResource ChipGlyph}"
+                                               Text="{x:Static icons:FontAwesomeSolid.ArrowRightFromBracket}"
+                                               TextColor="#78899A" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Check out" Style="{StaticResource RowTitle}" />
+                                        <Label Text="06:00 PM expected" Style="{StaticResource RowSub}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Announcements -->
+                        <Label Text="Announcements" Style="{StaticResource SectionTitle}" />
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Style="{StaticResource IconChip}"
+                                        BackgroundColor="#FFF0D9"
+                                        WidthRequest="42" HeightRequest="42">
+                                    <Label Style="{StaticResource ChipGlyph}"
+                                           Text="{x:Static icons:FontAwesomeSolid.Bullhorn}"
+                                           FontSize="17"
+                                           TextColor="#E49A24" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                    <Label Text="Office meeting" Style="{StaticResource RowTitle}" />
+                                    <Label Text="Team meeting at 11:00 AM in the conference room."
+                                           Style="{StaticResource RowSub}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                    <!-- Skeleton -->
+                    <VerticalStackLayout x:Name="SkeletonLayer" Spacing="16" Padding="18,28,18,24">
+
+                        <!-- Header -->
+                        <Border Style="{StaticResource Card}" Padding="16,14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                                    <BoxView WidthRequest="40" HeightRequest="40" CornerRadius="10" Color="#E4ECF3" />
+                                    <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="110" HeightRequest="18" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="150" HeightRequest="12" />
+                                    </VerticalStackLayout>
+                                </HorizontalStackLayout>
+                                <BoxView Grid.Column="1" WidthRequest="48" HeightRequest="48" CornerRadius="16" Color="#E4ECF3" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Attendance -->
+                        <Border Style="{StaticResource Card}" Padding="20" BackgroundColor="#EAF1F7">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="22" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="14">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <VerticalStackLayout Spacing="5">
+                                        <BoxView Style="{StaticResource SkelBlock}" Color="#D5E1EB" WidthRequest="110" HeightRequest="11" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" Color="#D5E1EB" WidthRequest="200" HeightRequest="22" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" Color="#D5E1EB" WidthRequest="170" HeightRequest="12" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                    <BoxView Grid.Column="1" WidthRequest="50" HeightRequest="50" CornerRadius="16" Color="#D5E1EB" VerticalOptions="Start" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="#D5E1EB" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                    <VerticalStackLayout Spacing="6">
+                                        <BoxView Style="{StaticResource SkelBlock}" Color="#D5E1EB" WidthRequest="90" HeightRequest="12" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" Color="#D5E1EB" WidthRequest="110" HeightRequest="18" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                        <BoxView Style="{StaticResource SkelBlock}" Color="#D5E1EB" WidthRequest="80" HeightRequest="12" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" Color="#D5E1EB" WidthRequest="80" HeightRequest="18" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Quick overview -->
+                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="130" HeightRequest="20" HorizontalOptions="Start" Margin="2,6,0,-6" />
+
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+
+                            <!-- Today -->
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView Style="{StaticResource SkelChip}" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="50" HeightRequest="12" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="80" HeightRequest="26" HorizontalOptions="Start" />
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="70" HeightRequest="10" HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Holiday -->
+                            <Border Grid.Column="1" Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView Style="{StaticResource SkelChip}" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="55" HeightRequest="12" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="50" HeightRequest="26" HorizontalOptions="Start" />
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="80" HeightRequest="10" HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- This week (has progress bar) -->
+                            <Border Grid.Row="1" Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView Style="{StaticResource SkelChip}" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="60" HeightRequest="12" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="90" HeightRequest="26" HorizontalOptions="Start" />
+                                    <BoxView Style="{StaticResource SkelBlock}" HeightRequest="4" CornerRadius="2" />
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="75" HeightRequest="10" HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Requests -->
+                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView Style="{StaticResource SkelChip}" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="60" HeightRequest="12" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="90" HeightRequest="26" HorizontalOptions="Start" />
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="90" HeightRequest="10" HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Sick -->
+                            <Border Grid.Row="2" Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView Style="{StaticResource SkelChip}" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="40" HeightRequest="12" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="50" HeightRequest="26" HorizontalOptions="Start" />
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="85" HeightRequest="10" HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Absence -->
+                            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView Style="{StaticResource SkelChip}" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="55" HeightRequest="12" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="50" HeightRequest="26" HorizontalOptions="Start" />
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="85" HeightRequest="10" HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <!-- Your week -->
+                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="100" HeightRequest="20" HorizontalOptions="Start" Margin="2,6,0,-6" />
+                        <Border Style="{StaticResource Card}" Padding="16,16,16,12">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8" HeightRequest="104" VerticalOptions="End">
+                                    <BoxView Grid.Column="0" HeightRequest="58" WidthRequest="24" CornerRadius="7" Color="#E4ECF3" VerticalOptions="End" />
+                                    <BoxView Grid.Column="1" HeightRequest="66" WidthRequest="24" CornerRadius="7" Color="#E4ECF3" VerticalOptions="End" />
+                                    <BoxView Grid.Column="2" HeightRequest="54" WidthRequest="24" CornerRadius="7" Color="#E4ECF3" VerticalOptions="End" />
+                                    <BoxView Grid.Column="3" HeightRequest="62" WidthRequest="24" CornerRadius="7" Color="#E4ECF3" VerticalOptions="End" />
+                                    <BoxView Grid.Column="4" HeightRequest="8"  WidthRequest="24" CornerRadius="7" Color="#E4ECF3" VerticalOptions="End" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="#EEF2F6" />
+                                <Grid ColumnDefinitions="*,*,*,*,*">
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="24" HeightRequest="11" />
+                                    <BoxView Grid.Column="1" Style="{StaticResource SkelBlock}" WidthRequest="24" HeightRequest="11" />
+                                    <BoxView Grid.Column="2" Style="{StaticResource SkelBlock}" WidthRequest="24" HeightRequest="11" />
+                                    <BoxView Grid.Column="3" Style="{StaticResource SkelBlock}" WidthRequest="24" HeightRequest="11" />
+                                    <BoxView Grid.Column="4" Style="{StaticResource SkelBlock}" WidthRequest="30" HeightRequest="11" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Today's schedule -->
+                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="140" HeightRequest="20" HorizontalOptions="Start" Margin="2,6,0,-6" />
+                        <Border Style="{StaticResource Card}" Padding="16,14">
+                            <VerticalStackLayout Spacing="12">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <BoxView Style="{StaticResource SkelChip}" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="80" HeightRequest="14" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="60" HeightRequest="11" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" />
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <BoxView Style="{StaticResource SkelChip}" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="60" HeightRequest="14" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="140" HeightRequest="11" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" />
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <BoxView Style="{StaticResource SkelChip}" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="50" HeightRequest="14" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="130" HeightRequest="11" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" />
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <BoxView Style="{StaticResource SkelChip}" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="75" HeightRequest="14" HorizontalOptions="Start" />
+                                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="110" HeightRequest="11" HorizontalOptions="Start" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Announcements -->
+                        <BoxView Style="{StaticResource SkelBlock}" WidthRequest="120" HeightRequest="20" HorizontalOptions="Start" Margin="2,6,0,-6" />
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <BoxView WidthRequest="42" HeightRequest="42" CornerRadius="11" Color="#E4ECF3" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                    <BoxView Style="{StaticResource SkelBlock}" WidthRequest="110" HeightRequest="14" HorizontalOptions="Start" />
+                                    <BoxView Style="{StaticResource SkelBlock}" HeightRequest="11" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
             </ScrollView>
         </RefreshView>
 
