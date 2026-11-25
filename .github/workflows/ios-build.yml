@@ -12,16 +12,19 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Setup .NET 10.0.401
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.401'
+          dotnet-version: '10.0.x'
 
-      - name: Check Xcode
+      - name: Check SDK version
+        run: dotnet --info
+
+      - name: Check Xcode version
         run: xcodebuild -version
 
-      - name: Install matching MAUI workload
-        run: dotnet workload install maui --version 10.0.401
+      - name: Install MAUI workload
+        run: dotnet workload install maui --skip-manifest-update
 
       - name: Restore project
         run: dotnet restore ClockNestsApp/ClockNestsApp.csproj
@@ -35,7 +38,7 @@ jobs:
             -p:EnableCodeSigning=false \
             -p:BuildIpa=true
 
-      - name: Find IPA
+      - name: Locate IPA
         run: find ClockNestsApp/bin/Release -name "*.ipa" -print
 
       - name: Upload IPA
