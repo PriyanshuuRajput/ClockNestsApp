@@ -1,9 +1,11 @@
 ﻿using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.AccountModels;
 using ClockNestsApp.MVVM.Models.Enums;
+using ClockNestsApp.MVVM.Models.MobileApp;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.ViewModels.EmailModels;
+using ClockNestsApp.Services.Shared;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -13,11 +15,13 @@ namespace ClockNestsApp.Services.Account
     {
         private readonly IHttpClientFactory _httpClient;
         private readonly Security _security;
+        private readonly UserContextService _userContextService;
 
-        public AuthService(IHttpClientFactory httpClient, Security security)
+        public AuthService(IHttpClientFactory httpClient, Security security , UserContextService userContextService)
         {
             _httpClient = httpClient;
             _security = security;
+            _userContextService = userContextService;
         }
 
         public async Task<LoginResult> LoginAsync(LoginViewModels login)
@@ -85,6 +89,35 @@ namespace ClockNestsApp.Services.Account
 
                 if (mobileDetails == null || mobileDetails.UserId <= 0)
                     return Failed("Invalid mobile login response.");
+
+                _userContextService.SetSession(mobileDetails);
+
+                // Register push notification token
+                try
+                {
+                    // Get token from Firebase
+                    //var pushToken = await GetFcmTokenAsync();
+
+                    //if (!string.IsNullOrWhiteSpace(pushToken))
+                    //{
+                    //    var tokenRequest = new MobileAppAction
+                    //    {
+                    //        UserId = mobileDetails.UserId,
+                    //        UserPushNotificationToken = pushToken
+                    //    };
+
+                    //    var tokenResponse = await client.PostAsJsonAsync("clocknest/mobileapp/saveuserpushnotificationtoken/post",
+                    //        tokenRequest);
+
+                    //    var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+
+                    //    System.Diagnostics.Debug.WriteLine( $"Push token API response: {tokenJson}");
+                    //}
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Push notification registration failed: {ex.Message}");
+                }
 
                 return new LoginResult
                 {

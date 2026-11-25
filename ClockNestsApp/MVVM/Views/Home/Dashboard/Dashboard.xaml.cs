@@ -3,6 +3,7 @@ using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
 using ClockNestsApp.Services.Dashboard;
+using ClockNestsApp.Services.Shared;
 
 namespace ClockNestsApp.MVVM.Views.Home.Dashboard;
 
@@ -11,17 +12,19 @@ public partial class Dashboard : ContentPage
     private readonly MobileAppLoginDetails _details;
     private readonly User? _user;
     private readonly DashboardService _dashboardService;
+    private readonly UserContextService _userContextService;
     private readonly MobileAppViewModel _viewModel;
     private bool _firstLoad = true;
     private bool _skeletonOn;
-    public Dashboard(MobileAppLoginDetails details, User? user, DashboardService dashboardService)
+    public Dashboard(MobileAppLoginDetails details, User? user, DashboardService dashboardService, UserContextService userContextService)
     {
         InitializeComponent();
         BottomBar.ClockInTapped += OnClockInTapped;
         _details = details;
         _user = user;
+        _userContextService = userContextService;
         _dashboardService = dashboardService;
-        _viewModel = new MobileAppViewModel(dashboardService, details);
+        _viewModel = new MobileAppViewModel(dashboardService, details, userContextService);
         EmployeeName.Text = $"Welcome back, {_details.EmployeeName ?? "Employee"}";
         BindingContext = _viewModel;
 
@@ -69,11 +72,12 @@ public partial class Dashboard : ContentPage
 
     private void UpdateAttendanceUI()
     {
-        ClockInStatus.Text = _details.IsClockedIn
-            ? _details.ClockInTime?.ToString("hh:mm tt") ?? "Clocked in"
+        var currentUser = _userContextService.loggedInUser;
+        ClockInStatus.Text = currentUser?.IsClockedIn == true
+            ? currentUser.ClockInTime?.ToString("hh:mm tt") ?? "Clocked in"
             : "Not clocked in";
 
-        AttendanceTitle.Text = _details.IsClockedIn
+        AttendanceTitle.Text = currentUser?.IsClockedIn == true
             ? "You're clocked in"
             : "Ready to start your day?";
 
@@ -146,7 +150,7 @@ public partial class Dashboard : ContentPage
         if (_viewModel.IsClockInLoading)
             return;
 
-        bool wasClockedIn = _details.IsClockedIn;
+        bool wasClockedIn = _userContextService.loggedInUser?.IsClockedIn == true;
 
         if (wasClockedIn)
         {
@@ -180,6 +184,37 @@ public partial class Dashboard : ContentPage
             await Task.WhenAll(
                 BottomBar.ShowResultAsync(success),
                 ShowToastAsync(message, success));
+        }
+    }
+    bool _onBreak = false;
+    bool _busy = false;
+
+    private async void OnBreakClicked(object? sender, EventArgs e)
+    {
+        if(_busy) 
+            return;
+        _busy = true;
+        try
+        {
+            bool ok = _onBreak
+                ? await _viewModel.SubmitBreakEndAsync()
+                : await _viewModel.SubmitBreakStartAsync();
+
+            if (!ok)
+            {
+                await DisplayAlertAsync("Break", "Couldn't save your break. Try again.", "OK");
+                return;
+            }
+
+            _onBreak = !_onBreak;
+            BreakTitle.Text = _onBreak ? "On break" : "Break";
+            BreakSub.Text = _onBreak ? $"Started {DateTime.Now:hh:mm tt}" : "Ready when you are";
+            BreakButton.Text = _onBreak ? "End" : "Start";
+            BreakButton.BackgroundColor = Color.FromArgb(_onBreak ? "#168FAE" : "#E49A24");
+        }
+        finally
+        {
+            _busy = false;
         }
     }
 

@@ -8,6 +8,5 @@
 
         public string Description { get; set; } = null!;
 
-        public virtual ICollection<UserMobileAppAccess> UserMobileAppAccesses { get; set; } = new List<UserMobileAppAccess>();
     }
 }
