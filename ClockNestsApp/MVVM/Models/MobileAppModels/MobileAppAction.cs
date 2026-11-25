@@ -18,7 +18,7 @@ namespace ClockNestsApp.MVVM.Models.MobileApp
         }
         public int UserId { get; set; }
         public int? EmployeeId { get; set; }
-        public List<MobileAppAccessType> MobileAppAccess { get; set; }
+        public List<MobileAppModels.MobileAppAccessType> MobileAppAccess { get; set; }
         public ClockingInfo ClockingInfo { get; set; }
         public MobileAppActionType? MobileAppActionType { get; set; }
         public string Notes { get; set; }

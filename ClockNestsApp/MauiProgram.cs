@@ -42,6 +42,7 @@ namespace ClockNestsApp
             builder.Services.AddTransient<AuthService>();
             builder.Services.AddTransient<DashboardService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
+            builder.Services.AddSingleton<UserContextService>();
             //builder.Services.AddSingleton<DeepLinkService>();
             //builder.Services.AddSingleton<ResetLinkHandler>();
 
@@ -70,8 +71,6 @@ namespace ClockNestsApp
                     tb.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
                     tb.Resources["TextControlBorderThemeThickness"] = new Microsoft.UI.Xaml.Thickness(0);
                     tb.Resources["TextControlBorderThemeThicknessFocused"] = new Microsoft.UI.Xaml.Thickness(0);
-                    tb.Resources["TextControlBackgroundFocused"] = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
-                    tb.Resources["TextControlBackgroundPointerOver"] = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
                 #endif
             });
 

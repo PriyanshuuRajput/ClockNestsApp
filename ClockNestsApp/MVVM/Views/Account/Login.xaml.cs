@@ -5,6 +5,7 @@ using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.Views.Account;
 using ClockNestsApp.MVVM.Views.Home.Dashboard;
 using ClockNestsApp.Services.Dashboard;
+using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
 using Plugin.Maui.Biometric;
 using System.Text.Json;
@@ -116,7 +117,9 @@ public partial class Login : ContentPage
                 await SecureStorage.Default.SetAsync(DetailsKey, json);
                 var dashboardService = Application.Current!.Handler!.MauiContext!.Services
                     .GetRequiredService<DashboardService>();
-                OpenDashboard(result.MobileAppDetails, result.User, dashboardService);
+                var userContextService = Application.Current!.Handler!.MauiContext!.Services
+                    .GetRequiredService<UserContextService>();
+                OpenDashboard(result.MobileAppDetails, result.User, dashboardService, userContextService);
                 return;
             }
 
@@ -131,11 +134,11 @@ public partial class Login : ContentPage
         }
     }
 
-    private void OpenDashboard(MobileAppLoginDetails details, User? employee, DashboardService dashboardService)
+    private void OpenDashboard(MobileAppLoginDetails details, User? employee, DashboardService dashboardService, UserContextService userContextService)
     {
         Application.Current!.Windows[0].Page =
             new NavigationPage(
-                new Dashboard(details, employee, dashboardService));
+                new Dashboard(details, employee, dashboardService, userContextService));
     }
 
     private async void ContactUs(object sender, TappedEventArgs e)
@@ -203,8 +206,9 @@ public partial class Login : ContentPage
 
             var services = Application.Current!.Handler!.MauiContext!.Services;
             var dashboardService = services.GetRequiredService<DashboardService>();
+            var userContextService = services.GetRequiredService<UserContextService>();
 
-            OpenDashboard(details, null, dashboardService);
+            OpenDashboard(details, null, dashboardService, userContextService);
         }
         catch (Exception)
         {
