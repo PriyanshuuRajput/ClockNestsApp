@@ -6,6 +6,7 @@ using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.ViewModels.EmailModels;
 using ClockNestsApp.Services.Shared;
+using Plugin.Firebase.CloudMessaging;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -95,24 +96,23 @@ namespace ClockNestsApp.Services.Account
                 // Register push notification token
                 try
                 {
-                    // Get token from Firebase
-                    //var pushToken = await GetFcmTokenAsync();
+                   var pushToken = await GetFcmTokenAsync();
 
-                    //if (!string.IsNullOrWhiteSpace(pushToken))
-                    //{
-                    //    var tokenRequest = new MobileAppAction
-                    //    {
-                    //        UserId = mobileDetails.UserId,
-                    //        UserPushNotificationToken = pushToken
-                    //    };
+                    if (!string.IsNullOrWhiteSpace(pushToken))
+                    {
+                        var tokenRequest = new MobileAppAction
+                        {
+                            UserId = mobileDetails.UserId,
+                            UserPushNotificationToken = pushToken
+                        };
 
-                    //    var tokenResponse = await client.PostAsJsonAsync("clocknest/mobileapp/saveuserpushnotificationtoken/post",
-                    //        tokenRequest);
+                        var tokenResponse = await client.PostAsJsonAsync("clocknest/mobileapp/saveuserpushnotificationtoken/post",
+                            tokenRequest);
 
-                    //    var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+                        var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
 
-                    //    System.Diagnostics.Debug.WriteLine( $"Push token API response: {tokenJson}");
-                    //}
+                        System.Diagnostics.Debug.WriteLine($"Push token API response: {tokenJson}");
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -459,6 +459,19 @@ namespace ClockNestsApp.Services.Account
                 Success = false,
                 ErrorMessage = message
             };
+        }
+        private async Task<string?> GetFcmTokenAsync()
+        {
+            try
+            {
+                var token = await CrossFirebaseCloudMessaging.Current.GetTokenAsync();
+                return token;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"FCM token error: {ex.Message}");
+                return null;
+            }
         }
     }
 }

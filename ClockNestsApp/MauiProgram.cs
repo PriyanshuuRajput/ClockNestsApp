@@ -1,13 +1,29 @@
 ﻿
+using ClockNestsApp.MVVM.Models.IncidentUploadModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
+using ClockNestsApp.MVVM.ViewModels.IncidentUploadViewModels;
 using ClockNestsApp.MVVM.Views.Account;
 using ClockNestsApp.Services.Account;
 using ClockNestsApp.Services.Dashboard;
+using ClockNestsApp.Services.IncidentsUpload;
 using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
 using MVVM.Views.Account;
 using Plugin.Maui.Biometric;
+
+#if ANDROID || IOS
+using Plugin.Firebase.Bundled.Shared;
+using Plugin.Firebase.CloudMessaging;
+#endif
+
+#if ANDROID
+using Microsoft.Maui.ApplicationModel;
+using Plugin.Firebase.Bundled.Platforms.Android;
+#elif IOS
+using Plugin.Firebase.Bundled.Platforms.iOS;
+#endif
 
 namespace ClockNestsApp
 {
@@ -24,23 +40,34 @@ namespace ClockNestsApp
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
+                })
+                .RegisterFirebaseServices();
+
             builder.Services.AddTransient<AuthTokenHandler>();
             builder.Services.AddHttpClient("ClockNestClient", client =>
             {
                 // Production API
                 client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
 
-                // Local API
-               // client.BaseAddress = new Uri("https://localhost:7137/");
-            }).AddHttpMessageHandler<AuthTokenHandler>();
+                // Mobile Local  API
+                //client.BaseAddress = new Uri("http://192.168.1.3:5160/");
+                //client.BaseAddress = new Uri("http://127.0.0.1:5160/");
 
+                // Local API
+                // client.BaseAddress = new Uri("https://localhost:7137/");
+
+            }).AddHttpMessageHandler<AuthTokenHandler>();
+            //builder.Services.AddHttpClient("ClockNestClient", client =>
+            //{
+            //    client.BaseAddress = new Uri("http://127.0.0.1:5160/");
+            //}).AddHttpMessageHandler<AuthTokenHandler>();
             // Biometric
             builder.Services.AddSingleton<IBiometric>(BiometricAuthenticationService.Default);
 
             // Services
             builder.Services.AddTransient<AuthService>();
             builder.Services.AddTransient<DashboardService>();
+            builder.Services.AddTransient<IncidentsUploadService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
             builder.Services.AddSingleton<UserContextService>();
             //builder.Services.AddSingleton<DeepLinkService>();
@@ -49,36 +76,72 @@ namespace ClockNestsApp
             // Login
             builder.Services.AddTransient<LoginViewModels>();
             builder.Services.AddTransient<Login>();
-
+            // Incident Uploads
+            builder.Services.AddTransient<IncidentUploadViewModel>();
+            builder.Services.AddTransient<IncidentUploads>();
             // Forgot Password
             builder.Services.AddTransient<ForgotPasswordViewModel>();
             builder.Services.AddTransient<Forgot>();
 
             Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BorderlessEntry", (handler, view) =>
-            {
+                {
                 if (view is not Entry { StyleId: "BorderlessEntry" })
-                    return;
+                        return;
 
-                #if ANDROID
+#if ANDROID
                     handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
                     handler.PlatformView.Background = null;
                     handler.PlatformView.SetPadding(0, 0, 0, 0);
-                #elif IOS || MACCATALYST
+#elif IOS || MACCATALYST
                     handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
                     handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
-                #elif WINDOWS
+#elif WINDOWS
                     var tb = handler.PlatformView;
                     tb.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
                     tb.Resources["TextControlBorderThemeThickness"] = new Microsoft.UI.Xaml.Thickness(0);
                     tb.Resources["TextControlBorderThemeThicknessFocused"] = new Microsoft.UI.Xaml.Thickness(0);
-                #endif
-            });
+#endif
+                });
 
-            #if DEBUG
-                builder.Logging.AddDebug();
-            #endif
+#if DEBUG
+            builder.Logging.AddDebug();
+#endif
 
             return builder.Build();
+        }
+
+        // Firebase initialization
+        private static MauiAppBuilder RegisterFirebaseServices(this MauiAppBuilder builder)
+        {
+#if ANDROID || IOS
+
+            var firebaseSettings = new CrossFirebaseSettings(isCloudMessagingEnabled: true);
+
+            builder.ConfigureLifecycleEvents(events =>
+            {
+#if ANDROID
+                events.AddAndroid(android =>
+                    android.OnCreate((activity, _) =>
+                    {
+                        CrossFirebase.Initialize(activity,() => Platform.CurrentActivity,firebaseSettings);
+                    }));
+
+#elif IOS
+                events.AddiOS(ios =>
+                    ios.WillFinishLaunching((_, __) =>
+                    {
+                        CrossFirebase.Initialize(firebaseSettings);
+                        return false;
+                    }));
+#endif
+            });
+
+            // Register Firebase Cloud Messaging
+            builder.Services.AddSingleton(_ => CrossFirebaseCloudMessaging.Current);
+
+#endif
+
+            return builder;
         }
     }
 }

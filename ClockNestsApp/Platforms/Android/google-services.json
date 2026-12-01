@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1027278447560",
+    "project_id": "clocknests",
+    "storage_bucket": "clocknests.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1027278447560:android:75ce13b5e3d16f96a996fd",
+        "android_client_info": {
+          "package_name": "com.companyname.clocknestsapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTqMvcYMp5xteWueZ7lAcz1VY-dPzis4k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,6 +1,7 @@
 ﻿using Android.App;
 using Android.Content.PM;
 using Android.OS;
+using Plugin.Firebase.CloudMessaging;
 
 namespace ClockNestsApp
 {
@@ -10,8 +11,28 @@ namespace ClockNestsApp
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            FirebaseCloudMessagingImplementation.OnNewIntent(Intent);
+            CreateNotificationChannel();
+            RequestNotificationPermission();
+        }
+        
+        private void CreateNotificationChannel()
+        {
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
+            {
+                var channel = new NotificationChannel("default", "ClockNest Notifications", NotificationImportance.Default)
+                {
+                    Description = "ClockNest app notification channel"
+                };
+                var notificationManager = (NotificationManager)GetSystemService(NotificationService);
+                notificationManager.CreateNotificationChannel(channel);
+                FirebaseCloudMessagingImplementation.ChannelId = "default";
+            }
+        }
 
-            if(OperatingSystem.IsAndroidVersionAtLeast(33))
+        private void RequestNotificationPermission()
+        {
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu)
             {
                 if (CheckSelfPermission(Android.Manifest.Permission.PostNotifications) != Permission.Granted)
                 {

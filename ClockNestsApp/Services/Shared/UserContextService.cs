@@ -1,4 +1,5 @@
-﻿using ClockNestsApp.MVVM.Models.MobileAppModels;
+﻿using ClockNestsApp.MVVM.Models;
+using ClockNestsApp.MVVM.Models.MobileAppModels;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,14 +20,19 @@ namespace ClockNestsApp.Services.Shared
 
         public List<MobileAppAccessType> MobileAppAccess => loggedInUser?.MobileAppAccess ?? new List<MobileAppAccessType>();
 
-        public void SetSession(MobileAppLoginDetails details)
+        public User? CurrentEmployee { get; private set; }
+
+        public void SetSession(MobileAppLoginDetails details, User? employee = null)
         {
             loggedInUser = details;
+            if (employee != null)
+                CurrentEmployee = employee;   
         }
 
         public void ClearSession()
         {
             loggedInUser = null;
+            CurrentEmployee = null;
         }
     }
 }

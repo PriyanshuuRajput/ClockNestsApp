@@ -8,5 +8,6 @@
         public decimal SickBooked { get; set; }
         public decimal AbsenceEntitlement { get; set; }
         public decimal AbsenceBooked { get; set; }
+        public bool IsClockedIn { get; set; }
     }
 }
