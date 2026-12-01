@@ -1,7 +1,7 @@
 ﻿using ClockNestsApp.MVVM.Models.AbsenteeRecordModels;
 using ClockNestsApp.MVVM.Models.ClockingModels;
 using ClockNestsApp.MVVM.Models.Enums;
-using ClockNestsApp.MVVM.Models.MobileAppModels;
+using ClockNestsApp.MVVM.Models.IncidentUploadModels;
 using EmployeeAvailableModel = ClockNestsApp.MVVM.Models.EmployeeAvailable.EmployeeAvailable;
 
 namespace ClockNestsApp.MVVM.Models.MobileApp
@@ -55,7 +55,7 @@ namespace ClockNestsApp.MVVM.Models.MobileApp
 
         //public PayrollPayment PayrollPayment { get; set; }
 
-     //   public UploadDetails UploadDetails { get; set; }
+        public IncidentUploads UploadDetails { get; set; }
 
         public List<EmployeeAvailableModel> EmployeeAvailable { get; set; }
 

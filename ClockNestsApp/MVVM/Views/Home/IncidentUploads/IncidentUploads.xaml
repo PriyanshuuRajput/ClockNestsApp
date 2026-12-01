@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             x:Class="ClockNestsApp.MVVM.Views.Home.IncidentUploads.IncidentUploads"
+             Title="Incidents"
+             BackgroundColor="#F3F7FB"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+
+            <Style x:Key="FieldLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="#78899A" />
+                <Setter Property="Margin" Value="0,14,0,8" />
+            </Style>
+
+            <Style x:Key="Field" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="#F3F7FB" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="12" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E4ECF3" />
+                <Setter Property="StrokeThickness" Value="0.5" />
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="18" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="PrimaryButton" TargetType="Button">
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="HeightRequest" Value="52" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontAttributes" Value="Bold" />
+
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="#1899B5" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="#9CC9D6" />
+                                    <Setter Property="TextColor" Value="#F3F7FB" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <Style x:Key="SecondaryButton" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="TextColor" Value="#25394A" />
+                <Setter Property="BorderColor" Value="#E4ECF3" />
+                <Setter Property="BorderWidth" Value="0.5" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="HeightRequest" Value="52" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+
+            <Style x:Key="SummaryKey" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="#78899A" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="SummaryValue" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextColor" Value="#172B3A" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- FORM -->
+        <ScrollView Grid.Row="0" IsVisible="{Binding IsForm}">
+            <VerticalStackLayout Padding="16,18,16,24" Spacing="0">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Report incident" FontSize="24" FontAttributes="Bold" TextColor="#123B58" />
+                        <Label Text="At work or while travelling" FontSize="13" TextColor="#78899A" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="1" WidthRequest="40" HeightRequest="40" BackgroundColor="#DDF3F8"
+                            StrokeThickness="0" VerticalOptions="Start">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Image Source="incidenticon_active.png" WidthRequest="22" HeightRequest="22"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <VerticalStackLayout>
+                        <!-- DATE / TIME (read-only) -->
+                        <controls:FormView Placeholder="Report date &amp; time"
+                                           Icon="{x:Static icons:FontAwesomeSolid.Clock}"
+                                           Text="{Binding NowText, Mode=OneWay}"
+                                           IsEnabled="False"  
+                                           InputTransparent="True"/>
+
+                        <!-- LOCATION -->
+                        <controls:FormView x:Name="LocationEntry"
+                                           Margin="0,14,0,0"
+                                           Placeholder="Location"
+                                           Hint="Where did it happen?"
+                                           Icon="{x:Static icons:FontAwesomeSolid.LocationDot}"
+                                           ActionIcon="{x:Static icons:FontAwesomeSolid.LocationCrosshairs}"
+                                           Text="{Binding Location, Mode=TwoWay}"
+                                           ActionTapped="OnUseLocationToggled" />
+
+                        <!-- WHAT HAPPENED -->
+                        <Label Text="What happened?" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}" Padding="12,6">
+                            <Editor Text="{Binding Notes , Mode=TwoWay}" HeightRequest="104"
+                                    Placeholder="Describe what happened and any damage"
+                                    FontSize="14" TextColor="#172B3A" PlaceholderColor="#98A7B5"
+                                    BackgroundColor="Transparent" />
+                        </Border>
+
+                        <Label Text="{Binding PhotoCountText}" Style="{StaticResource FieldLabel}" />
+
+                        <!-- ADD BUTTON  -->
+                        <Border IsVisible="{Binding CanAddPhoto}" HeightRequest="52"
+                                BackgroundColor="White" Stroke="#9DB6C6" StrokeThickness="1.5"
+                                StrokeDashArray="4,3">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="14" />
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnAddPhotoTapped" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                                <Label Text="+" FontSize="22" TextColor="#168FAE" VerticalOptions="Center" />
+                                <Label Text="Add photo" FontSize="14" TextColor="#168FAE" FontAttributes="Bold" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+
+                        <Label Text="{Binding PhotoHint}" FontSize="12" TextColor="#78899A" Margin="2,8,0,0" />
+
+
+                        <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="SpaceBetween" Margin="0,10,0,0" BindableLayout.ItemsSource="{Binding Photos}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid FlexLayout.Basis="30%" HeightRequest="100" Margin="0,0,0,10">
+                                        <Border StrokeThickness="0" BackgroundColor="#DDF3F8">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="12" />
+                                            </Border.StrokeShape>
+                                            <Image Source="{Binding PreviewImage}" Aspect="AspectFill"  HorizontalOptions="Fill" VerticalOptions="Fill" />
+                                        </Border>
+                                        <Border WidthRequest="22" HeightRequest="22" BackgroundColor="#172B3A" StrokeThickness="0" HorizontalOptions="End" VerticalOptions="Start" Margin="0,5,5,0">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="11" />
+                                            </Border.StrokeShape>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnRemovePhotoTapped" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="✕" FontSize="10" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Send report" Style="{StaticResource PrimaryButton}" Margin="0,16,0,0"
+                        Command="{Binding SendCommand}" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- SENT -->
+        <ScrollView Grid.Row="0" IsVisible="{Binding IsSent}">
+            <VerticalStackLayout Padding="16,40,16,24" Spacing="0">
+
+                <Border WidthRequest="72" HeightRequest="72" BackgroundColor="#DDF7EA" StrokeThickness="0"
+                        HorizontalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="36" />
+                    </Border.StrokeShape>
+                    <Label Text="✓" FontSize="34" TextColor="#159568" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="Report sent" FontSize="20" FontAttributes="Bold" TextColor="#123B58"
+                       HorizontalTextAlignment="Center" Margin="0,14,0,0" />
+                <Label Text="Your incident is now in ClockNests under Administration › Incident Reports." FontSize="12"
+                       TextColor="#78899A" HorizontalTextAlignment="Center" Margin="0,6,0,0" />
+
+                <Border Style="{StaticResource Card}" Margin="0,22,0,0" Padding="14,6">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="78,*" HeightRequest="42">
+                            <Label Text="Location" Style="{StaticResource SummaryKey}" />
+                            <Label Grid.Column="1" Text="{Binding SentLocation}" Style="{StaticResource SummaryValue}" />
+                        </Grid>
+                        <BoxView HeightRequest="0.5" Color="#EEF2F6" />
+                        <Grid ColumnDefinitions="78,*" HeightRequest="42">
+                            <Label Text="Sent" Style="{StaticResource SummaryKey}" />
+                            <Label Grid.Column="1" Text="{Binding SentAtText}" Style="{StaticResource SummaryValue}" />
+                        </Grid>
+                        <BoxView HeightRequest="0.5" Color="#EEF2F6" />
+                        <Grid ColumnDefinitions="78,*" HeightRequest="42">
+                            <Label Text="Photos" Style="{StaticResource SummaryKey}" />
+                            <Label Grid.Column="1" Text="{Binding SentPhotosText}" Style="{StaticResource SummaryValue}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Report another" Style="{StaticResource PrimaryButton}" Margin="0,18,0,0"
+                        Clicked="OnReportAnotherClicked" />
+                <Button Text="Done" Style="{StaticResource SecondaryButton}" Margin="0,10,0,0"
+                        Clicked="OnDoneClicked" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- FAILED -->
+        <ScrollView Grid.Row="0" IsVisible="{Binding IsFailed}">
+            <VerticalStackLayout Padding="16,40,16,24" Spacing="0">
+
+                <Border WidthRequest="72" HeightRequest="72" BackgroundColor="#FFF0D9" StrokeThickness="0"
+                        HorizontalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="36" />
+                    </Border.StrokeShape>
+                    <Label Text="!" FontSize="34" FontAttributes="Bold" TextColor="#B87400"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="{Binding ErrorTitle}" FontSize="20" FontAttributes="Bold" TextColor="#123B58"
+                       HorizontalTextAlignment="Center" Margin="0,14,0,0" />
+                <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="#78899A"
+                       HorizontalTextAlignment="Center" Margin="0,6,0,0" />
+
+                <Button Text="Try again" Style="{StaticResource PrimaryButton}" Margin="0,26,0,0"
+                        Command="{Binding SendCommand}" IsVisible="{Binding CanRetry}" />
+                <Button Text="Back to report" Style="{StaticResource SecondaryButton}" Margin="0,10,0,0"
+                        Clicked="OnBackToReportClicked" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- SENDING OVERLAY -->
+        <Grid Grid.Row="0" IsVisible="{Binding IsSending}" BackgroundColor="#CCF3F7FB">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+                <ActivityIndicator IsRunning="{Binding IsSending}" Color="#168FAE"
+                                   WidthRequest="36" HeightRequest="36" />
+                <Label Text="Sending report…" FontSize="13" TextColor="#52687A" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <controls:BottomTabBar Grid.Row="1" />
+
+    </Grid>
+</ContentPage>

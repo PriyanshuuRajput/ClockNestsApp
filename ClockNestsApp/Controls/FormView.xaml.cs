@@ -14,6 +14,7 @@ public partial class FormView : ContentView
     private bool _floated;
     private bool _syncing;
     public event EventHandler? Completed;
+    public event EventHandler? ActionTapped;
 
     public static readonly BindableProperty TextProperty = BindableProperty.Create(
            nameof(Text), typeof(string), typeof(FormView), string.Empty,
@@ -64,6 +65,16 @@ public partial class FormView : ContentView
             c.RefreshVisual();
         });
 
+    public static readonly BindableProperty ActionIconProperty = BindableProperty.Create(
+        nameof(ActionIcon), typeof(string), typeof(FormView), string.Empty,
+        propertyChanged: (b, _, _) => ((FormView)b).RefreshVisual());
+
+    public static readonly BindableProperty IsActionActiveProperty = BindableProperty.Create(
+        nameof(IsActionActive), typeof(bool), typeof(FormView), false,
+        propertyChanged: (b, _, _) => ((FormView)b).RefreshVisual());
+
+    public string ActionIcon { get => (string)GetValue(ActionIconProperty); set => SetValue(ActionIconProperty, value); }
+    public bool IsActionActive { get => (bool)GetValue(IsActionActiveProperty); set => SetValue(IsActionActiveProperty, value); }
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
     public string Placeholder { get => (string)GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
     public string Hint { get => (string)GetValue(HintProperty); set => SetValue(HintProperty, value); }
@@ -113,6 +124,11 @@ public partial class FormView : ContentView
 
     private void OnActionTapped(object? sender, TappedEventArgs e)
     {
+        if (!IsPassword && !string.IsNullOrEmpty(ActionIcon))
+        {
+            ActionTapped?.Invoke(this, EventArgs.Empty);
+            return;
+        }
         if (IsPassword)
         {
             _hidden = !_hidden;
@@ -160,6 +176,12 @@ public partial class FormView : ContentView
         {
             ActionLabel.IsVisible = true;
             ActionLabel.Text = _hidden ? FontAwesomeSolid.Eye : FontAwesomeSolid.EyeSlash;
+        }
+        else if (!string.IsNullOrEmpty(ActionIcon))
+        {
+            ActionLabel.IsVisible = true;
+            ActionLabel.Text = ActionIcon;
+            ActionLabel.TextColor = IsActionActive ? Cyan : Danger;
         }
         else
         {

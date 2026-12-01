@@ -2,6 +2,7 @@
 using ClockNestsApp.MVVM.Models.Enums;
 using ClockNestsApp.MVVM.Models.MobileApp;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
+using ClockNestsApp.MVVM.Models.RingfencedCostCentreModels;
 using ClockNestsApp.MVVM.Models.WeeklySummaryModels;
 using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.Shared;
@@ -27,9 +28,15 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
         private string _errorMessage = string.Empty;
 
         public event PropertyChangedEventHandler? PropertyChanged;
-
+        public Task<bool> SubmitBreakStartAsync() => Task.FromResult(false);
+        public Task<bool> SubmitBreakEndAsync() => Task.FromResult(false);
         public ICommand RefreshCommand { get; }
-        public string ClockInMessage { get; private set; } = string.Empty;
+        private string _clockInMessage = string.Empty;
+        public string ClockInMessage
+        {
+            get => _clockInMessage;
+            private set { _clockInMessage = value; OnPropertyChanged(); }
+        }
 
         public MobileAppViewModel(DashboardService dashboardService, MobileAppLoginDetails details, UserContextService userContextService)
         {
@@ -37,7 +44,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             _userContextService = userContextService;
             _details = details;
             RefreshCommand = new Command(async () => await LoadDashboardAsync());
-            SendNoteCommand = new Command( async () => await SendNoteAsync(), () => !IsNoteSending && !string.IsNullOrWhiteSpace(NoteText));
+            SendNoteCommand = new Command(async () => await SendNoteAsync(), () => !IsNoteSending && !string.IsNullOrWhiteSpace(NoteText));
         }
 
         // ---------- State ----------
@@ -51,7 +58,18 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
         public bool IsClockInLoading
         {
             get => _isClockInLoading;
-            set { _isClockInLoading = value; OnPropertyChanged(); }
+            set { _isClockInLoading = value; OnPropertyChanged(); RaiseClockStateChanged(); }
+        }
+
+        public bool IsClockedIn => _userContextService.loggedInUser?.IsClockedIn == true;
+        public bool CanClockIn => !IsClockedIn && !IsClockInLoading;
+        public bool CanClockOut => IsClockedIn && !IsClockInLoading;
+
+        private void RaiseClockStateChanged()
+        {
+            OnPropertyChanged(nameof(IsClockedIn));
+            OnPropertyChanged(nameof(CanClockIn));
+            OnPropertyChanged(nameof(CanClockOut));
         }
 
         public string ErrorMessage
@@ -70,6 +88,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 OnPropertyChanged(nameof(HolidayBalance));
                 OnPropertyChanged(nameof(SickBalance));
                 OnPropertyChanged(nameof(AbsenceBalance));
+                RaiseClockStateChanged();
             }
         }
 
@@ -210,7 +229,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 bool clockedIn = _userContextService.loggedInUser?.IsClockedIn == true;
 
                 if (!clockedIn && Today?.EndTime is DateTime end && Today.StartTime != null)
-                    return end.ToString("hh:mm tt");            
+                    return end.ToString("hh:mm tt");
 
                 return ExpectedOutText == "--" ? "--" : $"{ExpectedOutText} expected";
             }
@@ -314,6 +333,9 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 }
 
                 DashboardDetails = response.MobileAppHomeScreen;
+                if (_userContextService.loggedInUser != null && DashboardDetails != null)
+                    _userContextService.loggedInUser.IsClockedIn = DashboardDetails.IsClockedIn;
+                RaiseClockStateChanged();
                 await LoadWeeklySummaryAsync();
             }
             catch (Exception ex)
@@ -354,206 +376,140 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
 
         // ---------- Clocking ----------
 
-        public Task<bool> SubmitClockInAsync() => SubmitClockingAsync(ClockingType.ClockIn);
-        public Task<bool> SubmitClockOutAsync() => SubmitClockingAsync(ClockingType.ClockOut);
-        public Task<bool> SubmitBreakStartAsync() => SubmitClockingAsync(ClockingType.BreakStart);
-        public Task<bool> SubmitBreakEndAsync() => SubmitClockingAsync(ClockingType.BreakEnd);
+        public enum ClockInResult { Failed, Success, NeedsCostCentre }
 
-        private async Task<bool> SubmitClockingAsync(ClockingType type)
+        private (decimal Lat, decimal Lng)? _selectedCostCentreLocation;
+        private List<RingfencedCostCentre> _ringfencedCostCentres = new();
+
+        public List<RingfencedCostCentre> RingfencedCostCentres
         {
-            bool isClockIn = type == ClockingType.ClockIn;
+            get => _ringfencedCostCentres;
+            private set { _ringfencedCostCentres = value; OnPropertyChanged(); }
+        }
+
+        public Task<ClockInResult> SubmitClockInAsync() => SubmitClockingAsync(ClockingType.ClockIn);
+        public Task<ClockInResult> SubmitClockOutAsync() => SubmitClockingAsync(ClockingType.ClockOut);
+
+        // Chronicle: user popup se cost centre chune to uski lat/lng ke saath dobara clock in
+        public Task<ClockInResult> ClockInAtCostCentreAsync(RingfencedCostCentre cc)
+        {
+            _selectedCostCentreLocation = (cc.Latitude, cc.Longitude);
+            return SubmitClockingAsync(ClockingType.ClockIn);
+        }
+
+        private async Task<ClockInResult> SubmitClockingAsync(ClockingType type)
+        {
+            ClockInResult Fail(string msg) { ClockInMessage = msg; return ClockInResult.Failed; }
 
             try
             {
-                if (_userContextService.EmployeeId == null)
-                {
-                    ClockInMessage = "Employee ID is missing.";
-                    return false;
-                }
+                if (_userContextService.EmployeeId == null) return Fail("Employee ID is missing.");
 
-                bool isClockedIn = _userContextService.loggedInUser?.IsClockedIn == true;
-
-                if (isClockIn && isClockedIn)
-                {
-                    ClockInMessage = "You are already clocked in.";
-                    return false;
-                }
-
-                if (!isClockIn && !isClockedIn)
-                {
-                    ClockInMessage = "You are not clocked in.";
-                    return false;
-                }
+                bool isClockIn = type == ClockingType.ClockIn;
+                if (isClockIn && IsClockedIn) return Fail("You are already clocked in.");
+                if (!isClockIn && !IsClockedIn) return Fail("You are not clocked in.");
 
                 IsClockInLoading = true;
 
-                double? lat = null;
-                double? lng = null;
-
-                if (isClockIn && !IsGeoLocationTrackingDisabled())
-                {
-                    var location = await GetLocationAsync();
-
-                    lat = location.Lat;
-                    lng = location.Lng;
-
-                    if (!lat.HasValue || !lng.HasValue)
-                    {
-                        ClockInMessage = "Location permission is required to clock in. Please enable location and precise location in Settings.";
-                        return false;
-                    }
-                }
-
-                var request = CreateRequest();
-
-                //if (isClockIn && IsFacialRecognitionEnabled() && IsFacialRecognitionOnClockInEnabled())
-                //{
-                //    var photoBytes = await CaptureClockInPhotoAsync();
-
-                //    if (photoBytes == null)
-                //    {
-                //        ClockInMessage = "Clock-in photo is required.";
-                //        return false;
-                //    }
-
-                //    request.PhotoBytes = photoBytes;
-                //}
-                request.ClockingInfo = new ClockingInfo
+                var info = new ClockingInfo
                 {
                     EmployeeId = _userContextService.EmployeeId.Value,
                     ClockingType = type,
-                    Latitude = lat.HasValue ? (decimal?)lat.Value : null,
-                    Longitude = lng.HasValue ? (decimal?)lng.Value : null,
                     ClockingDevice = ClockingDevice.SmartPhone
                 };
 
-                var response = await _dashboardService.SubmitInAsync(request);
-
-                if (response == null)
+                if (_selectedCostCentreLocation is { } cc)
                 {
-                    ClockInMessage = "No response received from server.";
-                    return false;
+                    info.Latitude = cc.Lat;
+                    info.Longitude = cc.Lng;
+                }
+                else if (!IsGeoLocationTrackingDisabled())
+                {
+                    var loc = await GetLocationAsync();
+                    if (loc.Error != null) return Fail(loc.Error);
+
+                    info.Latitude = (decimal?)loc.Lat;
+                    info.Longitude = (decimal?)loc.Lng;
                 }
 
-                if (response.HasAccessChanged)
+                var request = CreateRequest();
+                request.ClockingInfo = info;
+                request.HasSelectedCostCentreAtClockIn = _selectedCostCentreLocation != null;
+
+                var response = await _dashboardService.SubmitInAsync(request);
+                _selectedCostCentreLocation = null;   // har call ke baad reset
+
+                if (response == null) return Fail("No response received from server.");
+                if (response.HasAccessChanged) return Fail("Your app access has changed. Please log in again.");
+
+                // Server: pehle cost centre chuno
+                if (isClockIn && response.RingfencedCostCentres?.Count > 0)
                 {
-                    ClockInMessage = "Your app access has changed. Please log in again.";
-                    return false;
+                    RingfencedCostCentres = response.RingfencedCostCentres;
+                    return ClockInResult.NeedsCostCentre;
                 }
 
                 var time = response.ClockingTime ?? DateTime.Now;
-                var currentUser = _userContextService.loggedInUser;
-
-                if (currentUser != null)
+                var user = _userContextService.loggedInUser;
+                if (user != null)
                 {
-
-                    if (type == ClockingType.ClockIn)
-                    {
-                        currentUser.IsClockedIn = true;
-                        currentUser.ClockInTime = time;
-                    }
-                    else if (type == ClockingType.ClockOut)
-                    {
-                        currentUser.IsClockedIn = false;
-                    }
+                    if (isClockIn) { user.IsClockedIn = true; user.ClockInTime = time; }
+                    else { user.IsClockedIn = false; }
                 }
 
-                ClockInMessage = type switch
-                {
-                    ClockingType.ClockIn => $"Clocked in at {time:hh:mm tt}",
-                    ClockingType.ClockOut => $"Clocked out at {time:hh:mm tt}",
-                    ClockingType.BreakStart => $"Break started at {time:hh:mm tt}",
-                    ClockingType.BreakEnd => $"Break ended at {time:hh:mm tt}",
-                    _ => string.Empty
-                };
+                ClockInMessage = isClockIn
+                    ? $"Clocked in at {time:hh:mm tt}"
+                    : $"Clocked out at {time:hh:mm tt}";
+
+                if (!response.IsUserMobileAppVersionLatest)
+                    ClockInMessage += "\nA newer version of the app is available.";
+
                 await LoadDashboardAsync();
-                return true;
+                return ClockInResult.Success;
             }
             catch (Exception ex)
             {
-                ClockInMessage = ex.Message;
-                return false;
+                _selectedCostCentreLocation = null;
+                return Fail(ex.Message);
             }
-            finally
-            {
-                IsClockInLoading = false;
-            }
+            finally { IsClockInLoading = false; }
         }
-        private async Task<(double? Lat, double? Lng)> GetLocationAsync()
+
+        private record LocationResult(double? Lat, double? Lng, string? Error);
+
+        private async Task<LocationResult> GetLocationAsync()
         {
             try
             {
                 return await MainThread.InvokeOnMainThreadAsync(async () =>
                 {
                     var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-
                     if (status != PermissionStatus.Granted)
-                    {
                         status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-                    }
-
                     if (status != PermissionStatus.Granted)
-                        return ((double?)null, (double?)null);
+                        return new LocationResult(null, null,
+                            "Location permission is required. Please enable location and precise location in Settings.");
 
-                    var location = await Geolocation.Default.GetLocationAsync(
-                        new GeolocationRequest(
-                            GeolocationAccuracy.High,
-                            TimeSpan.FromSeconds(10)));
+                    var loc = Connectivity.NetworkAccess == NetworkAccess.Internet
+                        ? await Geolocation.Default.GetLocationAsync(
+                            new GeolocationRequest(GeolocationAccuracy.High, TimeSpan.FromSeconds(10)))
+                        : await Geolocation.Default.GetLastKnownLocationAsync();
 
-                    return (location?.Latitude, location?.Longitude);
+                    if (loc == null) return new LocationResult(null, null, "Unable to get your location.");
+                    if (loc.IsFromMockProvider) return new LocationResult(null, null, "Spoofed location detected.");
+
+                    return new LocationResult(loc.Latitude, loc.Longitude, null);
                 });
             }
-            catch
-            {
-                return (null, null);
-            }
+            catch (FeatureNotSupportedException) { return new(null, null, "Location is not supported on this device."); }
+            catch (FeatureNotEnabledException) { return new(null, null, "Please turn on location services and check your network coverage."); }
+            catch (PermissionException) { return new(null, null, "Location permission denied."); }
+            catch (Exception ex) { return new(null, null, ex.Message); }
         }
+
         private bool IsGeoLocationTrackingDisabled()
         {
-            return _details.MobileAppAccess?.Any(x =>x.Id == (int)ClockNestsApp.MVVM.Models.Enums.MobileAppAccessType.DisableGeoLocationTracking) == true;
-        }
-        //private bool IsFacialRecognitionEnabled()
-        //{
-        //    return _details.MobileAppAccess?.Any(x =>x.Id == (int)ClockNestsApp.MVVM.Models.Enums.MobileAppAccessType.EnableFacialRecognition) == true;
-        //}
-
-        //private bool IsFacialRecognitionOnClockInEnabled()
-        //{
-        //    return _details.MobileAppAccess?.Any(x =>x.Id == (int)ClockNestsApp.MVVM.Models.Enums.MobileAppAccessType.EnableFacialRecognitionOnClockIn) == true;
-        //}
-
-        //private async Task<byte[]?> CaptureClockInPhotoAsync()
-        //{
-        //    try
-        //    {
-        //        var photo = await MediaPicker.Default.CapturePhotoAsync();
-
-        //        if (photo == null)
-        //            return null;
-
-        //        using var stream = await photo.OpenReadAsync();
-        //        using var memoryStream = new MemoryStream();
-
-        //        await stream.CopyToAsync(memoryStream);
-        //        return memoryStream.ToArray();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ClockInMessage = $"Unable to capture photo: {ex.Message}";
-        //        return null;
-        //    }
-        //}
-
-        private async Task<bool> SendClockInPhotoAsync(byte[] photoBytes)
-        {
-            var photoRequest = CreateRequest();
-
-            photoRequest.MobileAppActionType = MobileAppActionType.SendClockInPhoto;
-            photoRequest.PhotoBytes = photoBytes;
-
-            var photoResponse = await _dashboardService.SubmitInAsync(photoRequest);
-
-            return photoResponse?.ClockInPhotoSent == true;
+            return _details.MobileAppAccess?.Any(x => x.Id == (int)ClockNestsApp.MVVM.Models.Enums.MobileAppAccessType.DisableGeoLocationTracking) == true;
         }
 
         // ---------- Helpers ----------

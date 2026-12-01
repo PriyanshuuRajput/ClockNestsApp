@@ -1,3 +1,4 @@
+using ClockNestsApp;
 using ClockNestsApp.Controls;
 using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
@@ -119,7 +120,7 @@ public partial class Login : ContentPage
                     .GetRequiredService<DashboardService>();
                 var userContextService = Application.Current!.Handler!.MauiContext!.Services
                     .GetRequiredService<UserContextService>();
-                OpenDashboard(result.MobileAppDetails, result.User, dashboardService, userContextService);
+                OpenDashboard(result.MobileAppDetails, result.User, userContextService);
                 return;
             }
 
@@ -134,11 +135,10 @@ public partial class Login : ContentPage
         }
     }
 
-    private void OpenDashboard(MobileAppLoginDetails details, User? employee, DashboardService dashboardService, UserContextService userContextService)
+    private void OpenDashboard(MobileAppLoginDetails details, User? employee, UserContextService userContextService)
     {
-        Application.Current!.Windows[0].Page =
-            new NavigationPage(
-                new Dashboard(details, employee, dashboardService, userContextService));
+        userContextService.SetSession(details, employee);
+        Application.Current!.Windows[0].Page = new AppShell();
     }
 
     private async void ContactUs(object sender, TappedEventArgs e)
@@ -208,7 +208,7 @@ public partial class Login : ContentPage
             var dashboardService = services.GetRequiredService<DashboardService>();
             var userContextService = services.GetRequiredService<UserContextService>();
 
-            OpenDashboard(details, null, dashboardService, userContextService);
+            OpenDashboard(details, null, userContextService);
         }
         catch (Exception)
         {

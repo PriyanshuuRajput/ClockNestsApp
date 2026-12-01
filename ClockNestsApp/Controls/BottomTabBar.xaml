@@ -11,7 +11,7 @@
                 <RoundRectangle CornerRadius="22,22,0,0" />
             </Border.StrokeShape>
 
-            <Grid ColumnDefinitions="*,*,*,*,*" Padding="4,10,4,8">
+            <Grid ColumnDefinitions="1.5*,1.5*,1.2*,*,*,*" Padding="4,10,4,8">
 
                 <!-- Home -->
                 <VerticalStackLayout Grid.Column="0" ClassId="dashboard" Spacing="3" HorizontalOptions="Center">
@@ -58,13 +58,23 @@
                     <Ellipse x:Name="LeaveDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
                 </VerticalStackLayout>
 
+                <!-- Incidents -->
+                <VerticalStackLayout Grid.Column="4" ClassId="incidents" Spacing="3" HorizontalOptions="Center">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTabTapped"/>
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Image x:Name="IncidentsIcon" Source="incidenticon.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
+                    <Label x:Name="IncidentsLabel" Text="Incidents" FontSize="11" LineBreakMode="NoWrap" TextColor="#78899A" HorizontalOptions="Center"/>
+                    <Ellipse x:Name="IncidentsDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
+                </VerticalStackLayout>
+
                 <!-- Payroll -->
-                <VerticalStackLayout Grid.Column="4" ClassId="payroll" Spacing="3" HorizontalOptions="Center">
+                <VerticalStackLayout Grid.Column="5" ClassId="payroll" Spacing="3" HorizontalOptions="Center">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
                     <Image x:Name="PayrollIcon" Source="payrollicon.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
-                    <Label x:Name="PayrollLabel" Text="Payroll" FontSize="11" TextColor="#78899A" HorizontalOptions="Center"/>
+                    <Label x:Name="PayrollLabel" Text="Payroll" FontSize="11" LineBreakMode="NoWrap" TextColor="#78899A" HorizontalOptions="Center"/>
                     <Ellipse x:Name="PayrollDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
                 </VerticalStackLayout>
             </Grid>

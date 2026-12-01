@@ -7,26 +7,32 @@
     xmlns:attendance="clr-namespace:ClockNestsApp.MVVM.Views.Home.Attendance"
     xmlns:leave="clr-namespace:ClockNestsApp.MVVM.Views.Home.Leave"
     xmlns:payroll="clr-namespace:ClockNestsApp.MVVM.Views.Home.Payroll"
+    xmlns:local="clr-namespace:ClockNestsApp.MVVM.Views.Home.IncidentUploads"
     Shell.FlyoutBehavior="Disabled"
-    Shell.TabBarIsVisible="True">
-    
+    Shell.TabBarIsVisible="False"
+    Shell.NavBarIsVisible="False">
+
     <TabBar>
-        <ShellContent 
+        <ShellContent
             Title="Home"
             Route="dashboard"
             ContentTemplate="{DataTemplate dashboard:Dashboard}"/>
-        <ShellContent 
+        <ShellContent
             Title="Attendance"
             Route="attendance"
             ContentTemplate="{DataTemplate attendance:Attendance}"/>
-        <ShellContent 
+        <ShellContent
             Title="Leave"
             Route="leave"
             ContentTemplate="{DataTemplate leave:Leave}"/>
-        <ShellContent 
+        <ShellContent
             Title="Payroll"
             Route="payroll"
             ContentTemplate="{DataTemplate payroll:Payroll}"/>
+        <ShellContent
+            Title="Incidents"
+            Route="incidents"
+            ContentTemplate="{DataTemplate local:IncidentUploads}" />
     </TabBar>
 
 </Shell>

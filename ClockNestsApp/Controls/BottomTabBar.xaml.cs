@@ -77,11 +77,25 @@ public partial class BottomTabBar : ContentView
 
     async void OnTabTapped(object? sender, TappedEventArgs e)
     {
-        if (sender is not View v || string.IsNullOrEmpty(v.ClassId)) return;
-        await Shell.Current.GoToAsync($"//{v.ClassId}");
+        var route = (sender as View)?.ClassId;
+        var shell = Shell.Current;
+
+        System.Diagnostics.Debug.WriteLine($"TAB TAP route='{route}', Shell.Current is null: {shell is null}");
+
+        if (string.IsNullOrEmpty(route) || shell is null)
+            return;
+
+        try
+        {
+            await shell.GoToAsync($"//{route}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("NAV ERROR: " + ex);
+        }
     }
 
-    void OnFabTapped(object? sender, TappedEventArgs e)
+    async void OnFabTapped(object? sender, TappedEventArgs e)
     {
         if (_busy) return;
         ClockInTapped?.Invoke(this, EventArgs.Empty);

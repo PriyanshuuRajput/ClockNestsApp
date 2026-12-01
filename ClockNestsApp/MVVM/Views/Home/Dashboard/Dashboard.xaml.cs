@@ -1,6 +1,7 @@
 using ClockNestsApp.Controls;
 using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
+using ClockNestsApp.MVVM.Models.RingfencedCostCentreModels;
 using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
 using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.Shared;
@@ -16,24 +17,26 @@ public partial class Dashboard : ContentPage
     private readonly MobileAppViewModel _viewModel;
     private bool _firstLoad = true;
     private bool _skeletonOn;
-    public Dashboard(MobileAppLoginDetails details, User? user, DashboardService dashboardService, UserContextService userContextService)
+    public Dashboard(DashboardService dashboardService, UserContextService userContextService)
     {
         InitializeComponent();
         BottomBar.ClockInTapped += OnClockInTapped;
-        _details = details;
-        _user = user;
+
+        _details = userContextService.loggedInUser
+            ?? throw new InvalidOperationException("Dashboard opened without a signed-in session.");
+        _user = userContextService.CurrentEmployee;
         _userContextService = userContextService;
         _dashboardService = dashboardService;
-        _viewModel = new MobileAppViewModel(dashboardService, details, userContextService);
+
+        _viewModel = new MobileAppViewModel(dashboardService, _details, userContextService);
         EmployeeName.Text = $"Welcome back, {_details.EmployeeName ?? "Employee"}";
         BindingContext = _viewModel;
 
-        var employee = details.OtherEmployees?.FirstOrDefault(e => e.Id == user?.EmployeeId);
+        var employee = _details.OtherEmployees?.FirstOrDefault(e => e.Id == _user?.EmployeeId);
 
         if (employee?.EmployeePhoto?.Photo is { Length: > 0 } photoBytes)
         {
-            Photo.Source = ImageSource.FromStream(
-                () => new MemoryStream(photoBytes));
+            Photo.Source = ImageSource.FromStream(() => new MemoryStream(photoBytes));
         }
 
         UpdateAttendanceUI();
@@ -81,7 +84,7 @@ public partial class Dashboard : ContentPage
             ? "You're clocked in"
             : "Ready to start your day?";
 
-        BottomBar.SetClockedIn(_details.IsClockedIn);
+        BottomBar.SetClockedIn(currentUser?.IsClockedIn == true);
     }
 
     private async Task LoadDashboardAsync()
@@ -158,21 +161,25 @@ public partial class Dashboard : ContentPage
             if (!confirm) return;
         }
 
-        bool success = false;
+        await RunClockingAsync(() => wasClockedIn
+            ? _viewModel.SubmitClockOutAsync()
+            : _viewModel.SubmitClockInAsync());
+    }
+
+    private async Task RunClockingAsync(Func<Task<MobileAppViewModel.ClockInResult>> action)
+    {
+        var result = MobileAppViewModel.ClockInResult.Failed;
         string? message = null;
 
         try
         {
             await BottomBar.ShowLoadingAsync();
 
-            success = wasClockedIn
-                ? await _viewModel.SubmitClockOutAsync()
-                : await _viewModel.SubmitClockInAsync();
-
+            result = await action();
             message = _viewModel.ClockInMessage;
 
-            if (success)
-                UpdateAttendanceUI();   // label, button aur FAB state yahin se update
+            if (result == MobileAppViewModel.ClockInResult.Success)
+                UpdateAttendanceUI();
         }
         catch (Exception ex)
         {
@@ -181,9 +188,18 @@ public partial class Dashboard : ContentPage
         }
         finally
         {
-            await Task.WhenAll(
-                BottomBar.ShowResultAsync(success),
-                ShowToastAsync(message, success));
+            if (result == MobileAppViewModel.ClockInResult.NeedsCostCentre)
+            {
+                await BottomBar.ShowResultAsync(false);
+                CostCentreList.SelectedItem = null;
+                CostCentreOverlay.IsVisible = true;
+            }
+            else
+            {
+                await Task.WhenAll(
+                    BottomBar.ShowResultAsync(result == MobileAppViewModel.ClockInResult.Success),
+                    ShowToastAsync(message, result == MobileAppViewModel.ClockInResult.Success));
+            }
         }
     }
     bool _onBreak = false;
@@ -217,7 +233,15 @@ public partial class Dashboard : ContentPage
             _busy = false;
         }
     }
+    private async void OnCostCentreSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not RingfencedCostCentre cc) return;
 
+        CostCentreOverlay.IsVisible = false;
+        await RunClockingAsync(() => _viewModel.ClockInAtCostCentreAsync(cc));
+    }
+
+    private void OnCostCentreCancel(object? sender, EventArgs e) => CostCentreOverlay.IsVisible = false;
     private async Task ShowToastAsync(string? message, bool success)
     {
         StatusToastLabel.Text = message ?? (success ? "Done" : "Something went wrong");
