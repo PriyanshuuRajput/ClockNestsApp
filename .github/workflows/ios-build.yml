@@ -1,0 +1,37 @@
+name: iOS Simulator Build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui
+
+      - name: Show available Xcode versions
+        run: ls /Applications | grep Xcode
+
+      - name: Build for iOS simulator
+        run: >
+          dotnet build ClockNestsApp.csproj
+          -f net10.0-ios
+          -c Debug
+          -p:RuntimeIdentifier=iossimulator-arm64
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-app
+          path: bin/Debug/net10.0-ios/iossimulator-arm64/*.app
