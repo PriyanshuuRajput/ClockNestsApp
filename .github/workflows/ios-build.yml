@@ -23,23 +23,30 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: '10.0.x'
 
-      - name: Install MAUI workload
-        run: dotnet workload install maui
+      - name: Install and update MAUI workload
+        run: |
+          dotnet --info
+          dotnet workload install maui
+          dotnet workload update
+          dotnet workload list
 
-      - name: Show available Xcode versions
-        run: ls /Applications | grep Xcode
+      - name: Check Xcode version
+        run: |
+          ls /Applications | grep Xcode
+          xcodebuild -version
 
       - name: Build for iOS simulator
-        run: >
-          dotnet build ./ClockNestsApp/ClockNestsApp.csproj
-          -f net10.0-ios
-          -c Debug
-          -p:RuntimeIdentifier=iossimulator-arm64
+        run: |
+          dotnet build ./ClockNestsApp/ClockNestsApp.csproj \
+            -f net10.0-ios \
+            -c Debug \
+            -p:RuntimeIdentifier=iossimulator-arm64
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: ios-simulator-app
           path: ClockNestsApp/bin/Debug/net10.0-ios/iossimulator-arm64/*.app
+          if-no-files-found: error
