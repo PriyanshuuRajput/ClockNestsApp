@@ -24,7 +24,14 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-
+          
+      - name: Check installed SDK
+        run: |
+          dotnet --version
+          dotnet --list-sdks
+          dotnet workload list
+          dotnet workload --info
+          
       - name: Install and update MAUI workload
         run: |
           dotnet --info
