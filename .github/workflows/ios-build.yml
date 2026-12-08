@@ -11,47 +11,52 @@ jobs:
     runs-on: macos-26
 
     steps:
+      # 1. Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Find project file
       - name: Find project file
         run: |
           pwd
           ls -la
           find . -name "*.csproj"
 
+      # 3. Setup .NET 10 SDK
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
-          
+          dotnet-version: '10.0.303'
+
+      # 4. Check SDK
       - name: Check installed SDK
         run: |
           dotnet --version
           dotnet --list-sdks
-          dotnet workload list
-          dotnet workload --info
-          
+          dotnet --info
+
+      # 5. Install and update MAUI workloads
       - name: Install and update MAUI workload
         run: |
-          dotnet --info
-          dotnet workload install maui
+          dotnet workload install maui-ios
           dotnet workload update
           dotnet workload list
-          
+
+      # 6. Verify iOS workload
       - name: Verify installed iOS workload
         run: |
           dotnet --version
           dotnet workload list
-          dotnet --info
-          xcodebuild -version
-          xcode-select -p
-          
+          find "$DOTNET_ROOT/packs" -maxdepth 1 -name "Microsoft.iOS.Sdk*"
+
+      # 7. Check Xcode
       - name: Check Xcode version
         run: |
           ls /Applications | grep Xcode
           xcodebuild -version
+          xcode-select -p
 
+      # 8. Build iOS Simulator app
       - name: Build for iOS simulator
         run: |
           dotnet build ./ClockNestsApp/ClockNestsApp.csproj \
@@ -59,6 +64,7 @@ jobs:
             -c Debug \
             -p:RuntimeIdentifier=iossimulator-arm64
 
+      # 9. Upload build artifact
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
