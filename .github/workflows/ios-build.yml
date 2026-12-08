@@ -17,33 +17,28 @@ jobs:
       - name: Find project file
         run: |
           pwd
-          ls -la
           find . -name "*.csproj"
 
-      - name: Setup .NET 10
+      - name: Setup .NET 10.0.401
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.303'
+          dotnet-version: '10.0.401'
 
       - name: Verify .NET SDK
         run: |
           dotnet --version
           dotnet --list-sdks
-          dotnet --info
 
-      - name: Install MAUI workloads
+      - name: Install pinned MAUI workload
         run: |
-          dotnet workload install maui
+          dotnet workload install maui --version 10.0.401
           dotnet workload list
 
-      - name: Check Xcode
+      - name: Verify iOS SDK
         run: |
-          xcodebuild -version
-          xcode-select -p
-
-      - name: Verify iOS workload
-        run: |
+          dotnet --version
           find "$DOTNET_ROOT/packs" -maxdepth 1 -name "Microsoft.iOS.Sdk*"
+          xcodebuild -version
 
       - name: Build for iOS simulator
         run: |
