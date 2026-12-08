@@ -1,8 +1,9 @@
+
 name: iOS Simulator Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
   workflow_dispatch:
 
 jobs:
@@ -10,7 +11,14 @@ jobs:
     runs-on: macos-26
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find project file
+        run: |
+          pwd
+          ls -la
+          find . -name "*.csproj"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -25,7 +33,7 @@ jobs:
 
       - name: Build for iOS simulator
         run: >
-          dotnet build ClockNestsApp.csproj
+          dotnet build ./ClockNestsApp/ClockNestsApp.csproj
           -f net10.0-ios
           -c Debug
           -p:RuntimeIdentifier=iossimulator-arm64
@@ -34,4 +42,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-simulator-app
-          path: bin/Debug/net10.0-ios/iossimulator-arm64/*.app
+          path: ClockNestsApp/bin/Debug/net10.0-ios/iossimulator-arm64/*.app
