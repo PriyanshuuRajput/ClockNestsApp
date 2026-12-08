@@ -38,7 +38,15 @@ jobs:
           dotnet workload install maui
           dotnet workload update
           dotnet workload list
-
+          
+      - name: Verify installed iOS workload
+        run: |
+          dotnet --version
+          dotnet workload list
+          dotnet --info
+          xcodebuild -version
+          xcode-select -p
+          
       - name: Check Xcode version
         run: |
           ls /Applications | grep Xcode
