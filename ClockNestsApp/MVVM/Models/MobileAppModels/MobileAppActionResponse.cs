@@ -65,6 +65,13 @@ namespace ClockNestsApp.MVVM.Models.MobileAppModels
         // public List<WorkRecord> WorkRecords { get; set; }
         public MobileAppHomeScreen? MobileAppHomeScreen { get; set; }
         public byte[]? EmployeePhotoByteArray { get; set; }
+        public ApiResponse? ApiResponse { get; set; }
 
+    }
+    public class ApiResponse
+    {
+        public bool Status { get; set; }
+        public bool IsClockingBlocked { get; set; }
+        public string? Reason { get; set; }
     }
 }
