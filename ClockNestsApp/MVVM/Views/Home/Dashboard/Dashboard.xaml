@@ -129,6 +129,7 @@
                                 </HorizontalStackLayout>
 
                                 <Grid Grid.Column="1" VerticalOptions="Center">
+
                                     <Border BackgroundColor="#DDF7FC"
                                             Stroke="White"
                                             StrokeThickness="2"
@@ -140,6 +141,7 @@
                                                WidthRequest="48"
                                                HeightRequest="48" />
                                     </Border>
+
                                     <Ellipse Fill="#E49A24"
                                              Stroke="White"
                                              StrokeThickness="2"
@@ -148,6 +150,9 @@
                                              HorizontalOptions="End"
                                              VerticalOptions="Start"
                                              Margin="0,0,0,0" />
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnPhotoTapped" />
+                                    </Grid.GestureRecognizers>
                                 </Grid>
                             </Grid>
                         </Border>
@@ -806,6 +811,40 @@
                     </CollectionView>
                     <Button Text="Cancel" Clicked="OnCostCentreCancel"
                     BackgroundColor="#EEF2F6" TextColor="#25394A" CornerRadius="12" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+        
+        <!--Photo Profile Overlay -->
+        <Grid x:Name="ProfileOverlay" Grid.RowSpan="2" IsVisible="False"  BackgroundColor="#990E2433">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnProfileOverlayClose" />
+            </Grid.GestureRecognizers>
+
+            <Border BackgroundColor="White"  Stroke="#E4ECF3" StrokeThickness="0" Padding="20"
+            Margin="40 ,0" VerticalOptions="Center"  HorizontalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24" />
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="#263B50"
+                    Opacity="0.18"
+                    Radius="18"
+                    Offset="0,8" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="14" HorizontalOptions="Center">
+                    <Label Text="Profile" FontSize="10" FontAttributes="Bold" TextColor="#172B3A" HorizontalTextAlignment="Center" />
+                    <Border WidthRequest="140" HeightRequest="140" Stroke="#168FAE"
+                    StrokeThickness="2" BackgroundColor="#DDF7FC">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="70" />
+                        </Border.StrokeShape>
+                        <Image x:Name="ProfilePhotoLarge" Aspect="AspectFill" >
+                            <Image.Clip>
+                                <EllipseGeometry Center="70,70" RadiusX="70" RadiusY="70" />
+                            </Image.Clip>
+                        </Image>
+                    </Border>
                 </VerticalStackLayout>
             </Border>
         </Grid>

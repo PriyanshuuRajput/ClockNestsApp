@@ -16,6 +16,10 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
     {
         private const double WeeklyTarget = 40;
 
+        // Server can lag a few seconds before today's row / IsClockedIn reflects a clocking.
+        // For this long after a successful clocking we trust the local state over server data.
+        private static readonly TimeSpan ServerSyncGrace = TimeSpan.FromSeconds(20);
+
         private readonly DashboardService _dashboardService;
         private readonly UserContextService _userContextService;
         private readonly MobileAppLoginDetails _details;
@@ -26,17 +30,13 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
         private bool _isLoading;
         private bool _isClockInLoading;
         private string _errorMessage = string.Empty;
+        private string _clockInMessage = string.Empty;
+        private DateTime _lastClockActionUtc = DateTime.MinValue;
 
         public event PropertyChangedEventHandler? PropertyChanged;
-        public Task<bool> SubmitBreakStartAsync() => Task.FromResult(false);
-        public Task<bool> SubmitBreakEndAsync() => Task.FromResult(false);
+
         public ICommand RefreshCommand { get; }
-        private string _clockInMessage = string.Empty;
-        public string ClockInMessage
-        {
-            get => _clockInMessage;
-            private set { _clockInMessage = value; OnPropertyChanged(); }
-        }
+        public ICommand SendNoteCommand { get; }
 
         public MobileAppViewModel(DashboardService dashboardService, MobileAppLoginDetails details, UserContextService userContextService)
         {
@@ -47,7 +47,18 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             SendNoteCommand = new Command(async () => await SendNoteAsync(), () => !IsNoteSending && !string.IsNullOrWhiteSpace(NoteText));
         }
 
+        // ---------- Break (not implemented yet) ----------
+
+        public Task<bool> SubmitBreakStartAsync() => Task.FromResult(false);
+        public Task<bool> SubmitBreakEndAsync() => Task.FromResult(false);
+
         // ---------- State ----------
+
+        public string ClockInMessage
+        {
+            get => _clockInMessage;
+            private set { _clockInMessage = value; OnPropertyChanged(); }
+        }
 
         public bool IsLoading
         {
@@ -70,6 +81,9 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             OnPropertyChanged(nameof(IsClockedIn));
             OnPropertyChanged(nameof(CanClockIn));
             OnPropertyChanged(nameof(CanClockOut));
+            OnPropertyChanged(nameof(CheckInText));
+            OnPropertyChanged(nameof(WorkRangeText));
+            OnPropertyChanged(nameof(CheckOutText));
         }
 
         public string ErrorMessage
@@ -113,7 +127,6 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 OnPropertyChanged(nameof(CheckOutText));
                 OnPropertyChanged(nameof(WeekProgress));
                 OnPropertyChanged(nameof(TargetLineMargin));
-
             }
         }
 
@@ -127,6 +140,12 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
 
         public string AbsenceBalance => DashboardDetails == null ? "0"
             : (DashboardDetails.AbsenceEntitlement - DashboardDetails.AbsenceBooked).ToString("0.##");
+
+        // ---------- Date helpers ----------
+        // Only converts when the value is explicitly marked UTC, so local/unspecified values are untouched.
+
+        private static DateTime ToLocal(DateTime d) => d.Kind == DateTimeKind.Utc ? d.ToLocalTime() : d;
+        private static DateTime LocalDate(DateTime d) => ToLocal(d).Date;
 
         // ---------- Week chart ----------
 
@@ -154,7 +173,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
         }
 
         private double WeekDiff => WeekTotal - DailyWeeklySummary
-            .Where(x => x.ShiftDate!.Value.Date <= DateTime.Today)
+            .Where(x => LocalDate(x.ShiftDate!.Value) <= DateTime.Today)
             .Sum(x => x.Contracted);
 
         public string WeekVariance
@@ -167,17 +186,19 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 return WeekDiff >= 0 ? $"{text} ahead" : $"{text} behind";
             }
         }
+
         public double WeekProgress => Math.Min(1, WeekTotal / WeeklyTarget);
         public Thickness TargetLineMargin => new(0, 0, 0, 8 / MaxWeeklyHours * 70 + 19);
         public Color VarianceBg => WeekDiff >= 0 ? Color.FromArgb("#DDF3EA") : Color.FromArgb("#FFF0D9");
         public Color VarianceFg => WeekDiff >= 0 ? Color.FromArgb("#159568") : Color.FromArgb("#E49A24");
+
         public List<WeekDayBar> WeekBars => DailyWeeklySummary.Select(x =>
         {
-            var date = x.ShiftDate!.Value;
-            bool isToday = date.Date == DateTime.Today;
+            var date = LocalDate(x.ShiftDate!.Value);
+            bool isToday = date == DateTime.Today;
             bool hasHours = x.Hours > 0;
             bool isRest = x.Contracted == 0 && !hasHours;
-            bool isFuture = date.Date > DateTime.Today && !hasHours && x.Contracted > 0;
+            bool isFuture = date > DateTime.Today && !hasHours && x.Contracted > 0;
 
             double scale = 70 / MaxWeeklyHours;
             double overtime = (x.OvertimeMins ?? 0) / 60.0;
@@ -199,47 +220,58 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 DayFont = isToday ? FontAttributes.Bold : FontAttributes.None
             };
         }).ToList();
-        private WeeklySummary? Today => DailyWeeklySummary.FirstOrDefault(x => x.ShiftDate!.Value.Date == DateTime.Today);
+
+        // ---------- Today ----------
+
+        private WeeklySummary? Today => DailyWeeklySummary
+            .FirstOrDefault(x => LocalDate(x.ShiftDate!.Value) == DateTime.Today);
+
+        private DateTime? TodayStart => Today?.StartTime is DateTime s ? ToLocal(s) : null;
+        private DateTime? TodayEnd => Today?.EndTime is DateTime e ? ToLocal(e) : null;
+
+        // Falls back to the time we got from the clock-in response while the server row is catching up.
+        private DateTime? StartToday =>
+            TodayStart ?? (IsClockedIn ? _userContextService.loggedInUser?.ClockInTime : (DateTime?)null);
 
         public string ShiftText => Today == null ? "No shift today"
             : Today.ContractedMins == 0 ? (Today.RosterShiftCode ?? "Rest day")
             : $"Shift {Today.ShiftCode ?? Today.RosterShiftCode}";
+
         public string ExpectedOutText => Today?.ShiftEndTime is int m
             ? DateTime.Today.AddMinutes(m).ToString("hh:mm tt")
             : "--";
 
-        public string CheckInText => Today?.StartTime?.ToString("hh:mm tt") ?? "Not clocked in";
+        public string CheckInText => StartToday?.ToString("hh:mm tt") ?? "Not clocked in";
 
         public string WorkRangeText
         {
             get
             {
-                if (Today?.StartTime is not DateTime start) return "--";
-                bool clockedIn = _userContextService.loggedInUser?.IsClockedIn == true;
-                var end = clockedIn ? "now" : Today.EndTime?.ToString("hh:mm tt") ?? "--";
+                if (StartToday is not DateTime start) return "--";
+                var end = IsClockedIn ? "now" : TodayEnd?.ToString("hh:mm tt") ?? "--";
                 return $"{start:hh:mm tt} to {end}";
             }
         }
 
         public string BreakRangeText => "No break taken";
+
         public string CheckOutText
         {
             get
             {
-                bool clockedIn = _userContextService.loggedInUser?.IsClockedIn == true;
-
-                if (!clockedIn && Today?.EndTime is DateTime end && Today.StartTime != null)
+                if (!IsClockedIn && TodayEnd is DateTime end && StartToday != null)
                     return end.ToString("hh:mm tt");
 
                 return ExpectedOutText == "--" ? "--" : $"{ExpectedOutText} expected";
             }
         }
 
+        // ---------- Notes ----------
+
         private string _noteText = string.Empty;
         private bool _isNoteSending;
         private string _noteStatus = string.Empty;
         private const int NoteMaxLength = 250;
-        public ICommand SendNoteCommand { get; }
 
         public string NoteText
         {
@@ -333,8 +365,6 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 }
 
                 DashboardDetails = response.MobileAppHomeScreen;
-                if (_userContextService.loggedInUser != null && DashboardDetails != null)
-                    _userContextService.loggedInUser.IsClockedIn = DashboardDetails.IsClockedIn;
                 RaiseClockStateChanged();
                 await LoadWeeklySummaryAsync();
             }
@@ -362,6 +392,11 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 throw new Exception("Your app access has changed. Please log in again.");
 
             WeeklySummary = response.WeeklySummary ?? new List<WeeklySummary>();
+
+            foreach (var r in WeeklySummary)
+                System.Diagnostics.Debug.WriteLine(
+                    $"WS day={r.Day} shiftDate={r.ShiftDate:O} kind={r.ShiftDate?.Kind} start={r.StartTime:O} end={r.EndTime:O} hours={r.Hours}");
+            System.Diagnostics.Debug.WriteLine($"TODAY local={DateTime.Today:O} found={Today != null}");
         }
 
         public async Task<byte[]?> GetEmployeePhotoAsync()
@@ -378,6 +413,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
 
         public enum ClockInResult { Failed, Success, NeedsCostCentre }
 
+        private byte[]? _clockInPhoto;
         private (decimal Lat, decimal Lng)? _selectedCostCentreLocation;
         private List<RingfencedCostCentre> _ringfencedCostCentres = new();
 
@@ -387,10 +423,14 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             private set { _ringfencedCostCentres = value; OnPropertyChanged(); }
         }
 
-        public Task<ClockInResult> SubmitClockInAsync() => SubmitClockingAsync(ClockingType.ClockIn);
+        public Task<ClockInResult> SubmitClockInAsync(byte[]? photo = null)
+        {
+            _clockInPhoto = photo;
+            return SubmitClockingAsync(ClockingType.ClockIn);
+        }
+
         public Task<ClockInResult> SubmitClockOutAsync() => SubmitClockingAsync(ClockingType.ClockOut);
 
-        // Chronicle: user popup se cost centre chune to uski lat/lng ke saath dobara clock in
         public Task<ClockInResult> ClockInAtCostCentreAsync(RingfencedCostCentre cc)
         {
             _selectedCostCentreLocation = (cc.Latitude, cc.Longitude);
@@ -418,12 +458,21 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                     ClockingDevice = ClockingDevice.SmartPhone
                 };
 
-                if (_selectedCostCentreLocation is { } cc)
+                // Same order as the old app: geo tracking disabled -> no location,
+                // else selected cost centre -> its coordinates, else the phone's GPS.
+                bool usedCostCentre = false;
+
+                if (IsGeoLocationTrackingDisabled())
+                {
+                    // send no location
+                }
+                else if (_selectedCostCentreLocation is { } cc)
                 {
                     info.Latitude = cc.Lat;
                     info.Longitude = cc.Lng;
+                    usedCostCentre = true;
                 }
-                else if (!IsGeoLocationTrackingDisabled())
+                else
                 {
                     var loc = await GetLocationAsync();
                     if (loc.Error != null) return Fail(loc.Error);
@@ -433,21 +482,31 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 }
 
                 var request = CreateRequest();
+                request.MobileAppActionType = MobileAppActionType.Clocking;
                 request.ClockingInfo = info;
-                request.HasSelectedCostCentreAtClockIn = _selectedCostCentreLocation != null;
+                request.HasSelectedCostCentreAtClockIn = usedCostCentre;
+
+                if (isClockIn && _clockInPhoto is { Length: > 0 } photo)
+                {
+                    request.PhotoBytes = photo;
+                    request.SaveClockInPhotoForSpotCheck = true;
+                }
 
                 var response = await _dashboardService.SubmitInAsync(request);
-                _selectedCostCentreLocation = null;   // har call ke baad reset
+                _selectedCostCentreLocation = null;   // reset after every call
 
                 if (response == null) return Fail("No response received from server.");
                 if (response.HasAccessChanged) return Fail("Your app access has changed. Please log in again.");
 
-                // Server: pehle cost centre chuno
+                // Server wants the user to pick a cost centre first. Keep the photo for the re-submit.
                 if (isClockIn && response.RingfencedCostCentres?.Count > 0)
                 {
                     RingfencedCostCentres = response.RingfencedCostCentres;
                     return ClockInResult.NeedsCostCentre;
                 }
+                var api = response.ApiResponse;
+                if (api == null || !api.Status)
+                    return Fail(BuildFailureMessage(api, isClockIn, info.Latitude != null));
 
                 var time = response.ClockingTime ?? DateTime.Now;
                 var user = _userContextService.loggedInUser;
@@ -456,6 +515,11 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                     if (isClockIn) { user.IsClockedIn = true; user.ClockInTime = time; }
                     else { user.IsClockedIn = false; }
                 }
+
+                // Protects the local state from a stale server response during the next reload.
+                _lastClockActionUtc = DateTime.UtcNow;
+                _clockInPhoto = null;
+                RaiseClockStateChanged();
 
                 ClockInMessage = isClockIn
                     ? $"Clocked in at {time:hh:mm tt}"
@@ -470,10 +534,16 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             catch (Exception ex)
             {
                 _selectedCostCentreLocation = null;
+                _clockInPhoto = null;
                 return Fail(ex.Message);
             }
-            finally { IsClockInLoading = false; }
+            finally
+            {
+                IsClockInLoading = false;
+            }
         }
+
+        // ---------- Location ----------
 
         private record LocationResult(double? Lat, double? Lng, string? Error);
 
@@ -509,7 +579,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
 
         private bool IsGeoLocationTrackingDisabled()
         {
-            return _details.MobileAppAccess?.Any(x => x.Id == (int)ClockNestsApp.MVVM.Models.Enums.MobileAppAccessType.DisableGeoLocationTracking) == true;
+            return _details.MobileAppAccess?.Any(x => x.Id == (int)MobileAppAccessTypes.DisableGeoLocationTracking) == true;
         }
 
         // ---------- Helpers ----------
@@ -519,9 +589,23 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             UserId = _userContextService.UserId,
             EmployeeId = _userContextService.EmployeeId,
             CompanyId = _userContextService.CompanyId,
-            MobileAppAccess = _userContextService.MobileAppAccess
+            MobileAppAccess = _userContextService.MobileAppAccess,
+            MobileAppRecentVersionDetails = $"V {AppInfo.VersionString} on {DeviceInfo.Platform}"
         };
+        private static string BuildFailureMessage(ApiResponse? api, bool isClockIn, bool locationSent)
+        {
+            if (!string.IsNullOrWhiteSpace(api?.Reason))
+                return api!.Reason!;
 
+            string action = isClockIn ? "clock in" : "clock out";
+
+            if (api?.IsClockingBlocked == true)
+                return $"Your {action} was blocked. Please contact your manager.";
+
+            return locationSent
+                ? $"Your {action} was not accepted. You may be outside your allowed work location, or clocking may be restricted right now. Move to your work site and try again, or contact your manager."
+                : $"Your {action} was not accepted. Please try again, or contact your manager.";
+        }
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }

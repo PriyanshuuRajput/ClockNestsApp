@@ -1,4 +1,4 @@
-﻿
+﻿using CommunityToolkit.Maui;
 using ClockNestsApp.MVVM.Models.IncidentUploadModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.ViewModels.IncidentUploadViewModels;
@@ -16,6 +16,7 @@ using Plugin.Maui.Biometric;
 #if ANDROID || IOS
 using Plugin.Firebase.Bundled.Shared;
 using Plugin.Firebase.CloudMessaging;
+
 #endif
 
 #if ANDROID
@@ -35,6 +36,7 @@ namespace ClockNestsApp
 
             builder
                 .UseMauiApp<App>()
+                .UseMauiCommunityToolkitCamera()   
                 .UseFontAwesome()
                 .ConfigureFonts(fonts =>
                 {
@@ -47,20 +49,16 @@ namespace ClockNestsApp
             builder.Services.AddHttpClient("ClockNestClient", client =>
             {
                 // Production API
-                client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
+               client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
 
                 // Mobile Local  API
                 //client.BaseAddress = new Uri("http://192.168.1.3:5160/");
-                //client.BaseAddress = new Uri("http://127.0.0.1:5160/");
 
                 // Local API
                 // client.BaseAddress = new Uri("https://localhost:7137/");
 
             }).AddHttpMessageHandler<AuthTokenHandler>();
-            //builder.Services.AddHttpClient("ClockNestClient", client =>
-            //{
-            //    client.BaseAddress = new Uri("http://127.0.0.1:5160/");
-            //}).AddHttpMessageHandler<AuthTokenHandler>();
+
             // Biometric
             builder.Services.AddSingleton<IBiometric>(BiometricAuthenticationService.Default);
 
@@ -82,6 +80,11 @@ namespace ClockNestsApp
             // Forgot Password
             builder.Services.AddTransient<ForgotPasswordViewModel>();
             builder.Services.AddTransient<Forgot>();
+            // Face Register
+            builder.Services.AddTransient<ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels.FaceRegisterViewModel>();
+            builder.Services.AddTransient<ClockNestsApp.MVVM.Views.Home.FaceRegister.FaceRegisterPage>();
+
+            builder.Services.AddSingleton<ClockNestsApp.Services.FaceRecognition.FaceService>();
 
             Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BorderlessEntry", (handler, view) =>
                 {

@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace ClockNestsApp.MVVM.Models.Enums
+﻿namespace ClockNestsApp.MVVM.Models.Enums
 {
-    public enum MobileAppAccessType
+    public enum MobileAppAccessTypes
     {
         MobileApp = 1,
         DisableGeoLocationTracking = 2,

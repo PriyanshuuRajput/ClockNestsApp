@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             x:Class="ClockNestsApp.MVVM.Views.Home.FaceRegister.FaceRegisterPage"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#F3F7FB"
+             Title="FaceRegisterPage">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="18,16,18,0">
+
+            <Button x:Name="CancelButton"
+                    Grid.Column="0"
+                    Text="‹"
+                    FontSize="26"
+                    TextColor="#123B58"
+                    BackgroundColor="White"
+                    BorderColor="#E4ECF3"
+                    BorderWidth="1"
+                    CornerRadius="22"
+                    Padding="0,0,0,3"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    IsEnabled="{Binding IsNotBusy}"
+                    Clicked="CancelButton_Clicked" />
+
+            <Label Grid.Column="1"
+                   Text="Face registration"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#123B58"
+                   HorizontalTextAlignment="Center"
+                   VerticalOptions="Center" />
+
+            <!-- Empty box so the title stays centered -->
+            <BoxView/>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="18,12,18,12"
+                                 Spacing="20"
+                                 VerticalOptions="Center">
+
+                <Label Text="Register your face to enable face verification."
+                       FontSize="13"
+                       TextColor="#78899A"
+                       HorizontalTextAlignment="Center" />
+
+
+                <Border x:Name="PhotoFrame"
+                        WidthRequest="252"
+                        HeightRequest="336"
+                        HorizontalOptions="Center"
+                        BackgroundColor="#EEF4F8"
+                        Stroke="#168FAE"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 40">
+
+                    <Grid>
+                        <Label x:Name="PlaceholderLabel"
+                               Text="👤"
+                               FontSize="96"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               TextColor="#9FB2C3" />
+
+                        <toolkit:CameraView x:Name="Camera"
+                                            IsVisible="False"
+                                            BackgroundColor="#EEF4F8"
+                                            HorizontalOptions="Fill"
+                                            VerticalOptions="Fill"
+                                            MediaCaptured="Camera_MediaCaptured"
+                                            MediaCaptureFailed="Camera_MediaCaptureFailed" />
+
+                        <Image x:Name="RegisterPhotoImage"
+                               Source="{Binding PhotoSource}"
+                               Aspect="AspectFill"
+                               IsVisible="False" />
+                    </Grid>
+                </Border>
+
+                <!-- Status text sits close to the frame because it describes it -->
+                <VerticalStackLayout Spacing="3" HorizontalOptions="Center" Margin="0,-8,0,0">
+                    <Label x:Name="StatusLabel"
+                           Text="Starting camera..."
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="#172B3A"
+                           HorizontalTextAlignment="Center" />
+                    <Label x:Name="HintLabel"
+                           Text="Look straight at the camera in good lighting."
+                           FontSize="12"
+                           TextColor="#78899A"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ============ BOTTOM BUTTONS ============ -->
+        <Border Grid.Row="2"
+                BackgroundColor="White"
+                Stroke="#E4ECF3"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 22,22,0,0"
+                Padding="18,16,18,24">
+
+            <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
+
+                <Button x:Name="RegisterCameraButton"
+                        Grid.ColumnSpan="2"
+                        Text="Take photo"
+                        FontAttributes="Bold"
+                        BackgroundColor="#168FAE"
+                        TextColor="White"
+                        CornerRadius="14"
+                        HeightRequest="50"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Clicked="RegisterCameraButton_Clicked" />
+
+                <Button x:Name="RetakeButton"
+                        Grid.Column="0"
+                        Text="Retake"
+                        IsVisible="False"
+                        FontAttributes="Bold"
+                        BackgroundColor="Transparent"
+                        TextColor="#168FAE"
+                        BorderColor="#168FAE"
+                        BorderWidth="1.5"
+                        CornerRadius="14"
+                        HeightRequest="50"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Clicked="RetakeButton_Clicked" />
+
+                <Button x:Name="SubmitButton"
+                        Grid.Column="1"
+                        Text="Submit photo"
+                        IsVisible="False"
+                        FontAttributes="Bold"
+                        BackgroundColor="#168FAE"
+                        TextColor="White"
+                        CornerRadius="14"
+                        HeightRequest="50"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Clicked="SubmitButton_Clicked" />
+            </Grid>
+        </Border>
+
+
+        <!-- Toast-->
+        <controls:ToastView Grid.Row="0" Grid.RowSpan="3" VerticalOptions="Start" ZIndex="10" />
+
+        <!-- Loading overlay -->
+        <Grid Grid.RowSpan="3" IsVisible="{Binding IsLoading}" BackgroundColor="#80000000">
+            <Border BackgroundColor="White"
+                    StrokeThickness="0"
+                    Padding="32,24"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" Color="#168FAE" />
+                    <Label Text="Registering..."
+                           HorizontalOptions="Center"
+                           FontAttributes="Bold"
+                           TextColor="#172B3A" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Success overlay -->
+        <Grid Grid.RowSpan="3" IsVisible="{Binding IsLoadingSuccessful}" BackgroundColor="#80000000">
+            <Border BackgroundColor="White"
+                    StrokeThickness="0"
+                    Padding="32,24"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Image Source="tick.png"
+                           WidthRequest="40"
+                           HeightRequest="40"
+                           HorizontalOptions="Center" />
+                    <Label Text="Registration Successful!"
+                           HorizontalOptions="Center"
+                           FontAttributes="Bold"
+                           TextColor="#159568" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

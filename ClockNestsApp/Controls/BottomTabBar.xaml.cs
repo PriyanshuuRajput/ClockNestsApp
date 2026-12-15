@@ -1,3 +1,4 @@
+using IconFont.Maui.FontAwesome;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace ClockNestsApp.Controls;
@@ -53,34 +54,51 @@ public partial class BottomTabBar : ContentView
 
     void Refresh()
     {
-        var tabs = new (string Route, Image Icon, string IconName, Label Text, Ellipse Dot)[]
+        var current = _selected is "payroll" ? "more" : _selected;
+
+        var pngTabs = new (string Route, Image Icon, string IconName, Label Text, Ellipse Dot)[]
         {
-            ("dashboard",  HomeIcon,       "homeicon",     HomeLabel,       HomeDot),
-            ("attendance", AttendanceIcon, "clockicon",    AttendanceLabel, AttendanceDot),
-            ("leave",      LeaveIcon,      "calendaricon", LeaveLabel,      LeaveDot),
-            ("payroll",    PayrollIcon,    "payrollicon",  PayrollLabel,    PayrollDot),
+        ("dashboard",  HomeIcon,       "homeicon",     HomeLabel,       HomeDot),
+        ("attendance", AttendanceIcon, "clockicon",    AttendanceLabel, AttendanceDot),
+        ("leave",      LeaveIcon,      "calendaricon", LeaveLabel,      LeaveDot),
         };
 
-        foreach (var t in tabs)
+        foreach (var t in pngTabs)
         {
-            bool on = t.Route == _selected;
-
+            bool on = t.Route == current;
             t.Icon.Source = on ? $"{t.IconName}_active.png" : $"{t.IconName}.png";
             t.Text.TextColor = on ? Active : Inactive;
             t.Text.FontAttributes = on ? FontAttributes.Bold : FontAttributes.None;
             t.Dot.Opacity = on ? 1 : 0;
         }
 
-        //LeaveBadge.IsVisible = LeaveBadgeCount > 0;
-        //LeaveBadgeLabel.Text = LeaveBadgeCount.ToString();
+        var glyphTabs = new (string Route, Image Icon, string Glyph, Label Text, Ellipse Dot)[]
+        {
+        ("incidents", IncidentsIcon, FontAwesomeSolid.TriangleExclamation, IncidentsLabel, IncidentsDot),
+        ("more",      MoreIcon,      FontAwesomeSolid.Ellipsis,             MoreLabel,      MoreDot),
+        };
+
+        foreach (var t in glyphTabs)
+        {
+            bool on = t.Route == current;
+            t.Icon.Source = Glyph(t.Glyph, on);
+            t.Text.TextColor = on ? Active : Inactive;
+            t.Text.FontAttributes = on ? FontAttributes.Bold : FontAttributes.None;
+            t.Dot.Opacity = on ? 1 : 0;
+        }
     }
+    static ImageSource Glyph(string glyph, bool active) => new FontImageSource
+    {
+        FontFamily = FontAwesome.FontFamily,
+        Glyph = glyph,
+        Color = active ? Active : Inactive,
+        Size = 22
+    };
 
     async void OnTabTapped(object? sender, TappedEventArgs e)
     {
         var route = (sender as View)?.ClassId;
         var shell = Shell.Current;
-
-        System.Diagnostics.Debug.WriteLine($"TAB TAP route='{route}', Shell.Current is null: {shell is null}");
 
         if (string.IsNullOrEmpty(route) || shell is null)
             return;

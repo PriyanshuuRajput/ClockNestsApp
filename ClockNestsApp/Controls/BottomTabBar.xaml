@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
              x:Class="ClockNestsApp.Controls.BottomTabBar">
 
     <Grid HeightRequest="96" BackgroundColor="Transparent">
@@ -63,19 +64,25 @@
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
-                    <Image x:Name="IncidentsIcon" Source="incidenticon.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
+                    <Image x:Name="IncidentsIcon" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
                     <Label x:Name="IncidentsLabel" Text="Incidents" FontSize="11" LineBreakMode="NoWrap" TextColor="#78899A" HorizontalOptions="Center"/>
                     <Ellipse x:Name="IncidentsDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
                 </VerticalStackLayout>
 
-                <!-- Payroll -->
-                <VerticalStackLayout Grid.Column="5" ClassId="payroll" Spacing="3" HorizontalOptions="Center">
+                <!-- More -->
+                <VerticalStackLayout Grid.Column="5" ClassId="more" Spacing="3" HorizontalOptions="Center">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
-                    <Image x:Name="PayrollIcon" Source="payrollicon.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
-                    <Label x:Name="PayrollLabel" Text="Payroll" FontSize="11" LineBreakMode="NoWrap" TextColor="#78899A" HorizontalOptions="Center"/>
-                    <Ellipse x:Name="PayrollDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
+                    <Image x:Name="MoreIcon" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center">
+                        <Image.Source>
+                            <FontImageSource FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                         Glyph="{x:Static icons:FontAwesomeSolid.Ellipsis}"
+                         Color="#78899A" Size="22" />
+                        </Image.Source>
+                    </Image>
+                    <Label x:Name="MoreLabel" Text="More" FontSize="11" TextColor="#78899A" HorizontalOptions="Center"/>
+                    <Ellipse x:Name="MoreDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
                 </VerticalStackLayout>
             </Grid>
         </Border>
