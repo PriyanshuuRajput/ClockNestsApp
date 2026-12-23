@@ -1,5 +1,5 @@
 ﻿using ClockNestsApp.MVVM.Models.EmployeeModels;
-
+using ClockNestsApp.MVVM.Models.Holiday;
 namespace ClockNestsApp.MVVM.Models.MobileAppModels
 {
     public class MobileAppLoginDetails
@@ -40,9 +40,9 @@ namespace ClockNestsApp.MVVM.Models.MobileAppModels
 
         //public List<OvertimeReason> OvertimeReasons { get; set; } = new();
 
-        //public List<Absence> HolidayTypes { get; set; } = new();
+        public List<Absence> HolidayTypes { get; set; } = new();
 
-        //public List<Absence> AbsenceRequestedTypes { get; set; } = new();
+        public List<Absence> AbsenceRequestedTypes { get; set; } = new();
 
         public bool IsVisitorModuleUser { get; set; }
 

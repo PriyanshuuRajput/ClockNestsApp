@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:dashboard="clr-namespace:ClockNestsApp.MVVM.Views.Home.Dashboard"
-    xmlns:attendance="clr-namespace:ClockNestsApp.MVVM.Views.Home.Attendance"
+    xmlns:timeregister="clr-namespace:ClockNestsApp.MVVM.Views.Home.TimeRegister"
     xmlns:leave="clr-namespace:ClockNestsApp.MVVM.Views.Home.Leave"
     xmlns:payroll="clr-namespace:ClockNestsApp.MVVM.Views.Home.Payroll"
     xmlns:local="clr-namespace:ClockNestsApp.MVVM.Views.Home.IncidentUploads"
@@ -20,9 +20,9 @@
             Route="dashboard"
             ContentTemplate="{DataTemplate dashboard:Dashboard}"/>
         <ShellContent
-            Title="Attendance"
-            Route="attendance"
-            ContentTemplate="{DataTemplate attendance:Attendance}"/>
+            Title="Time Register"
+            Route="timeregister"
+            ContentTemplate="{DataTemplate timeregister:TimeRegisterPage}"/>
         <ShellContent
             Title="Leave"
             Route="leave"

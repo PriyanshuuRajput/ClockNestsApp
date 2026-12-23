@@ -4,22 +4,14 @@ using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.Views.Account;
-using ClockNestsApp.MVVM.Views.Home.Dashboard;
-using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.Shared;
-using IconFont.Maui.FontAwesome;
 using Plugin.Maui.Biometric;
-using System.Text.Json;
 namespace MVVM.Views.Account;
 
 public partial class Login : ContentPage
 {
-    private const string DetailsKey = "mobile_app_details";
-
-    private static readonly Color FocusStroke = Color.FromArgb("#1899B5");
-    private static readonly Color NormalStroke = Color.FromArgb("#CBD5E1");
-
     private readonly LoginViewModels _viewModel;
+    private bool autoBiometricLoginAttempted = false;
 
     public Login(LoginViewModels viewModels)
     {
@@ -32,39 +24,16 @@ public partial class Login : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await UpdateBiometricVisibilityAsync();
+        BiometricLoginButton.IsVisible = false;
+
+        if (autoBiometricLoginAttempted)
+            return;
+
+        autoBiometricLoginAttempted = true;
+        await AutoBiometricLoginAsync();
     }
 
-    private async Task UpdateBiometricVisibilityAsync()
-    {
-        try
-        {
-            var status = await BiometricAuthenticationService.Default.GetAuthenticationStatusAsync();
-            var saved = await SecureStorage.Default.GetAsync(DetailsKey);
-
-            BiometricLoginButton.IsVisible =
-                status == BiometricHwStatus.Success && !string.IsNullOrWhiteSpace(saved);
-        }
-        catch
-        {
-            BiometricLoginButton.IsVisible = false;
-        }
-    }
-
-
-    //private void OnEntryFocused(object? sender, FocusEventArgs e)
-    //{
-    //    var border = sender == UsernameEntry ? UsernameBorder : PasswordBorder;
-    //    border.Stroke = FocusStroke;
-    //    border.StrokeThickness = 1.5;
-    //}
-
-    //private void OnEntryUnfocused(object? sender, FocusEventArgs e)
-    //{
-    //    var border = sender == UsernameEntry ? UsernameBorder : PasswordBorder;
-    //    border.Stroke = NormalStroke;
-    //    border.StrokeThickness = 1;
-    //}
+    private static UserContextService GetUserContext() => Application.Current!.Handler!.MauiContext!.Services.GetRequiredService<UserContextService>();
 
     private void OnUsernameCompleted(object? sender, EventArgs e) => PasswordEntry.Focus();
 
@@ -77,11 +46,7 @@ public partial class Login : ContentPage
     private void OnTogglePassword(object? sender, TappedEventArgs e)
     {
         PasswordEntry.IsPassword = !PasswordEntry.IsPassword;
-        //EyeLabel.Text = PasswordEntry.IsPassword
-        //    ? FontAwesomeSolid.Eye
-        //    : FontAwesomeSolid.EyeSlash;
     }
-
 
     private async void SignIn(object sender, EventArgs e)
     {
@@ -114,13 +79,8 @@ public partial class Login : ContentPage
 
             if (result.Success && result.MobileAppDetails != null)
             {
-                var json = JsonSerializer.Serialize(result.MobileAppDetails);
-                await SecureStorage.Default.SetAsync(DetailsKey, json);
-                var dashboardService = Application.Current!.Handler!.MauiContext!.Services
-                    .GetRequiredService<DashboardService>();
-                var userContextService = Application.Current!.Handler!.MauiContext!.Services
-                    .GetRequiredService<UserContextService>();
-                OpenDashboard(result.MobileAppDetails, result.User, userContextService);
+                // TODO: "must change password" check goes here once the flag is known
+                OpenDashboard(result.MobileAppDetails, result.User, GetUserContext());
                 return;
             }
 
@@ -138,6 +98,12 @@ public partial class Login : ContentPage
     private void OpenDashboard(MobileAppLoginDetails details, User? employee, UserContextService userContextService)
     {
         userContextService.SetSession(details, employee);
+
+        #if ANDROID
+                Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.SetBackgroundDrawable(
+                    new Android.Graphics.Drawables.ColorDrawable(Android.Graphics.Color.ParseColor("#F3F7FB")));
+        #endif
+
         Application.Current!.Windows[0].Page = new AppShell();
     }
 
@@ -158,19 +124,37 @@ public partial class Login : ContentPage
             await ToastView.ShowErrorAsync("Couldn't open the page. Please try again.");
         }
     }
-
-    private async void BiometricSignIn(object sender, EventArgs e)
+    private async Task AutoBiometricLoginAsync()
     {
         try
         {
             var biometric = BiometricAuthenticationService.Default;
 
             var status = await biometric.GetAuthenticationStatusAsync();
-            if (status != BiometricHwStatus.Success)
-            {
-                await ToastView.ShowWarningAsync("Set up fingerprint or Face ID, or sign in with your password.");
+            var hasSaved = await _viewModel.HasSavedCredentialsAsync();
+            if (status != BiometricHwStatus.Success || !hasSaved)
                 return;
-            }
+
+            await PerformBiometricLoginAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Auto Biometric Error: {ex}");
+        }
+    }
+    private async void BiometricSignIn(object sender, EventArgs e)
+    {
+        await PerformBiometricLoginAsync();
+    }
+
+    private async Task PerformBiometricLoginAsync()
+    {
+        if (_viewModel.IsBusy)
+            return;
+
+        try
+        {
+            var biometric = BiometricAuthenticationService.Default;
 
             var request = new AuthenticationRequest
             {
@@ -186,33 +170,26 @@ public partial class Login : ContentPage
 
             if (result.Status != BiometricResponseStatus.Success)
             {
-                await ToastView.ShowInfoAsync("Verification cancelled. Use your password to sign in.");
+                BiometricLoginButton.IsVisible = true;
                 return;
             }
 
-            var detailsJson = await SecureStorage.Default.GetAsync(DetailsKey);
-            if (string.IsNullOrWhiteSpace(detailsJson))
+            var login = await _viewModel.LoginAsync(useSavedCredentials: true);
+
+            if (login.Success && login.MobileAppDetails != null)
             {
-                await ToastView.ShowWarningAsync("Please sign in with your password first.");
+                OpenDashboard(login.MobileAppDetails, login.User, GetUserContext());
                 return;
             }
 
-            var details = JsonSerializer.Deserialize<MobileAppLoginDetails>(detailsJson);
-            if (details == null)
-            {
-                await ToastView.ShowWarningAsync("Please sign in with your password first.");
-                return;
-            }
+            BiometricLoginButton.IsVisible = true;
 
-            var services = Application.Current!.Handler!.MauiContext!.Services;
-            var dashboardService = services.GetRequiredService<DashboardService>();
-            var userContextService = services.GetRequiredService<UserContextService>();
-
-            OpenDashboard(details, null, userContextService);
+            await ToastView.ShowErrorAsync(string.IsNullOrWhiteSpace(login.ErrorMessage) ? "Sign in failed. Please use your password." : login.ErrorMessage);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            await ToastView.ShowErrorAsync("Biometric sign in is unavailable. Please use your password.");
+            BiometricLoginButton.IsVisible = true;
+            System.Diagnostics.Debug.WriteLine($"Biometric Login Error: {ex}");
         }
     }
 
@@ -225,4 +202,5 @@ public partial class Login : ContentPage
     {
         await ToastView.ShowInfoAsync("Microsoft sign-in isn't configured yet.");
     }
+    private void OnRememberMeTapped(object? sender, TappedEventArgs e) => RememberCheckBox.IsChecked = !RememberCheckBox.IsChecked;
 }

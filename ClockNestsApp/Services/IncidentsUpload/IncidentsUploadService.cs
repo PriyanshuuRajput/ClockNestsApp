@@ -24,9 +24,6 @@ namespace ClockNestsApp.Services.IncidentsUpload
 
             var json = await response.Content.ReadAsStringAsync();
 
-            System.Diagnostics.Debug.WriteLine($"API clocknest/mobileapp/mobileappuploaddetails/post -> {(int)response.StatusCode}");
-            System.Diagnostics.Debug.WriteLine(json);
-
             if (!response.IsSuccessStatusCode)
             {
                 throw new HttpRequestException($"{(int)response.StatusCode}: {json}");

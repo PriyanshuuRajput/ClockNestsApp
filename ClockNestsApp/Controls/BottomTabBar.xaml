@@ -12,7 +12,7 @@
                 <RoundRectangle CornerRadius="22,22,0,0" />
             </Border.StrokeShape>
 
-            <Grid ColumnDefinitions="1.5*,1.5*,1.2*,*,*,*" Padding="4,10,4,8">
+            <Grid ColumnDefinitions="*,*,1.3*,*,*" Padding="4,10,4,8">
 
                 <!-- Home -->
                 <VerticalStackLayout Grid.Column="0" ClassId="dashboard" Spacing="3" HorizontalOptions="Center">
@@ -24,63 +24,35 @@
                     <Ellipse x:Name="HomeDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
                 </VerticalStackLayout>
 
-                <!-- Attendance (active by default) -->
-                <VerticalStackLayout Grid.Column="1" ClassId="attendance" Spacing="3" HorizontalOptions="Center">
+                <!-- Time Register -->
+                <VerticalStackLayout Grid.Column="1" ClassId="timeregister" Spacing="3" HorizontalOptions="Center">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
-                    <Image x:Name="AttendanceIcon" Source="clockicon_active.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
-                    <Label x:Name="AttendanceLabel" Text="Attendance" FontSize="11" TextColor="#168FAE" HorizontalOptions="Center"/>
-                    <Ellipse x:Name="AttendanceDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="1"/>
+                    <Image x:Name="TimeRegisterIcon" Source="clockicon_active.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
+                    <Label x:Name="TimeRegisterLabel" Text="Time Register" FontSize="11" TextColor="#168FAE" HorizontalOptions="Center"/>
+                    <Ellipse x:Name="TimeRegisterDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="1"/>
                 </VerticalStackLayout>
 
                 <!-- Clock in label under FAB -->
-                <Label x:Name="ClockInfo" Grid.Column="2" Text="Clock in" FontSize="11" FontAttributes="Bold"
-                       TextColor="#168FAE" VerticalOptions="End" HorizontalOptions="Center"/>
+                <Label x:Name="ClockInfo" Grid.Column="2" Text="Clock in" FontSize="11" FontAttributes="Bold" TextColor="#168FAE" VerticalOptions="End" HorizontalOptions="Center"/>
 
                 <!-- Leave -->
                 <VerticalStackLayout Grid.Column="3" ClassId="leave" Spacing="3" HorizontalOptions="Center">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
-                    <!--<Grid>-->
-                        <Image x:Name="LeaveIcon" Source="calendaricon.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
-                        <!--<Border x:Name="LeaveBadge" BackgroundColor="#E49A24" Stroke="Transparent"
-                                MinimumWidthRequest="16" HeightRequest="16" Padding="4,0"
-                                HorizontalOptions="End" VerticalOptions="Start" Margin="0,-6,-12,0">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="8"/>
-                            </Border.StrokeShape>
-                            
-                        </Border>-->
-                        <!--<Label x:Name="LeaveBadgeLabel" Text="2" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center"/>
-                    </Grid>-->
+                    <Image x:Name="LeaveIcon" Source="calendaricon.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
                     <Label x:Name="LeaveLabel" Text="Leave" FontSize="11" TextColor="#78899A" HorizontalOptions="Center"/>
                     <Ellipse x:Name="LeaveDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
                 </VerticalStackLayout>
 
-                <!-- Incidents -->
-                <VerticalStackLayout Grid.Column="4" ClassId="incidents" Spacing="3" HorizontalOptions="Center">
-                    <VerticalStackLayout.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnTabTapped"/>
-                    </VerticalStackLayout.GestureRecognizers>
-                    <Image x:Name="IncidentsIcon" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
-                    <Label x:Name="IncidentsLabel" Text="Incidents" FontSize="11" LineBreakMode="NoWrap" TextColor="#78899A" HorizontalOptions="Center"/>
-                    <Ellipse x:Name="IncidentsDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
-                </VerticalStackLayout>
-
                 <!-- More -->
-                <VerticalStackLayout Grid.Column="5" ClassId="more" Spacing="3" HorizontalOptions="Center">
+                <VerticalStackLayout Grid.Column="4" ClassId="more" Spacing="3" HorizontalOptions="Center">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
-                    <Image x:Name="MoreIcon" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center">
-                        <Image.Source>
-                            <FontImageSource FontFamily="{x:Static icons:FontAwesome.FontFamily}"
-                         Glyph="{x:Static icons:FontAwesomeSolid.Ellipsis}"
-                         Color="#78899A" Size="22" />
-                        </Image.Source>
-                    </Image>
+                    <Image x:Name="MoreIcon" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center"/>
                     <Label x:Name="MoreLabel" Text="More" FontSize="11" TextColor="#78899A" HorizontalOptions="Center"/>
                     <Ellipse x:Name="MoreDot" WidthRequest="5" HeightRequest="5" Fill="#168FAE" Opacity="0"/>
                 </VerticalStackLayout>
@@ -90,8 +62,7 @@
         <!-- FAB -->
         <Grid VerticalOptions="Start" HorizontalOptions="Center" WidthRequest="60" HeightRequest="60">
             <Ellipse x:Name="FabRing" Fill="#168FAE" Opacity="0" />
-            <Border x:Name="Fab" BackgroundColor="#168FAE"
-            Stroke="#F3F7FB" StrokeThickness="5">
+            <Border x:Name="Fab" BackgroundColor="#168FAE" Stroke="#F3F7FB" StrokeThickness="5">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="30"/>
                 </Border.StrokeShape>
@@ -100,12 +71,12 @@
                 </Border.GestureRecognizers>
                 <Grid>
                     <Image x:Name="FabIcon" Source="fingerprinticon.png"
-                   WidthRequest="30" HeightRequest="30"
-                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                           WidthRequest="30" HeightRequest="30"
+                           HorizontalOptions="Center" VerticalOptions="Center"/>
                     <ActivityIndicator x:Name="FabSpinner" Color="White"
-                               WidthRequest="28" HeightRequest="28"
-                               IsRunning="False" IsVisible="False"
-                               HorizontalOptions="Center" VerticalOptions="Center"/>
+                                       WidthRequest="28" HeightRequest="28"
+                                       IsRunning="False" IsVisible="False"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
                 </Grid>
             </Border>
         </Grid>

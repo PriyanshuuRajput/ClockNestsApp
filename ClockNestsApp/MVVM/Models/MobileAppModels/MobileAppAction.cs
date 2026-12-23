@@ -2,6 +2,7 @@
 using ClockNestsApp.MVVM.Models.ClockingModels;
 using ClockNestsApp.MVVM.Models.Enums;
 using ClockNestsApp.MVVM.Models.IncidentUploadModels;
+using ClockNestsApp.MVVM.Models.TimeRegisterModels;
 using EmployeeAvailableModel = ClockNestsApp.MVVM.Models.EmployeeAvailable.EmployeeAvailable;
 
 namespace ClockNestsApp.MVVM.Models.MobileApp
@@ -70,8 +71,8 @@ namespace ClockNestsApp.MVVM.Models.MobileApp
         public bool HasSelectedCostCentreAtClockIn { get; set; }
 
         public int QuestionTypeId { get; set; }
-
-       // public List<QuestionAnswer> QuestionAnswers { get; set; }
+        public List<EmployeeAvailableOnDate> EmployeeAvailableOnDates { get; set; }
+        // public List<QuestionAnswer> QuestionAnswers { get; set; }
 
         public string MobileAppRecentVersionDetails { get; set; }
         public int? EmployeeShiftId { get; set; }

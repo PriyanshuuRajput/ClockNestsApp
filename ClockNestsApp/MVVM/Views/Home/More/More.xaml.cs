@@ -1,9 +1,12 @@
 using ClockNestsApp.Controls;
 using ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels;
 using ClockNestsApp.MVVM.Views.Home.FaceRegister;
+using ClockNestsApp.Services.Account;
 using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.FaceRecognition;
 using ClockNestsApp.Services.Shared;
+using IconFont.Maui.FontAwesome;
+using MVVM.Views.Account;
 
 namespace ClockNestsApp.MVVM.Views.Home.More;
 
@@ -20,7 +23,9 @@ public partial class More : ContentPage
         _userContextService = userContextService;
         _faceService = faceService;
         FaceRegisterMenu.Clicked += FaceRegisterMenu_Clicked;
+        SignOutMenu.Clicked += OnSignOutClicked;
     }
+
 
     private async void FaceRegisterMenu_Clicked(object? sender, EventArgs e)
     {
@@ -59,12 +64,35 @@ public partial class More : ContentPage
         }
     }
 
-    private async Task OnSignOutClicked(object? sender, EventArgs e)
+    private async void OnSignOutClicked(object? sender, EventArgs e)
     {
-        bool ok = await DisplayAlertAsync("Sign out", "Do you want to sign out?", "Sign out", "Cancel");
+        try
+        {
+            bool ok = await ConfirmationView.ShowAsync(new PopupOptions
+            {
+                Tone = PopupTone.Danger,
+                Icon = FontAwesomeSolid.ArrowRightFromBracket,
+                Title = "Sign out of ClockNests?",
+                Message = $"{EmployeeName.Text} · You'll need to sign in again to check in.",
+                PrimaryText = "Sign out",
+                PrimaryIcon = FontAwesomeSolid.ArrowRightFromBracket,
+                SecondaryText = "Stay signed in"
+            });
+            if (!ok) return;
+            BottomBar.SetClockedIn(false);
+            var services = Application.Current!.Handler!.MauiContext!.Services;
+            services.GetRequiredService<AuthService>().Logout();
 
-        if (!ok) return;
-
-        // clear session, then: await Shell.Current.GoToAsync("//login");
+            var loginPage = services.GetRequiredService<Login>();
+            #if ANDROID
+                        Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.SetBackgroundDrawable(
+                            new Android.Graphics.Drawables.ColorDrawable(Android.Graphics.Color.ParseColor("#0B2A43")));
+            #endif
+            Application.Current!.Windows[0].Page = new NavigationPage(loginPage);
+        }
+        catch (Exception ex)
+        {
+            _ = ToastView.ShowErrorAsync($"Couldn't sign out: {ex.Message}");
+        }
     }
 }

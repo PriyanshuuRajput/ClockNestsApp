@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClockNestsApp.MVVM.ViewModels.LeaveRequestViewModels"
+             xmlns:model="clr-namespace:ClockNestsApp.MVVM.Models.AbsenteeRecordModels"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             x:Class="ClockNestsApp.MVVM.Views.Home.LeaveRequest.LeaveRequestPage"
+             x:DataType="vm:LeaveRequestViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F3F7FB">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E4ECF3" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+            </Style>
+            <Style x:Key="IconChip" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="WidthRequest" Value="34" />
+                <Setter Property="HeightRequest" Value="34" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 11" />
+            </Style>
+            <Style x:Key="ChipGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+            <Style x:Key="RowSub" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="#78899A" />
+            </Style>
+            <Style x:Key="StatCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#8A9AAA" />
+            </Style>
+            <Style x:Key="Button" TargetType="Button">
+                <Setter Property="HeightRequest" Value="42" />
+                <Setter Property="MinimumHeightRequest" Value="42" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="BackgroundColor" Value="#168FAE" />
+            </Style>
+            <Style x:Key="ButtonPlain" TargetType="Button" BasedOn="{StaticResource Button}">
+                <Setter Property="BackgroundColor" Value="#EEF2F6" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+            <Style x:Key="Sheet" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16,16,0,0" />
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="VerticalOptions" Value="End" />
+            </Style>
+            <Style x:Key="ActionLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="ActionGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}" Command="{Binding RefreshCommand}" RefreshColor="#168FAE">
+
+            <ScrollView>
+                <VerticalStackLayout Padding="14,18,14,16" Spacing="10">
+
+                    <!-- Header -->
+                    <Border Style="{StaticResource Card}" Padding="16,12">
+                        <Grid>
+                            <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                                <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF7FC"
+                                    WidthRequest="40" HeightRequest="40">
+                                    <Label Style="{StaticResource ChipGlyph}" FontSize="17" TextColor="#168FAE"
+                                       Text="{x:Static icons:FontAwesomeSolid.CalendarCheck}" />
+                                </Border>
+                                <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                    <Label Text="{Binding PageTitle}" FontSize="20" FontAttributes="Bold" TextColor="#123B58" />
+                                    <Label Text="Your entitlements and requests" FontSize="12" TextColor="#78899A" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- Quick actions -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+
+                        <Border Style="{StaticResource Card}" Padding="12,0" HeightRequest="46"
+                            BackgroundColor="#DDF3EA" Stroke="#BFE6D4"
+                            SemanticProperties.Description="{Binding RequestButtonText}">
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Style="{StaticResource ActionGlyph}" TextColor="#159568"
+                                   Text="{x:Static icons:FontAwesomeSolid.CalendarDays}" />
+                                <Label Style="{StaticResource ActionLabel}" TextColor="#159568" Text="{Binding RequestButtonText}"
+                                   LineBreakMode="TailTruncation" />
+                            </HorizontalStackLayout>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenRequestCommand}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,0" HeightRequest="46"
+                            BackgroundColor="#EEE8FB" Stroke="#D9CCF5" IsVisible="{Binding IsRingView}"
+                            SemanticProperties.Description="Show table">
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Style="{StaticResource ActionGlyph}" TextColor="#7C55D9"
+                                   Text="{x:Static icons:FontAwesomeSolid.Table}" />
+                                <Label Style="{StaticResource ActionLabel}" TextColor="#7C55D9" Text="Table view" />
+                            </HorizontalStackLayout>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowTableCommand}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,0" HeightRequest="46"
+                            BackgroundColor="#EEE8FB" Stroke="#D9CCF5" IsVisible="{Binding IsTableView}"
+                            SemanticProperties.Description="Show summary">
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Style="{StaticResource ActionGlyph}" TextColor="#7C55D9"
+                                   Text="{x:Static icons:FontAwesomeSolid.ChartPie}" />
+                                <Label Style="{StaticResource ActionLabel}" TextColor="#7C55D9" Text="Summary" />
+                            </HorizontalStackLayout>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowRingsCommand}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+
+                    <!-- Entitlement summary: one card, three compact rows -->
+                    <Border IsVisible="{Binding IsRingView}" Style="{StaticResource Card}" Padding="12,0">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="28,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" Padding="0,8">
+                                <Border Grid.RowSpan="2" Style="{StaticResource IconChip}" BackgroundColor="#DDF7FC"
+                                        WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+                                    <Label Style="{StaticResource ChipGlyph}" FontSize="12" TextColor="#168FAE"
+                                           Text="{x:Static icons:FontAwesomeSolid.Sun}" />
+                                </Border>
+                                <Label Grid.Column="1" Text="Holiday" Style="{StaticResource RowTitle}" FontSize="13" />
+                                <Label Grid.Column="2" Text="{Binding HolidayText}" Style="{StaticResource RowSub}" FontSize="11"
+                                       HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                             Progress="{Binding HolidayProgress}" ProgressColor="#168FAE" />
+                            </Grid>
+                            <BoxView HeightRequest="1" Color="#EEF2F6" />
+                            <Grid ColumnDefinitions="28,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" Padding="0,8">
+                                <Border Grid.RowSpan="2" Style="{StaticResource IconChip}" BackgroundColor="#DDF3EA"
+                                        WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+                                    <Label Style="{StaticResource ChipGlyph}" FontSize="12" TextColor="#159568"
+                                           Text="{x:Static icons:FontAwesomeSolid.Bed}" />
+                                </Border>
+                                <Label Grid.Column="1" Text="Sick" Style="{StaticResource RowTitle}" FontSize="13" />
+                                <Label Grid.Column="2" Text="{Binding SickText}" Style="{StaticResource RowSub}" FontSize="11"
+                                       HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                             Progress="{Binding SickProgress}" ProgressColor="#159568" />
+                            </Grid>
+                            <BoxView HeightRequest="1" Color="#EEF2F6" />
+                            <Grid ColumnDefinitions="28,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" Padding="0,8">
+                                <Border Grid.RowSpan="2" Style="{StaticResource IconChip}" BackgroundColor="#EEE8FB"
+                                        WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+                                    <Label Style="{StaticResource ChipGlyph}" FontSize="12" TextColor="#7C55D9"
+                                           Text="{x:Static icons:FontAwesomeSolid.UserClock}" />
+                                </Border>
+                                <Label Grid.Column="1" Text="Absence" Style="{StaticResource RowTitle}" FontSize="13" />
+                                <Label Grid.Column="2" Text="{Binding AbsenceText}" Style="{StaticResource RowSub}" FontSize="11"
+                                       HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                             Progress="{Binding AbsenceProgress}" ProgressColor="#7C55D9" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Entitlement table -->
+                    <Border IsVisible="{Binding IsTableView}" Style="{StaticResource Card}" Padding="0">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="1.6*,*,*" Padding="14,10" BackgroundColor="#F7FAFC">
+                                <Label Text="Type" Style="{StaticResource StatCaption}" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Booked" Style="{StaticResource StatCaption}"
+                                   FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                                <Label Grid.Column="2" Text="Remaining" Style="{StaticResource StatCaption}"
+                                   FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding EntitlementRows}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:EntitlementRow">
+                                        <Grid ColumnDefinitions="1.6*,*,*" Padding="14,12">
+                                            <Label Text="{Binding Type}" Style="{StaticResource RowTitle}" />
+                                            <Label Grid.Column="1" Text="{Binding Booked}" Style="{StaticResource RowTitle}"
+                                               HorizontalTextAlignment="Center" />
+                                            <Label Grid.Column="2" Text="{Binding Remaining}" Style="{StaticResource RowTitle}"
+                                               HorizontalTextAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Status -->
+                    <VerticalStackLayout Spacing="1" Margin="0,4,0,0">
+                        <Label Text="{Binding StatusTitle}" FontSize="16" FontAttributes="Bold" TextColor="#123B58" />
+                        <Label Text="Tap a request to manage it." Style="{StaticResource RowSub}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding RequestedHolidays}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="model:AbsenteeRecord">
+                                <Border Style="{StaticResource Card}" Padding="0" StrokeShape="RoundRectangle 14">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="14,12">
+
+                                        <!-- Date tile, same as the time register -->
+                                        <Border BackgroundColor="#DDF7FC" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                                WidthRequest="50" HeightRequest="68" VerticalOptions="Center">
+                                            <VerticalStackLayout VerticalOptions="Center" Spacing="0">
+                                                <Label Text="{Binding AbsenceDate, StringFormat='{0:ddd}'}" FontSize="11"
+                                                       FontAttributes="Bold" TextColor="#0F6B86" HorizontalOptions="Center" />
+                                                <Label Text="{Binding AbsenceDate, StringFormat='{0:dd}'}" FontSize="20"
+                                                       FontAttributes="Bold" TextColor="#123B58" HorizontalOptions="Center" />
+                                                <Label Text="{Binding AbsenceDate, StringFormat='{0:MMM}'}" FontSize="11"
+                                                       TextColor="#0F6B86" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                            <Label Text="{Binding AbsenceName}" Style="{StaticResource RowTitle}" />
+                                            <!-- Colour is set in the code-behind -->
+                                            <Label Text="{Binding StatusDisplay}" FontSize="12" FontAttributes="Bold"
+                                                   BindingContextChanged="OnStatusLabelChanged" />
+                                            <Label Text="{Binding HolidayRequestedAtDisplay, StringFormat='Sent: {0}'}"
+                                                   Style="{StaticResource StatCaption}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnRequestTapped" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <controls:BottomTabBar x:Name="BottomBar" Grid.Row="1" />
+
+        <BoxView Grid.RowSpan="2" Color="#80000000" IsVisible="{Binding IsSheetOpen}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnScrimTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- Request sheet -->
+        <controls:LeaveRequestSheet Grid.RowSpan="2" Margin="0,60,0,0" IsVisible="{Binding IsRequestSheetOpen}" />
+        <!-- Manage sheet -->
+        <Border Grid.RowSpan="2" Style="{StaticResource Sheet}" IsVisible="{Binding IsManageSheetOpen}">
+            <VerticalStackLayout Spacing="10">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding SelectedRequest.AbsenceDateDisplay}" FontSize="18" FontAttributes="Bold"
+                           TextColor="#172B3A" />
+                    <Label Text="{Binding SelectedRequest.AbsenceName}" Style="{StaticResource RowSub}" />
+                </VerticalStackLayout>
+                <Label Text="{Binding ManageText}" Style="{StaticResource RowSub}" />
+                <Grid ColumnDefinitions="*,2*" ColumnSpacing="10" Margin="0,6,0,0">
+                    <Button Text="Close" Style="{StaticResource ButtonPlain}" Command="{Binding CloseCommand}" />
+                    <Button Grid.Column="1" Text="Remove request" Style="{StaticResource Button}"
+                            BackgroundColor="#D9534F" IsEnabled="{Binding CanRemove}"
+                            Command="{Binding RemoveCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Status -->
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding ShowLoader}" IsVisible="{Binding ShowLoader}"
+                           Color="#168FAE" HorizontalOptions="Center" VerticalOptions="Center" />
+
+        <Border Grid.RowSpan="2" IsVisible="{Binding IsSuccess}" Style="{StaticResource Card}" Padding="22,16"
+                StrokeShape="RoundRectangle 14" HorizontalOptions="Center" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="8">
+                <Label Style="{StaticResource ChipGlyph}" FontSize="26" TextColor="#159568"
+                       Text="{x:Static icons:FontAwesomeSolid.CircleCheck}" />
+                <Label Text="Action complete" Style="{StaticResource RowTitle}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <controls:ToastView Grid.RowSpan="2" VerticalOptions="Start" Margin="0,40,0,0" />
+
+    </Grid>
+</ContentPage>

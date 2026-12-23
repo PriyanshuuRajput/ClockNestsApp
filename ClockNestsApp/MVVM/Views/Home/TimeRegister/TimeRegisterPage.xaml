@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClockNestsApp.MVVM.ViewModels.TimeRegisterViewModels"
+             xmlns:models="clr-namespace:ClockNestsApp.MVVM.Models.TimeRegisterModels"
+             xmlns:model="clr-namespace:ClockNestsApp.MVVM.Models.WeeklySummaryModels"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             x:Class="ClockNestsApp.MVVM.Views.Home.TimeRegister.TimeRegisterPage"
+             x:DataType="vm:TimeRegisterViewModels"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F3F7FB">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E4ECF3" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+            </Style>
+            <Style x:Key="IconChip" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="WidthRequest" Value="34" />
+                <Setter Property="HeightRequest" Value="34" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 11" />
+            </Style>
+            <Style x:Key="ChipGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+            <Style x:Key="RowSub" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="#78899A" />
+            </Style>
+            <Style x:Key="StatCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#8A9AAA" />
+            </Style>
+            <Style x:Key="Button" TargetType="Button">
+                <Setter Property="HeightRequest" Value="42" />
+                <Setter Property="MinimumHeightRequest" Value="42" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="BackgroundColor" Value="#168FAE" />
+            </Style>
+            <Style x:Key="ButtonPlain" TargetType="Button" BasedOn="{StaticResource Button}">
+                <Setter Property="BackgroundColor" Value="#EEF2F6" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+            <Style x:Key="Sheet" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16,16,0,0" />
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="VerticalOptions" Value="End" />
+            </Style>
+            <Style x:Key="ActionLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="ActionGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <RefreshView Grid.Row="0" IsVisible="{Binding IsViewing}"
+                     IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                     Command="{Binding RefreshCommand}" RefreshColor="#168FAE">
+            <ScrollView>
+                <VerticalStackLayout Padding="18,28,18,24" Spacing="12">
+
+                    <!-- Header -->
+                    <Border Style="{StaticResource Card}" Padding="16,12">
+                        <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                            <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF7FC"
+                                    WidthRequest="40" HeightRequest="40">
+                                <Label Style="{StaticResource ChipGlyph}" FontSize="17" TextColor="#168FAE"
+                                       Text="{x:Static icons:FontAwesomeSolid.CalendarCheck}" />
+                            </Border>
+                            <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                <Label Text="Time Register" FontSize="20" FontAttributes="Bold" TextColor="#123B58" />
+                                <Label Text="{Binding TodayText}" FontSize="12" TextColor="#78899A" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <!-- Quick actions -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+
+                        <Border Style="{StaticResource Card}" Padding="12,0" HeightRequest="46"
+                                BackgroundColor="#DDF3EA" Stroke="#BFE6D4">
+                            <Grid>
+                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center"
+                                                       InputTransparent="True">
+                                    <Label Style="{StaticResource ActionGlyph}" TextColor="#159568"
+                                           Text="{x:Static icons:FontAwesomeSolid.CalendarDays}" />
+                                    <Label Style="{StaticResource ActionLabel}" TextColor="#159568" Text="Go to date" />
+                                </HorizontalStackLayout>
+                                <DatePicker x:Name="WeekPicker" Opacity="0.011"
+                                            DateSelected="OnWeekDateSelected"
+                                            SemanticProperties.Description="Pick a date to jump to its week" />
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,0" HeightRequest="46"
+                                BackgroundColor="#EEE8FB" Stroke="#D9CCF5"
+                                IsVisible="{Binding CanEdit}"
+                                SemanticProperties.Description="Set my availability">
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Style="{StaticResource ActionGlyph}" TextColor="#7C55D9"
+                                       Text="{x:Static icons:FontAwesomeSolid.UserClock}" />
+                                <Label Style="{StaticResource ActionLabel}" TextColor="#7C55D9" Text="My availability" />
+                            </HorizontalStackLayout>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding EditCommand}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}" Padding="0">
+                        <Grid ColumnDefinitions="44,*,Auto,44" HeightRequest="44">
+                            <Label Text="{x:Static icons:FontAwesomeSolid.ChevronLeft}"
+                                   Style="{StaticResource ChipGlyph}" TextColor="#168FAE" FontSize="14"
+                                   SemanticProperties.Description="Previous week">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PreviousWeekCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+
+                            <Label Grid.Column="1" Text="{Binding WeekText}" Style="{StaticResource RowTitle}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+
+                            <Border Grid.Column="2" BackgroundColor="#DDF7FC" StrokeThickness="0" Padding="10,3"
+                                    VerticalOptions="Center" StrokeShape="RoundRectangle 10">
+                                <Label Text="This week" FontSize="11" FontAttributes="Bold" TextColor="#0F6B86" />
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ThisWeekCommand}" />
+                                </Border.GestureRecognizers>
+                            </Border>
+
+                            <Label Grid.Column="3" Text="{x:Static icons:FontAwesomeSolid.ChevronRight}"
+                                   Style="{StaticResource ChipGlyph}" TextColor="#168FAE" FontSize="14"
+                                   SemanticProperties.Description="Next week">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding NextWeekCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16,14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#168FAE" Offset="0" />
+                                <GradientStop Color="#0F6B86" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Hours this week" FontSize="12" TextColor="#CDEFF7" />
+                                <Label Text="{Binding TotalText}" FontSize="26" FontAttributes="Bold" TextColor="White" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="End">
+                                <Label Text="Contracted" FontSize="11" TextColor="#CDEFF7" HorizontalTextAlignment="End" />
+                                <Label Text="{Binding ContractedText}" FontSize="14" FontAttributes="Bold"
+                       TextColor="White" HorizontalTextAlignment="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Days}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="model:WeeklySummary">
+                                <Border Style="{StaticResource Card}" Padding="0" StrokeShape="RoundRectangle 14">
+                                    <VerticalStackLayout>
+
+                                        <!-- Top: date tile + shift info + availability -->
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="14,12">
+
+                                            <Border BackgroundColor="#DDF7FC" StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="50" HeightRequest="54">
+                                                <VerticalStackLayout VerticalOptions="Center" Spacing="0">
+                                                    <Label Text="{Binding ShiftDate, StringFormat='{0:ddd}'}" FontSize="11" FontAttributes="Bold" TextColor="#0F6B86" HorizontalOptions="Center" />
+                                                    <Label Text="{Binding ShiftDate, StringFormat='{0:dd}'}" FontSize="20" FontAttributes="Bold" TextColor="#123B58" HorizontalOptions="Center" />
+                                                </VerticalStackLayout>
+                                            </Border>
+
+                                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                                <Label Text="{Binding ShiftDate, StringFormat='{0:dddd, d MMMM}'}" Style="{StaticResource RowTitle}" />
+                                                <Label Text="{Binding RosterShiftCodeDisplay}" Style="{StaticResource RowSub}" />
+                                                <HorizontalStackLayout Spacing="6">
+                                                    <Label Style="{StaticResource ActionGlyph}" FontSize="11" TextColor="#168FAE" Text="{x:Static icons:FontAwesomeSolid.Clock}" />
+                                                    <Label Text="{Binding HoursDisplay}" FontSize="12" FontAttributes="Bold" TextColor="#0F6B86" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </VerticalStackLayout>
+
+                                            <Border Grid.Column="2" BackgroundColor="#DDF3EA" StrokeThickness="0" Padding="8,3" VerticalOptions="Start" StrokeShape="RoundRectangle 10" IsVisible="{Binding IsAvailableForShift}">
+                                                <Label Text="Available" FontSize="10" FontAttributes="Bold" TextColor="#159568" />
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Holiday allowance (only when your company has a threshold) -->
+                                        <Grid IsVisible="{Binding IsHolidayThresholdAvailable}" BackgroundColor="#F7FAFC" Padding="14,8" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                            <Label Style="{StaticResource ActionGlyph}" FontSize="12" TextColor="#7C55D9" Text="{x:Static icons:FontAwesomeSolid.CalendarDays}" />
+                                            <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                                <Label Text="{Binding HolidaysTakenForCurrentDay}" Style="{StaticResource RowTitle}" FontSize="12" />
+                                                <Label Text="of" Style="{StaticResource RowSub}" />
+                                                <Label Text="{Binding HolidayThresholdForCurrentDay}" Style="{StaticResource RowTitle}" FontSize="12" />
+                                                <Label Text="holiday places booked" Style="{StaticResource RowSub}" />
+                                            </HorizontalStackLayout>
+                                        </Grid>
+
+                                        <!-- Actions -->
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Padding="14,10,14,12">
+                                            <Border BackgroundColor="#DDF7FC" StrokeThickness="0" Padding="10,9"
+                                                    StrokeShape="RoundRectangle 10"
+                                                    SemanticProperties.Description="View work record">
+                                                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                                    <Label Style="{StaticResource ActionGlyph}" FontSize="12" TextColor="#0F6B86" Text="{x:Static icons:FontAwesomeSolid.Clock}" />
+                                                    <Label Text="View record" FontSize="12" FontAttributes="Bold" TextColor="#0F6B86" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnViewRecordTapped" />
+                                                </Border.GestureRecognizers>
+                                            </Border>
+
+                                            <Border Grid.Column="1" BackgroundColor="#EEE8FB" StrokeThickness="0" Padding="10,9"
+                                                    StrokeShape="RoundRectangle 10"
+                                                    SemanticProperties.Description="Request leave">
+                                                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                                    <Label Style="{StaticResource ActionGlyph}" FontSize="12" TextColor="#7C55D9" Text="{x:Static icons:FontAwesomeSolid.CalendarDays}" />
+                                                    <Label Text="Request leave" FontSize="12" FontAttributes="Bold" TextColor="#7C55D9" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnBookHolidayTapped" />
+                                                </Border.GestureRecognizers>
+                                            </Border>
+                                        </Grid>
+
+                                    </VerticalStackLayout>
+
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDayTapped" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <Grid Grid.Row="0" IsVisible="{Binding IsEditing}" RowDefinitions="*,Auto"
+              Padding="18,28,18,16" RowSpacing="12">
+            <ScrollView>
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="1">
+                        <Label Text="My availability" FontSize="20" FontAttributes="Bold" TextColor="#123B58" />
+                        <Label Text="Tick the days you can take a shift" Style="{StaticResource RowSub}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Days}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="model:WeeklySummary">
+                                <Border Style="{StaticResource Card}" Padding="14,10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                            <Label Text="{Binding ShiftDate, StringFormat='{0:dddd, d MMM}'}"
+                                                   Style="{StaticResource RowTitle}" />
+                                            <Label Text="{Binding RosterShiftCodeDisplay}" Style="{StaticResource RowSub}" />
+                                        </VerticalStackLayout>
+                                        <CheckBox Grid.Column="1"
+                                                  IsChecked="{Binding IsAvailableForShift}"
+                                                  Color="#168FAE"
+                                                  VerticalOptions="Center"
+                                                  Margin="0,0,-6,0" />
+                                    </Grid>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnAvailabilityRowTapped" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,2*" ColumnSpacing="10">
+                <Button Text="Cancel" Style="{StaticResource ButtonPlain}" Command="{Binding CancelCommand}" />
+                <Button Grid.Column="1" Text="Save availability" Style="{StaticResource Button}"
+                        Command="{Binding SaveCommand}" />
+            </Grid>
+        </Grid>
+
+        <controls:BottomTabBar x:Name="BottomBar" Grid.Row="1" />
+
+        <BoxView Grid.RowSpan="2" Color="#80000000" IsVisible="{Binding IsSheetOpen}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnScrimTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <controls:LeaveRequestSheet Grid.RowSpan="2" Margin="0,60,0,0" ShowDates="False"
+                                    IsVisible="{Binding IsHolidaySheetOpen}" />
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           Color="#168FAE" HorizontalOptions="Center" VerticalOptions="Center" />
+
+        <controls:ToastView Grid.RowSpan="2" VerticalOptions="Start" Margin="0,40,0,0" />
+
+    </Grid>
+</ContentPage>

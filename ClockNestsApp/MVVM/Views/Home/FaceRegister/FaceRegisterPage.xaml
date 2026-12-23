@@ -11,7 +11,7 @@
     <Grid RowDefinitions="Auto,*,Auto">
 
         <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
+              ColumnDefinitions="44,*,44"
               Padding="18,16,18,0">
 
             <Button x:Name="CancelButton"
@@ -37,8 +37,6 @@
                    HorizontalTextAlignment="Center"
                    VerticalOptions="Center" />
 
-            <!-- Empty box so the title stays centered -->
-            <BoxView/>
         </Grid>
 
         <ScrollView Grid.Row="1">
