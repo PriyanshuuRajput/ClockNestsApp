@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             x:Class="ClockNestsApp.Controls.LeaveRequestSheet"
+             x:Name="Root"
+             x:DataType="{x:Null}"
+             VerticalOptions="End">
+
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E4ECF3" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+            </Style>
+            <Style x:Key="IconChip" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="WidthRequest" Value="34" />
+                <Setter Property="HeightRequest" Value="34" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 11" />
+            </Style>
+            <Style x:Key="ChipGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+            <Style x:Key="RowSub" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="#78899A" />
+            </Style>
+            <Style x:Key="StatCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#8A9AAA" />
+            </Style>
+            <Style x:Key="Button" TargetType="Button">
+                <Setter Property="HeightRequest" Value="42" />
+                <Setter Property="MinimumHeightRequest" Value="42" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="BackgroundColor" Value="#168FAE" />
+            </Style>
+            <Style x:Key="ButtonPlain" TargetType="Button" BasedOn="{StaticResource Button}">
+                <Setter Property="BackgroundColor" Value="#EEF2F6" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+            <Style x:Key="ActionGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="Sheet" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16,16,0,0" />
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="VerticalOptions" Value="End" />
+            </Style>
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+    <Border Style="{StaticResource Sheet}">
+        <ScrollView>
+            <VerticalStackLayout Spacing="14">
+
+                <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#C9D4DE" HorizontalOptions="Center" />
+
+                <HorizontalStackLayout Spacing="12">
+                    <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF3EA" WidthRequest="40" HeightRequest="40">
+                        <Label Style="{StaticResource ChipGlyph}" FontSize="17" TextColor="#159568"
+                               Text="{x:Static icons:FontAwesomeSolid.CalendarDays}" />
+                    </Border>
+                    <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                        <Label Text="{Binding RequestButtonText, FallbackValue='Request leave'}" FontSize="18" FontAttributes="Bold" TextColor="#172B3A" />
+                        <Label Text="{Binding SheetSubtitle, FallbackValue='Pick what you need and the dates'}" Style="{StaticResource RowSub}" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+
+                <!-- Category -->
+                <VerticalStackLayout IsVisible="{Binding HasAbsenceTypes}" Spacing="6">
+                    <Label Text="Category" Style="{StaticResource StatCaption}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Holiday" Style="{StaticResource ButtonPlain}" HeightRequest="40" MinimumHeightRequest="40" Padding="4,0"
+                                    Command="{Binding SelectCategoryCommand}" CommandParameter="Holiday">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding SelectedCategory}" Value="Holiday">
+                                    <Setter Property="BackgroundColor" Value="#168FAE" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Grid Grid.Column="1">
+                            <Button Text="Absence" Style="{StaticResource ButtonPlain}" HeightRequest="40" MinimumHeightRequest="40" Padding="4,0"
+                                    Command="{Binding SelectCategoryCommand}" CommandParameter="Absence">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SelectedCategory}" Value="Absence">
+                                        <Setter Property="BackgroundColor" Value="#168FAE" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Type -->
+                <Border Style="{StaticResource Card}" Padding="12,6" BackgroundColor="#F7FAFC" IsVisible="{Binding ShowTypes}">
+                    <VerticalStackLayout Spacing="0">
+                        <Label Text="Type" Style="{StaticResource StatCaption}" />
+                        <Picker Title="Select type" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" FontSize="14" TextColor="#25394A" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Duration -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Duration" Style="{StaticResource StatCaption}" />
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                        <Button Text="Full day" Style="{StaticResource ButtonPlain}" HeightRequest="40" MinimumHeightRequest="40" Padding="4,0"
+                                    Command="{Binding SelectDurationCommand}" CommandParameter="Full day">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding SelectedDuration}" Value="Full day">
+                                    <Setter Property="BackgroundColor" Value="#168FAE" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Grid Grid.Column="1">
+                            <Button Text="1st half" Style="{StaticResource ButtonPlain}" HeightRequest="40" MinimumHeightRequest="40" Padding="4,0"
+                                    Command="{Binding SelectDurationCommand}" CommandParameter="1st half">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SelectedDuration}" Value="1st half">
+                                        <Setter Property="BackgroundColor" Value="#168FAE" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                        <Grid Grid.Column="2">
+                            <Button Text="2nd half" Style="{StaticResource ButtonPlain}" HeightRequest="40" MinimumHeightRequest="40" Padding="4,0"
+                                    Command="{Binding SelectDurationCommand}" CommandParameter="2nd half">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SelectedDuration}" Value="2nd half">
+                                        <Setter Property="BackgroundColor" Value="#168FAE" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                        <Grid Grid.Column="3" IsVisible="{Binding ShowCustomDuration}">
+                            <Button Text="Custom" Style="{StaticResource ButtonPlain}" HeightRequest="40" MinimumHeightRequest="40" Padding="4,0"
+                                    Command="{Binding SelectDurationCommand}" CommandParameter="Custom">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SelectedDuration}" Value="Custom">
+                                        <Setter Property="BackgroundColor" Value="#168FAE" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Dates (hidden when the page already knows the day) -->
+                <VerticalStackLayout IsVisible="{Binding ShowDates, Source={x:Reference Root}}">
+                    <Grid IsVisible="{Binding IsNotCustom}" ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border Style="{StaticResource Card}" Padding="12,6" BackgroundColor="#F7FAFC">
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="Start date" Style="{StaticResource StatCaption}" />
+                                <DatePicker Date="{Binding StartDate}" MinimumDate="{Binding Today}" FontSize="14" TextColor="#25394A" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,6" BackgroundColor="#F7FAFC">
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="End date" Style="{StaticResource StatCaption}" />
+                                <DatePicker Date="{Binding EndDate}" MinimumDate="{Binding StartDate}" FontSize="14" TextColor="#25394A" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                    <Grid IsVisible="{Binding IsCustom}" ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border Style="{StaticResource Card}" Padding="12,6" BackgroundColor="#F7FAFC">
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="Start date" Style="{StaticResource StatCaption}" />
+                                <DatePicker Date="{Binding CustomStartDate}" MinimumDate="{Binding Today}" FontSize="14" TextColor="#25394A" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,6" BackgroundColor="#F7FAFC">
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="End date" Style="{StaticResource StatCaption}" />
+                                <DatePicker Date="{Binding CustomEndDate}" MinimumDate="{Binding CustomStartDate}" FontSize="14" TextColor="#25394A" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Times -->
+                <Grid IsVisible="{Binding IsCustom}" ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Border Style="{StaticResource Card}" Padding="12,6" BackgroundColor="#F7FAFC">
+                        <VerticalStackLayout Spacing="0">
+                            <Label Text="Start time" Style="{StaticResource StatCaption}" />
+                            <TimePicker Time="{Binding CustomStartTime}" FontSize="14" TextColor="#25394A" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,6" BackgroundColor="#F7FAFC">
+                        <VerticalStackLayout Spacing="0">
+                            <Label Text="End time" Style="{StaticResource StatCaption}" />
+                            <TimePicker Time="{Binding CustomEndTime}" FontSize="14" TextColor="#25394A" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Summary -->
+                <Border Style="{StaticResource Card}" Padding="12,10" BackgroundColor="#DDF7FC" Stroke="#BFE9F3">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Style="{StaticResource ActionGlyph}" TextColor="#0F6B86"
+                               Text="{x:Static icons:FontAwesomeSolid.CalendarCheck}" />
+                        <Label Text="{Binding RequestSummary}" Style="{StaticResource RowTitle}" TextColor="#0F6B86"
+                               FontSize="13" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,2*" ColumnSpacing="10">
+                    <Button Text="Close" Style="{StaticResource ButtonPlain}" Command="{Binding CloseCommand}" />
+                    <Button Grid.Column="1" Text="Send request" Style="{StaticResource Button}" Command="{Binding SendCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Border>
+</ContentView>

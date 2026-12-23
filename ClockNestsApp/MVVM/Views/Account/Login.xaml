@@ -73,7 +73,7 @@
                                    FontSize="14"
                                    TextColor="#6E7A89" />
                         </VerticalStackLayout>
-                        
+
                         <controls:FormView x:Name="UsernameEntry"
                                            Placeholder="Username and e-mail"
                                            Icon="{x:Static icons:FontAwesomeSolid.User}"
@@ -90,19 +90,35 @@
                                         ReturnType="Go"
                                         Text="{Binding Password}"
                                         Completed="OnPasswordCompleted" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                                <CheckBox x:Name="RememberCheckBox"
+                                          Grid.Column="0"
+                                          IsChecked="{Binding RememberMe}"
+                                          Color="#1899B5"
+                                          VerticalOptions="Center"
+                                          Margin="-6,0,0,0" />
 
-                            <Label Text="Forgot password?"
-                                           FontSize="13"
-                                           FontAttributes="Bold"
-                                           TextColor="#159DB8"
-                                           HorizontalOptions="End">
+                                <Label Grid.Column="1"
+                                       Text="Remember me"
+                                       FontSize="13"
+                                       TextColor="#6E7A89"
+                                       VerticalOptions="Center">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnRememberMeTapped" />
+                                    </Label.GestureRecognizers>
+                                </Label>
 
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="ForgotPassword" />
-                                </Label.GestureRecognizers>
-
-                            </Label>
-
+                                <Label Grid.Column="2"
+                                       Text="Forgot password?"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="#159DB8"
+                                       VerticalOptions="Center">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="ForgotPassword" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                            </Grid>
                         </VerticalStackLayout>
 
                         <!-- Primary action -->
@@ -137,7 +153,7 @@
                                 TextColor="#168FAE"
                                 FontAttributes="Bold"
                                 CornerRadius="12"
-                                HeightRequest="48" />
+                                HeightRequest="48"/>
 
                         <!-- Divider -->
                         <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12" Margin="0,4">
@@ -174,18 +190,36 @@
 
                     </VerticalStackLayout>
                 </Border>
-
+                
                 <!-- Footer -->
-                <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
-                    <Label Text="Don't have an account?" TextColor="#B7CDDC" FontSize="13" />
-                    <Label Text="Contact us" TextColor="#48D9F5" FontAttributes="Bold" FontSize="13">
-                        <Label.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="ContactUs" />
-                        </Label.GestureRecognizers>
-                    </Label>
-                </HorizontalStackLayout>
+                <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Label Text="Don't have an account?"
+                               TextColor="#B7CDDC"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                        <Label Text="Contact us"
+                               TextColor="#48D9F5"
+                               FontAttributes="Bold"
+                               FontSize="13"
+                               VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="ContactUs" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+
+                    <Label Text="{Binding VersionInfo}"
+                           FontSize="11"
+                           TextColor="#7F9DB3"
+                           Opacity="0.8"
+                           HorizontalOptions="Center" />
+
+                </VerticalStackLayout>
 
             </VerticalStackLayout>
         </ScrollView>
+        
     </Grid>
 </ContentPage>

@@ -1,3 +1,5 @@
+using Microsoft.Maui.Controls.Shapes;
+
 namespace ClockNestsApp.Controls;
 
 public enum ToastType
@@ -13,6 +15,13 @@ public partial class ToastView : ContentView
     private const string HeightAnimationName = "ToastHeight";
     private const double MaxToastWidth = 420;
 
+    // Outline icons drawn on a 24x24 grid, so no icon font is needed.
+    private const string CircleData = "M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 ";
+    private const string SuccessIcon = CircleData + "M9,12 L11,14 L15,10";
+    private const string ErrorIcon = CircleData + "M10,10 L14,14 M14,10 L10,14";
+    private const string WarningIcon = "M10.4,3.6 L2.3,17.1 A1.9,1.9 0 0 0 3.9,20 L20.1,20 A1.9,1.9 0 0 0 21.7,17.1 L13.6,3.6 A1.9,1.9 0 0 0 10.4,3.6 Z M12,9 L12,13 M12,16.5 L12,16.6";
+    private const string InfoIcon = CircleData + "M12,8 L12,8.1 M11,12 L12,12 L12,16 L13,16";
+
     private static ToastView? _current;
 
     private CancellationTokenSource? _cts;
@@ -23,24 +32,23 @@ public partial class ToastView : ContentView
         InitializeComponent();
     }
 
-    public static Task ShowSuccessAsync(string message) => ShowAsync(message, ToastType.Success);
-    public static Task ShowErrorAsync(string message) => ShowAsync(message, ToastType.Error);
-    public static Task ShowWarningAsync(string message) => ShowAsync(message, ToastType.Warning);
-    public static Task ShowInfoAsync(string message) => ShowAsync(message, ToastType.Info);
+    public static Task ShowSuccessAsync(string message, string? title = null) => ShowAsync(message, ToastType.Success, title: title);
+    public static Task ShowErrorAsync(string message, string? title = null) => ShowAsync(message, ToastType.Error, title: title);
+    public static Task ShowWarningAsync(string message, string? title = null) => ShowAsync(message, ToastType.Warning, title: title);
+    public static Task ShowInfoAsync(string message, string? title = null) => ShowAsync(message, ToastType.Info, title: title);
 
-    public static Task ShowAsync(string? message, bool success, int? durationMs = null) =>
-        ShowAsync(message, success ? ToastType.Success : ToastType.Error, durationMs);
+    public static Task ShowAsync(string? message, bool success, int? durationMs = null, string? title = null) =>
+        ShowAsync(message, success ? ToastType.Success : ToastType.Error, durationMs, title);
 
-    public static Task ShowAsync(string? message, ToastType type, int? durationMs = null)
+    public static Task ShowAsync(string? message, ToastType type, int? durationMs = null, string? title = null)
     {
         var toast = _current;
         if (toast is null)
             return Task.CompletedTask;
 
-        int duration = durationMs ?? (type == ToastType.Success ? 2500 : 4000);
-        return MainThread.InvokeOnMainThreadAsync(() => toast.ShowInternalAsync(message, type, duration));
+        int duration = durationMs ?? (type == ToastType.Success ? 3500 : 5000);
+        return MainThread.InvokeOnMainThreadAsync(() => toast.ShowInternalAsync(message, title, type, duration));
     }
-
 
     protected override void OnHandlerChanged()
     {
@@ -77,34 +85,44 @@ public partial class ToastView : ContentView
         return e as Page;
     }
 
-    private async Task ShowInternalAsync(string? message, ToastType type, int durationMs)
+    private async Task ShowInternalAsync(string? message, string? title, ToastType type, int durationMs)
     {
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
 
-        var (accent, glyph) = type switch
+        var (accent, icon) = type switch
         {
-            ToastType.Success => (Color.FromArgb("#2EAD6B"), "✓"),
-            ToastType.Error => (Color.FromArgb("#D64545"), "✕"),
-            ToastType.Warning => (Color.FromArgb("#E8A317"), "!"),
-            _ => (Color.FromArgb("#1899B5"), "i")
+            ToastType.Success => (Color.FromArgb("#159568"), SuccessIcon),
+            ToastType.Error => (Color.FromArgb("#E24B4A"), ErrorIcon),
+            ToastType.Warning => (Color.FromArgb("#E49A24"), WarningIcon),
+            _ => (Color.FromArgb("#168FAE"), InfoIcon)
         };
 
-        string text = string.IsNullOrWhiteSpace(message)
-            ? (type == ToastType.Success ? "Done" : "Something went wrong")
-            : message;
+        bool hasTitle = !string.IsNullOrWhiteSpace(title);
+        bool hasMessage = !string.IsNullOrWhiteSpace(message);
 
-        ToastMessageLabel.Text = text;
+        // With no title, the message takes the title line on its own.
+        string heading = hasTitle ? title!
+            : hasMessage ? message!
+            : type == ToastType.Success ? "Done" : "Something went wrong";
+        string detail = hasTitle && hasMessage ? message! : string.Empty;
+
+        ToastTitleLabel.Text = heading;
+        ToastMessageLabel.Text = detail;
+        ToastMessageLabel.IsVisible = detail.Length > 0;
+
         AccentBar.Color = accent;
-        IconLabel.Text = glyph;
-        IconLabel.TextColor = accent;
-        IconCircle.BackgroundColor = accent.WithAlpha(0.15f);
+        CountdownBar.Color = accent;
+        IconPath.Stroke = new SolidColorBrush(accent);
+        IconPath.Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString(icon)!;
 
-        SemanticScreenReader.Announce(text);
+        SemanticScreenReader.Announce(detail.Length > 0 ? $"{heading}. {detail}" : heading);
 
         Toast.CancelAnimations();
+        CountdownBar.CancelAnimations();
         this.AbortAnimation(HeightAnimationName);
 
+        CountdownBar.ScaleX = 1;
         Toast.IsVisible = true;
         if (Toast.Opacity <= 0)
             Toast.TranslationY = -20;
@@ -119,13 +137,16 @@ public partial class ToastView : ContentView
         if (cts.IsCancellationRequested)
             return;
 
+        // Not awaited: Task.Delay below controls how long the toast stays.
+        _ = CountdownBar.ScaleXToAsync(0, (uint)Math.Max(0, durationMs), Easing.Linear);
+
         try
         {
             await Task.Delay(durationMs, cts.Token);
         }
         catch (TaskCanceledException)
         {
-            return; 
+            return;
         }
 
         await HideAsync(cts.Token);
@@ -150,6 +171,7 @@ public partial class ToastView : ContentView
         var cts = _cts = new CancellationTokenSource();
 
         Toast.CancelAnimations();
+        CountdownBar.CancelAnimations();
         this.AbortAnimation(HeightAnimationName);
 
         await HideAsync(cts.Token);

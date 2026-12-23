@@ -12,17 +12,24 @@ public partial class LoginViewModels : ObservableObject
 
     [ObservableProperty] private string username = string.Empty;
     [ObservableProperty] private string password = string.Empty;
+    [ObservableProperty] private bool rememberMe;
     [ObservableProperty] private bool isBusy;
 
-    public async Task<LoginResult> LoginAsync()
+    public string VersionInfo => $"Version {AppInfo.Current.VersionString}";
+
+    public Task<bool> HasSavedCredentialsAsync() => _authService.HasSavedCredentialsAsync();
+
+    public async Task<LoginResult> LoginAsync(bool useSavedCredentials = false)
     {
         if (IsBusy)
             return Fail("Login is already in progress. Please wait.");
-
+        var hasInternetConnection = Connectivity.NetworkAccess == NetworkAccess.Internet;
+        if (!hasInternetConnection)
+            return Fail("Oops! No internet connection. Please check your network settings and try again.");
         try
         {
             IsBusy = true;
-            return await _authService.LoginAsync(this);
+            return await _authService.LoginAsync(this, useSavedCredentials);
         }
         catch (HttpRequestException)
         {
@@ -39,9 +46,5 @@ public partial class LoginViewModels : ObservableObject
         }
     }
 
-    private static LoginResult Fail(string message) => new()
-    {
-        Success = false,
-        ErrorMessage = message
-    };
+    private static LoginResult Fail(string message) => new() { Success = false, ErrorMessage = message };
 }

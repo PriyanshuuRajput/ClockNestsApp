@@ -47,10 +47,18 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             SendNoteCommand = new Command(async () => await SendNoteAsync(), () => !IsNoteSending && !string.IsNullOrWhiteSpace(NoteText));
         }
 
-        // ---------- Break (not implemented yet) ----------
+        // ---------- Break ----------
 
-        public Task<bool> SubmitBreakStartAsync() => Task.FromResult(false);
-        public Task<bool> SubmitBreakEndAsync() => Task.FromResult(false);
+        public async Task<bool> SubmitBreakStartAsync()
+        {
+            var result = await SubmitClockingAsync(ClockingType.BreakStart);
+            return result == ClockInResult.Success;
+        }
+        public async Task<bool> SubmitBreakEndAsync()
+        {
+            var result = await SubmitClockingAsync(ClockingType.BreakEnd);
+            return result == ClockInResult.Success;
+        }
 
         // ---------- State ----------
 
@@ -84,6 +92,7 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             OnPropertyChanged(nameof(CheckInText));
             OnPropertyChanged(nameof(WorkRangeText));
             OnPropertyChanged(nameof(CheckOutText));
+            OnPropertyChanged(nameof(BreakRangeText));
         }
 
         public string ErrorMessage
@@ -253,7 +262,14 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             }
         }
 
-        public string BreakRangeText => "No break taken";
+        public DateTime? LastClockingTime { get; private set; }
+
+        public bool IsOnBreak => _userContextService.loggedInUser?.IsOnBreak == true;
+
+        public DateTime? BreakStartLocal =>
+            _userContextService.loggedInUser?.BreakStartTime is DateTime b ? ToLocal(b) : null;
+
+        public string BreakRangeText => IsOnBreak && BreakStartLocal is DateTime s ? $"{s:hh:mm tt} to now" : "No break taken";
 
         public string CheckOutText
         {
@@ -446,8 +462,18 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 if (_userContextService.EmployeeId == null) return Fail("Employee ID is missing.");
 
                 bool isClockIn = type == ClockingType.ClockIn;
+                bool isBreak = type is ClockingType.BreakStart or ClockingType.BreakEnd;
+
                 if (isClockIn && IsClockedIn) return Fail("You are already clocked in.");
-                if (!isClockIn && !IsClockedIn) return Fail("You are not clocked in.");
+                if (!isClockIn && !IsClockedIn)
+                    return Fail(isBreak ? "Clock in before using breaks." : "You are not clocked in.");
+
+                LastClockingTime = null;
+
+                bool onBreak = IsOnBreak;
+                if (type == ClockingType.BreakStart && onBreak) return Fail("You are already on a break.");
+                if (type == ClockingType.BreakEnd && !onBreak) return Fail("You are not on a break.");
+                if (type == ClockingType.ClockOut && onBreak) return Fail("End your break before clocking out.");
 
                 IsClockInLoading = true;
 
@@ -498,19 +524,39 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 if (response == null) return Fail("No response received from server.");
                 if (response.HasAccessChanged) return Fail("Your app access has changed. Please log in again.");
 
-                // Server wants the user to pick a cost centre first. Keep the photo for the re-submit.
+                // Server wants the user to pick a cost centre first (clock in only).
+                // Keep the photo for the re-submit.
                 if (isClockIn && response.RingfencedCostCentres?.Count > 0)
                 {
                     RingfencedCostCentres = response.RingfencedCostCentres;
                     return ClockInResult.NeedsCostCentre;
                 }
+
                 var api = response.ApiResponse;
                 if (api == null || !api.Status)
-                    return Fail(BuildFailureMessage(api, isClockIn, info.Latitude != null));
+                    return Fail(BuildFailureMessage(api, type, info.Latitude != null));
 
                 var time = response.ClockingTime ?? DateTime.Now;
+                LastClockingTime = ToLocal(time);
                 var user = _userContextService.loggedInUser;
+
                 if (user != null)
+                {
+                    switch (type)
+                    {
+                        case ClockingType.ClockIn:
+                            user.IsClockedIn = true; user.ClockInTime = time; break;
+                        case ClockingType.ClockOut:
+                            user.IsClockedIn = false; user.IsOnBreak = false; user.BreakStartTime = null; break;
+                        case ClockingType.BreakStart:
+                            user.IsOnBreak = true; user.BreakStartTime = time; break;
+                        case ClockingType.BreakEnd:
+                            user.IsOnBreak = false; user.BreakStartTime = null; break;
+                    }
+                }
+
+                // Only a real clock in/out changes the session. Breaks must not touch it.
+                if (!isBreak && user != null)
                 {
                     if (isClockIn) { user.IsClockedIn = true; user.ClockInTime = time; }
                     else { user.IsClockedIn = false; }
@@ -521,9 +567,13 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 _clockInPhoto = null;
                 RaiseClockStateChanged();
 
-                ClockInMessage = isClockIn
-                    ? $"Clocked in at {time:hh:mm tt}"
-                    : $"Clocked out at {time:hh:mm tt}";
+                ClockInMessage = type switch
+                {
+                    ClockingType.ClockIn => $"Clocked in at {time:hh:mm tt}",
+                    ClockingType.ClockOut => $"Clocked out at {time:hh:mm tt}",
+                    ClockingType.BreakStart => $"Break started at {time:hh:mm tt}",
+                    _ => $"Break ended at {time:hh:mm tt}"
+                };
 
                 if (!response.IsUserMobileAppVersionLatest)
                     ClockInMessage += "\nA newer version of the app is available.";
@@ -592,12 +642,18 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
             MobileAppAccess = _userContextService.MobileAppAccess,
             MobileAppRecentVersionDetails = $"V {AppInfo.VersionString} on {DeviceInfo.Platform}"
         };
-        private static string BuildFailureMessage(ApiResponse? api, bool isClockIn, bool locationSent)
+        private static string BuildFailureMessage(ApiResponse? api, ClockingType type, bool locationSent)
         {
             if (!string.IsNullOrWhiteSpace(api?.Reason))
                 return api!.Reason!;
 
-            string action = isClockIn ? "clock in" : "clock out";
+            string action = type switch
+            {
+                ClockingType.ClockIn => "clock in",
+                ClockingType.ClockOut => "clock out",
+                ClockingType.BreakStart => "break start",
+                _ => "break end"
+            };
 
             if (api?.IsClockingBlocked == true)
                 return $"Your {action} was blocked. Please contact your manager.";

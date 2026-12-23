@@ -1,12 +1,18 @@
-﻿using CommunityToolkit.Maui;
-using ClockNestsApp.MVVM.Models.IncidentUploadModels;
+﻿using ClockNestsApp.MVVM.Models.IncidentUploadModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.ViewModels.IncidentUploadViewModels;
+using ClockNestsApp.MVVM.ViewModels.LeaveRequestViewModels;
+using ClockNestsApp.MVVM.ViewModels.TimeRegisterViewModels;
 using ClockNestsApp.MVVM.Views.Account;
+using ClockNestsApp.MVVM.Views.Home.LeaveRequest;
+using ClockNestsApp.MVVM.Views.Home.TimeRegister;
 using ClockNestsApp.Services.Account;
 using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.IncidentsUpload;
+using ClockNestsApp.Services.LeaveRequest;
 using ClockNestsApp.Services.Shared;
+using ClockNestsApp.Services.TimeRegister;
+using CommunityToolkit.Maui;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
@@ -52,7 +58,7 @@ namespace ClockNestsApp
                client.BaseAddress = new Uri("https://hatchdesk-001-site1.ftempurl.com/api/");
 
                 // Mobile Local  API
-                //client.BaseAddress = new Uri("http://192.168.1.3:5160/");
+              //  client.BaseAddress = new Uri("http://192.168.1.3:5160/");
 
                 // Local API
                 // client.BaseAddress = new Uri("https://localhost:7137/");
@@ -66,6 +72,8 @@ namespace ClockNestsApp
             builder.Services.AddTransient<AuthService>();
             builder.Services.AddTransient<DashboardService>();
             builder.Services.AddTransient<IncidentsUploadService>();
+            builder.Services.AddTransient<TimeRegisterService>();
+            builder.Services.AddTransient<LeaveRequestService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
             builder.Services.AddSingleton<UserContextService>();
             //builder.Services.AddSingleton<DeepLinkService>();
@@ -83,6 +91,15 @@ namespace ClockNestsApp
             // Face Register
             builder.Services.AddTransient<ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels.FaceRegisterViewModel>();
             builder.Services.AddTransient<ClockNestsApp.MVVM.Views.Home.FaceRegister.FaceRegisterPage>();
+            // Time Register
+            builder.Services.AddTransient<TimeRegisterViewModels>();
+            builder.Services.AddTransient<TimeRegisterPage>();
+            builder.Services.AddTransient<TimeRegisterRecordViewModel>();
+            builder.Services.AddTransient<TimeRegisterRecordPage>();
+
+            //Leave Request
+            builder.Services.AddTransient<LeaveRequestViewModel>();
+            builder.Services.AddTransient<LeaveRequestPage>();
 
             builder.Services.AddSingleton<ClockNestsApp.Services.FaceRecognition.FaceService>();
 

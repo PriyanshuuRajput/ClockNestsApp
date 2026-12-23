@@ -49,13 +49,10 @@ public partial class FaceRegisterPage : ContentPage
         base.OnDisappearing();
     }
 
-    // ---------- Camera ----------
-
     private async Task StartFrontCameraAsync()
     {
         try
         {
-            // reset the review state so a retake always starts clean
             _capturedBytes = null;
             _isCapturing = false;
             _viewModel.IsLoading = false;
@@ -85,7 +82,6 @@ public partial class FaceRegisterPage : ContentPage
                 return;
             }
 
-            // make sure an old preview is fully stopped before starting a new one
             StopCamera();
 
             Camera.SelectedCamera = front;
@@ -94,7 +90,6 @@ public partial class FaceRegisterPage : ContentPage
             PlaceholderLabel.IsVisible = false;
             Camera.IsVisible = true;
 
-            // let the camera view get its size before starting the preview
             await Task.Delay(250);
 
             await Camera.StartCameraPreview(CancellationToken.None);
@@ -132,15 +127,12 @@ public partial class FaceRegisterPage : ContentPage
         HintLabel.Text = hint;
     }
 
-    // Live camera: only "Take photo" (+ Cancel)
     private void ShowCaptureButtons()
     {
         RegisterCameraButton.IsVisible = true;
         SubmitButton.IsVisible = false;
         RetakeButton.IsVisible = false;
     }
-
-    // Reviewing the captured photo: "Submit photo" + "Retake"
     private void ShowReviewButtons()
     {
         RegisterCameraButton.IsVisible = false;
@@ -148,7 +140,6 @@ public partial class FaceRegisterPage : ContentPage
         RetakeButton.IsVisible = true;
     }
 
-    // ---------- Step 1: take the photo ----------
 
     private async void RegisterCameraButton_Clicked(object sender, EventArgs e)
     {
@@ -184,12 +175,12 @@ public partial class FaceRegisterPage : ContentPage
                 if (_isCompleted)
                     return;
 
-                // Only show the photo for review. Nothing is submitted yet.
                 _capturedBytes = imageBytes;
 
                 StopCamera();
                 Camera.IsVisible = false;
                 RegisterPhotoImage.IsVisible = true;
+                RegisterPhotoImage.ScaleX = -1;  
 
                 _viewModel.SetPhoto(imageBytes);
 
@@ -215,7 +206,6 @@ public partial class FaceRegisterPage : ContentPage
         _ = ToastView.ShowErrorAsync($"Capture failed: {e.FailureReason}");
     }
 
-    // ---------- Step 2: user confirms, then submit ----------
 
     private async void SubmitButton_Clicked(object sender, EventArgs e)
     {
@@ -234,11 +224,9 @@ public partial class FaceRegisterPage : ContentPage
             {
                 _viewModel.IsLoading = false;
 
-                // keep the photo on screen, user can resubmit or retake
                 ShowReviewButtons();
                 SetState("Registration failed", "Please retake your photo and try again.");
 
-                // not awaited: the toast stays for seconds and must not block the flow
                 _ = ToastView.ShowErrorAsync("Face registration failed. Please try again.");
                 return;
             }
@@ -263,9 +251,6 @@ public partial class FaceRegisterPage : ContentPage
             _isSubmitting = false;
         }
     }
-
-    // ---------- Retake ----------
-
     private async void RetakeButton_Clicked(object sender, EventArgs e)
     {
         if (_isCompleted || _isSubmitting)
@@ -273,8 +258,6 @@ public partial class FaceRegisterPage : ContentPage
 
         await StartFrontCameraAsync();
     }
-
-    // ---------- Cancel / back ----------
 
     private async void CancelButton_Clicked(object sender, EventArgs e)
     {

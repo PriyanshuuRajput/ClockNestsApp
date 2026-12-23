@@ -17,22 +17,14 @@
                 <Setter Property="Stroke" Value="#E4ECF3" />
                 <Setter Property="StrokeThickness" Value="1" />
                 <Setter Property="Padding" Value="14" />
-                <Setter Property="StrokeShape">
-                    <Setter.Value>
-                        <RoundRectangle CornerRadius="18" />
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
             </Style>
 
             <Style x:Key="IconChip" TargetType="Border">
                 <Setter Property="StrokeThickness" Value="0" />
                 <Setter Property="WidthRequest" Value="34" />
                 <Setter Property="HeightRequest" Value="34" />
-                <Setter Property="StrokeShape">
-                    <Setter.Value>
-                        <RoundRectangle CornerRadius="11" />
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="StrokeShape" Value="RoundRectangle 11" />
             </Style>
 
             <Style x:Key="ChipGlyph" TargetType="Label">
@@ -93,6 +85,17 @@
                 <Setter Property="HeightRequest" Value="34" />
                 <Setter Property="CornerRadius" Value="11" />
             </Style>
+            <Style x:Key="Button" TargetType="Button">
+                <Setter Property="HeightRequest" Value="42" />
+                <Setter Property="MinimumHeightRequest" Value="42" />
+                <Setter Property="WidthRequest" Value="88" />
+                <Setter Property="MinimumWidthRequest" Value="88" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="White" />
+            </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
@@ -107,7 +110,7 @@
                     <VerticalStackLayout x:Name="MainContent" IsVisible="False" Spacing="16" Padding="18,28,18,24">
 
                         <!-- Header -->
-                        <Border Style="{StaticResource Card}" Padding="16,14">
+                        <Border Style="{StaticResource Card}" Padding="16,14,16,12" StrokeShape="RoundRectangle 6">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
                                     <Image Source="clocknest.png"
@@ -239,26 +242,64 @@
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
-                        <!-- Start Break End Break-->
-                        <Border x:Name="BreakCard" Style="{StaticResource Card}">
+
+                        <Grid x:Name="BreakCard">
+
+                            <!-- Start break. -->
+                            <Border x:Name="StartBreakCard" BackgroundColor="White" Padding="0" Stroke="#E4ECF3" StrokeThickness="1" StrokeShape="RoundRectangle 6">
+                                <Grid>
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Padding="14,8,8,8">
+                                        <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                                            <Label Text="Break" FontSize="14" FontAttributes="Bold" TextColor="#172B3A" />
+                                            <Label x:Name="BreakSub" Text="30 min allowed" FontSize="11" TextColor="#78899A" />
+                                        </VerticalStackLayout>
+
+                                        <Button x:Name="StartBreakButton" Grid.Column="2" Text="Start" Clicked="OnStartBreakClicked"
+                                                BackgroundColor="#E49A24" 
+                                                Style="{StaticResource Button}"
+                                                VerticalOptions="Center" /> 
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                            <!-- End break -->
+                            <Border x:Name="EndBreakCard" IsVisible="False" BackgroundColor="White" Padding="0" Stroke="#E4ECF3" StrokeThickness="1" StrokeShape="RoundRectangle 6">
+                                <Grid x:Name="EndTrack">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Padding="14,8,8,8">
+                                        <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                                            <Label Text="On break" FontSize="14" FontAttributes="Bold" TextColor="#172B3A" />
+                                            <Label x:Name="BreakLeftLabel" Text="30 min left" FontSize="11" TextColor="#9A6B1F" />
+                                        </VerticalStackLayout>
+
+                                        <Label x:Name="BreakTimerLabel" Grid.Column="1" Text="00:00:00" FontSize="16" FontAttributes="Bold" TextColor="#B87400" VerticalOptions="Center" />
+
+                                        <Button x:Name="EndBreakButton" Grid.Column="2" Text="End" Clicked="OnEndBreakClicked"
+                                                BackgroundColor="#168FAE" 
+                                                Style="{StaticResource Button}"
+                                                VerticalOptions="Center" />
+                                    </Grid>
+
+
+                                    <BoxView x:Name="BreakFill" Color="#E49A24" HeightRequest="3" WidthRequest="0" HorizontalOptions="Start" VerticalOptions="End" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- Leave requests -->
+                        <Border Style="{StaticResource Card}">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-
-                                <Border Style="{StaticResource IconChip}" BackgroundColor="#FFF0D9" VerticalOptions="Center">
-                                    <Label Style="{StaticResource ChipGlyph}"
-                                           Text="{x:Static icons:FontAwesomeSolid.MugHot}"
-                                           TextColor="#E49A24" />
+                                <Border Style="{StaticResource IconChip}" BackgroundColor="#EEE8FB">
+                                    <Label Style="{StaticResource ChipGlyph}" TextColor="#7C55D9" Text="{x:Static icons:FontAwesomeSolid.CalendarDays}" />
                                 </Border>
-
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                    <Label x:Name="BreakTitle" Text="Break" Style="{StaticResource RowTitle}" />
-                                    <Label x:Name="BreakSub" Text="Ready when you are" Style="{StaticResource RowSub}" />
+                                    <Label Text="Leave requests" Style="{StaticResource RowTitle}" />
+                                    <Label Text="Entitlements and your requests" Style="{StaticResource RowSub}" />
                                 </VerticalStackLayout>
-
-                                <Button x:Name="BreakButton" Grid.Column="2" Text="Start"
-                                        Clicked="OnBreakClicked"
-                                        BackgroundColor="#E49A24" TextColor="White" FontAttributes="Bold"
-                                        CornerRadius="12" HeightRequest="38" Padding="20,0" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Style="{StaticResource ChipGlyph}" TextColor="#78899A" Text="{x:Static icons:FontAwesomeSolid.ChevronRight}" />
                             </Grid>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnLeaveRequestsTapped" />
+                            </Border.GestureRecognizers>
                         </Border>
                         <!-- Quick overview -->
                         <!--<Label Text="Quick overview" Style="{StaticResource SectionTitle}" />
@@ -379,7 +420,7 @@
 
                         <!-- Weekly hours -->
                         <Label Text="Your work week" Style="{StaticResource SectionTitle}" />
-                        <Border Style="{StaticResource Card}" Padding="16,14,16,12">
+                        <Border Style="{StaticResource Card}" Padding="16,14,16,12" StrokeShape="RoundRectangle 6">
                             <VerticalStackLayout Spacing="10">
 
                                 <Grid ColumnDefinitions="*,Auto">
@@ -399,20 +440,16 @@
 
                                 <Grid HeightRequest="118" Margin="0,6,0,0">
 
-                                    <!-- 8h target line (if the dashed Line doesn't draw, use the BoxView below instead) -->
                                     <Line X1="0" Y1="0" X2="1" Y2="0" Aspect="Fill" Stroke="#B8C6D3" StrokeThickness="1" StrokeDashArray="4,3" VerticalOptions="End" HorizontalOptions="Fill" Margin="{Binding TargetLineMargin}" />
-                                    <!-- <BoxView HeightRequest="1" Color="#D5DFE8" VerticalOptions="End" Margin="{Binding TargetLineMargin}" /> -->
 
                                     <FlexLayout BindableLayout.ItemsSource="{Binding WeekBars}" Direction="Row" JustifyContent="SpaceBetween" AlignItems="End">
                                         <BindableLayout.ItemTemplate>
                                             <DataTemplate x:DataType="models:WeekDayBar">
                                                 <VerticalStackLayout Spacing="4" WidthRequest="36" VerticalOptions="End">
 
-                                                    <Label Text="{Binding HoursText}" IsVisible="{Binding ShowHours}"
-                                   FontSize="10" TextColor="#78899A" HorizontalOptions="Center" />
+                                                    <Label Text="{Binding HoursText}" IsVisible="{Binding ShowHours}" FontSize="10" TextColor="#78899A" HorizontalOptions="Center" />
 
-                                                    <Border IsVisible="{Binding IsRest}" BackgroundColor="#EEF2F6" StrokeThickness="0"
-                                    Padding="5,1" HorizontalOptions="Center">
+                                                    <Border IsVisible="{Binding IsRest}" BackgroundColor="#EEF2F6" StrokeThickness="0" Padding="5,1" HorizontalOptions="Center">
                                                         <Border.StrokeShape>
                                                             <RoundRectangle CornerRadius="6" />
                                                         </Border.StrokeShape>
@@ -422,16 +459,14 @@
                                                     <VerticalStackLayout Spacing="0" HorizontalOptions="Center">
                                                         <BoxView HeightRequest="{Binding OvertimeHeight}" WidthRequest="22" Color="#E49A24" CornerRadius="7" />
                                                         <BoxView HeightRequest="{Binding BarHeight}" WidthRequest="22" Color="{Binding BarColor}" CornerRadius="7" />
-                                                        <Border IsVisible="{Binding IsGhost}" HeightRequest="{Binding GhostHeight}" WidthRequest="20"
-                                        Stroke="#C9D6E2" StrokeThickness="1.5" StrokeDashArray="3,2" BackgroundColor="Transparent">
+                                                        <Border IsVisible="{Binding IsGhost}" HeightRequest="{Binding GhostHeight}" WidthRequest="20" Stroke="#C9D6E2" StrokeThickness="1.5" StrokeDashArray="3,2" BackgroundColor="Transparent">
                                                             <Border.StrokeShape>
                                                                 <RoundRectangle CornerRadius="7" />
                                                             </Border.StrokeShape>
                                                         </Border>
                                                     </VerticalStackLayout>
 
-                                                    <Label Text="{Binding Day}" FontSize="11" TextColor="{Binding DayColor}"
-                                   FontAttributes="{Binding DayFont}" HorizontalOptions="Center" />
+                                                    <Label Text="{Binding Day}" FontSize="11" TextColor="{Binding DayColor}" FontAttributes="{Binding DayFont}" HorizontalOptions="Center" />
                                                 </VerticalStackLayout>
                                             </DataTemplate>
                                         </BindableLayout.ItemTemplate>
@@ -458,7 +493,7 @@
 
                         <!-- Today's schedule -->
                         <Label Text="Today's schedule" Style="{StaticResource SectionTitle}" />
-                        <Border Style="{StaticResource Card}" Padding="16,14">
+                        <Border Style="{StaticResource Card}" Padding="16,14" StrokeShape="RoundRectangle 6">
                             <VerticalStackLayout Spacing="12">
 
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
@@ -516,7 +551,7 @@
 
                         <!-- Announcements -->
                         <Label Text="Announcements" Style="{StaticResource SectionTitle}" />
-                        <Border Style="{StaticResource Card}">
+                        <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                 <Border Style="{StaticResource IconChip}"
                                         BackgroundColor="#FFF0D9"
@@ -536,7 +571,7 @@
 
                         <!-- Send a note -->
                         <Label Text="Send a note" Style="{StaticResource SectionTitle}" />
-                        <Border Style="{StaticResource Card}" Padding="16,14">
+                        <Border Style="{StaticResource Card}" Padding="16,14" StrokeShape="RoundRectangle 6">
                             <VerticalStackLayout Spacing="10">
                                 <Border BackgroundColor="#F3F7FB" Stroke="#E4ECF3" StrokeThickness="1" Padding="10,6">
                                     <Border.StrokeShape>
@@ -559,8 +594,7 @@
                                            FontSize="12" TextColor="#159568" />
                                     </VerticalStackLayout>
                                     <Button Grid.Column="1" Text="Send" Command="{Binding SendNoteCommand}"
-                                        BackgroundColor="#168FAE" TextColor="White" FontAttributes="Bold"
-                                        CornerRadius="12" HeightRequest="42" Padding="24,0" />
+                                        Style="{StaticResource Button}" />
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
@@ -571,7 +605,7 @@
                     <VerticalStackLayout x:Name="SkeletonLayer" Spacing="16" Padding="18,28,18,24">
 
                         <!-- Header -->
-                        <Border Style="{StaticResource Card}" Padding="16,14">
+                        <Border Style="{StaticResource Card}" Padding="16,14" StrokeShape="RoundRectangle 6">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
                                     <BoxView WidthRequest="40" HeightRequest="40" CornerRadius="10" Color="#E4ECF3" />
@@ -585,10 +619,7 @@
                         </Border>
 
                         <!-- Attendance -->
-                        <Border Style="{StaticResource Card}" Padding="20" BackgroundColor="#EAF1F7">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="22" />
-                            </Border.StrokeShape>
+                        <Border Style="{StaticResource Card}" Padding="20" BackgroundColor="#EAF1F7" StrokeShape="RoundRectangle 6">
                             <VerticalStackLayout Spacing="14">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                     <VerticalStackLayout Spacing="5">
@@ -612,9 +643,9 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Break -->
-                        <Border Style="{StaticResource Card}" Padding="14">
+                        <Border Style="{StaticResource Card}" Padding="14" StrokeShape="RoundRectangle 6">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                <BoxView Style="{StaticResource SkelChip}" VerticalOptions="Center" />
+                                <BoxView Style="{StaticResource SkelBlock}" HeightRequest="52" />
                                 <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                                     <BoxView Style="{StaticResource SkelBlock}" WidthRequest="60" HeightRequest="14" HorizontalOptions="Start" />
                                     <BoxView Style="{StaticResource SkelBlock}" WidthRequest="130" HeightRequest="11" HorizontalOptions="Start" />
@@ -628,7 +659,7 @@
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
 
                             <!-- Today -->
-                            <Border Style="{StaticResource Card}">
+                            <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
                                         <BoxView Style="{StaticResource SkelChip}" />
@@ -640,7 +671,7 @@
                             </Border>
 
                             <!-- Holiday -->
-                            <Border Grid.Column="1" Style="{StaticResource Card}">
+                            <Border Grid.Column="1" Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
                                         <BoxView Style="{StaticResource SkelChip}" />
@@ -652,7 +683,7 @@
                             </Border>
 
                             <!-- This week (has progress bar) -->
-                            <Border Grid.Row="1" Style="{StaticResource Card}">
+                            <Border Grid.Row="1" Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
                                         <BoxView Style="{StaticResource SkelChip}" />
@@ -665,7 +696,7 @@
                             </Border>
 
                             <!-- Requests -->
-                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
                                         <BoxView Style="{StaticResource SkelChip}" />
@@ -677,7 +708,7 @@
                             </Border>
 
                             <!-- Sick -->
-                            <Border Grid.Row="2" Style="{StaticResource Card}">
+                            <Border Grid.Row="2" Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
                                         <BoxView Style="{StaticResource SkelChip}" />
@@ -689,7 +720,7 @@
                             </Border>
 
                             <!-- Absence -->
-                            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}">
+                            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
                                         <BoxView Style="{StaticResource SkelChip}" />
@@ -703,7 +734,7 @@
 
                         <!-- Your week -->
                         <BoxView Style="{StaticResource SkelBlock}" WidthRequest="100" HeightRequest="20" HorizontalOptions="Start" Margin="2,6,0,-6" />
-                        <Border Style="{StaticResource Card}" Padding="16,16,16,12">
+                        <Border Style="{StaticResource Card}" Padding="16,16,16,12" StrokeShape="RoundRectangle 6">
                             <VerticalStackLayout Spacing="6">
                                 <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8" HeightRequest="104" VerticalOptions="End">
                                     <BoxView Grid.Column="0" HeightRequest="58" WidthRequest="24" CornerRadius="7" Color="#E4ECF3" VerticalOptions="End" />
@@ -725,7 +756,7 @@
 
                         <!-- Today's schedule -->
                         <BoxView Style="{StaticResource SkelBlock}" WidthRequest="140" HeightRequest="20" HorizontalOptions="Start" Margin="2,6,0,-6" />
-                        <Border Style="{StaticResource Card}" Padding="16,14">
+                        <Border Style="{StaticResource Card}" Padding="16,14" StrokeShape="RoundRectangle 6">
                             <VerticalStackLayout Spacing="12">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <BoxView Style="{StaticResource SkelChip}" />
@@ -763,7 +794,7 @@
 
                         <!-- Announcements -->
                         <BoxView Style="{StaticResource SkelBlock}" WidthRequest="120" HeightRequest="20" HorizontalOptions="Start" Margin="2,6,0,-6" />
-                        <Border Style="{StaticResource Card}">
+                        <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 6">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                 <BoxView WidthRequest="42" HeightRequest="42" CornerRadius="11" Color="#E4ECF3" />
                                 <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
@@ -779,7 +810,7 @@
 
         <controls:BottomTabBar x:Name="BottomBar" Grid.Row="1" />
 
-        <Border x:Name="StatusToast" Grid.RowSpan="2"
+        <!--<Border x:Name="StatusToast" Grid.RowSpan="2"
                 VerticalOptions="Start" HorizontalOptions="Center"
                 Margin="16,50,16,0" Padding="16,10" Opacity="0" IsVisible="False"
                 BackgroundColor="#2EAD6B" Stroke="Transparent">
@@ -787,7 +818,7 @@
                 <RoundRectangle CornerRadius="14"/>
             </Border.StrokeShape>
             <Label x:Name="StatusToastLabel" TextColor="White" FontSize="14" FontAttributes="Bold"/>
-        </Border>
+        </Border>-->
         
         <!-- Ringfenced cost centre picker -->
         <Grid x:Name="CostCentreOverlay" Grid.RowSpan="2" IsVisible="False" BackgroundColor="#80000000">
@@ -848,5 +879,8 @@
                 </VerticalStackLayout>
             </Border>
         </Grid>
+
+        <!-- Toast -->
+        <controls:ToastView Grid.RowSpan="2" VerticalOptions="Start" Margin="0,40,0,0" />
     </Grid>
 </ContentPage>

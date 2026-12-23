@@ -90,6 +90,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Controls\ConfiirmationView.xaml.cs">
+	    <DependentUpon>ConfiirmationView.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="Controls\ToastView.xaml.cs">
 	    <DependentUpon>ToastView.xaml</DependentUpon>
 	  </Compile>
@@ -105,13 +108,25 @@
 	  <Compile Update="MVVM\Views\Home\Payroll\Payroll.xaml.cs">
 	    <DependentUpon>Payroll.xaml</DependentUpon>
 	  </Compile>
+	  <Compile Update="MVVM\Views\Home\TimeRegister\TimeRegisterPage.xaml.cs">
+	    <DependentUpon>TimeRegisterPage.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="MVVM\Views\Home\TimeRegister\TimeRegisterRecordPage.xaml.cs">
+	    <DependentUpon>TimeRegisterRecordPage.xaml</DependentUpon>
+	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiXaml Update="Controls\ConfiirmationView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Controls\ClockIn.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Controls\FormView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Controls\LeaveRequestSheet.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Controls\MenuRow.xaml">
@@ -144,6 +159,9 @@
 	  <MauiXaml Update="MVVM\Views\Home\IncidentUploads\IncidentUploads.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Home\LeaveRequest\LeaveRequestPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="MVVM\Views\Home\Leave\Leave.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
@@ -153,6 +171,12 @@
 	  <MauiXaml Update="MVVM\Views\Home\Payroll\Payroll.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Home\TimeRegister\TimeRegisterPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Home\TimeRegister\TimeRegisterRecordPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -160,5 +184,8 @@
 	</ItemGroup>
 	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
 		<PackageReference Include="Xamarin.AndroidX.Activity" Version="1.13.0.1" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="MVVM\ViewModels\WorkRecordViewModels\" />
 	</ItemGroup>
 </Project>

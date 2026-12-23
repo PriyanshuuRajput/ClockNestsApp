@@ -25,99 +25,87 @@ namespace ClockNestsApp.Services.Account
             _userContextService = userContextService;
         }
 
-        public async Task<LoginResult> LoginAsync(LoginViewModels login)
+        public async Task<LoginResult> LoginAsync(LoginViewModels login, bool useSavedCredentials = false)
         {
             try
             {
                 var client = _httpClient.CreateClient("ClockNestClient");
+                var username = login.Username;
+                string hashedPassword;
 
-                var saltResponse = await client.PostAsJsonAsync("clocknest/account/usersaltbyusername/get",login.Username);
+                // Drop any old/expired token so it can't be sent with the login calls
+                SecureStorage.Default.Remove("auth_token");
 
-                var saltJson = await saltResponse.Content.ReadAsStringAsync();
-
-                string? userSalt;
-
-                try
+                if (useSavedCredentials)
                 {
-                    userSalt = JsonSerializer.Deserialize<string>(saltJson);
+                    var saved = await _security.GetSavedCredentialsAsync();
+                    if (saved is null)
+                        return Failed("No saved credentials. Please sign in with your password.");
+
+                    username = saved.Value.User;
+                    hashedPassword = saved.Value.Hash;
                 }
-                catch (JsonException)
+                else
                 {
-                    userSalt = saltJson.Trim().Trim('"');
+                    if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(login.Password))
+                        return Failed("Enter your username and password.");
+
+                    var saltResponse = await client.PostAsJsonAsync("clocknest/account/usersaltbyusername/get", username);
+                    if (!saltResponse.IsSuccessStatusCode)
+                        return Failed("Invalid username or password.");
+
+                    var saltJson = await saltResponse.Content.ReadAsStringAsync();
+                    string? userSalt;
+                    try { userSalt = JsonSerializer.Deserialize<string>(saltJson); }
+                    catch (JsonException) { userSalt = saltJson.Trim().Trim('"'); }
+
+                    if (string.IsNullOrWhiteSpace(userSalt))
+                        return Failed("Invalid username or password.");
+
+                    hashedPassword = _security.HashPassword(login.Password, userSalt);
                 }
 
-                if (string.IsNullOrWhiteSpace(userSalt))
-                    return Failed("Invalid user salt.");
+                var user = new User { UserName = username, Password = hashedPassword };
 
-                var user = new User
-                {
-                    UserName = login.Username,
-                    Password = _security.HashPassword(login.Password, userSalt)
-                };
-                var authResponse = await client.PostAsJsonAsync("clocknest/account/login",user);
-
+                var authResponse = await client.PostAsJsonAsync("clocknest/account/login", user);
                 if (!authResponse.IsSuccessStatusCode)
+                {
+                    if (useSavedCredentials &&
+                        authResponse.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.BadRequest)
+                        _security.DeleteCredentials();
+
                     return Failed("Authentication failed.");
+                }
 
                 var authJson = await authResponse.Content.ReadAsStringAsync();
-
                 var loginResponse = JsonSerializer.Deserialize<LoginResponse>(
-                    authJson,
-                    new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
+                    authJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
                 if (loginResponse == null || string.IsNullOrWhiteSpace(loginResponse.Token))
-                {
                     return Failed("Authentication token not received.");
-                }
 
-                // Securely save JWT token
-                await SecureStorage.SetAsync("auth_token", loginResponse.Token);
+                // Must be saved BEFORE the next call and before the dashboard loads
+                await SecureStorage.Default.SetAsync("auth_token", loginResponse.Token);
 
-                var response = await client.PostAsJsonAsync("clocknest/account/loginmobileapp",user);
-                var mjson = await response.Content.ReadAsStringAsync();
+                var response = await client.PostAsJsonAsync("clocknest/account/loginmobileapp", user);
                 if (!response.IsSuccessStatusCode)
                     return Failed("Authentication failed.");
 
-                var mobileDetails = await response.Content
-                    .ReadFromJsonAsync<MobileAppLoginDetails>(
-                        new JsonSerializerOptions
-                        {
-                            PropertyNameCaseInsensitive = true
-                        });
+                var mobileDetails = await response.Content.ReadFromJsonAsync<MobileAppLoginDetails>(
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
                 if (mobileDetails == null || mobileDetails.UserId <= 0)
                     return Failed("Invalid mobile login response.");
 
                 _userContextService.SetSession(mobileDetails);
 
-                // Register push notification token
-                try
+                if (!useSavedCredentials)
                 {
-                   var pushToken = await GetFcmTokenAsync();
-
-                    if (!string.IsNullOrWhiteSpace(pushToken))
-                    {
-                        var tokenRequest = new MobileAppAction
-                        {
-                            UserId = mobileDetails.UserId,
-                            UserPushNotificationToken = pushToken
-                        };
-
-                        var tokenResponse = await client.PostAsJsonAsync("clocknest/mobileapp/saveuserpushnotificationtoken/post",
-                            tokenRequest);
-
-                        var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
-
-                        System.Diagnostics.Debug.WriteLine($"Push token API response: {tokenJson}");
-                    }
+                    if (login.RememberMe) await _security.SaveCredentialsAsync(username, hashedPassword);
+                    else _security.DeleteCredentials();
                 }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Push notification registration failed: {ex.Message}");
-                }
+
+                _ = RegisterPushTokenAsync(client, mobileDetails.UserId);
 
                 return new LoginResult
                 {
@@ -125,7 +113,7 @@ namespace ClockNestsApp.Services.Account
                     User = new User
                     {
                         Id = mobileDetails.UserId,
-                        UserName = login.Username,
+                        UserName = username,
                         EmployeeId = mobileDetails.EmployeeId,
                         CompanyId = mobileDetails.CompanyId
                     },
@@ -133,14 +121,32 @@ namespace ClockNestsApp.Services.Account
                     RedirectAction = "/dashboard"
                 };
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException) { return Failed("Unable to connect to the server."); }
+            catch (JsonException) { return Failed("Invalid server response."); }
+        }
+        public Task<bool> HasSavedCredentialsAsync() => _security.HasSavedCredentialsAsync();
+        private async Task RegisterPushTokenAsync(HttpClient client, int userId)
+        {
+            try
             {
-                return Failed("Unable to connect to the server.");
+                var pushToken = await GetFcmTokenAsync();
+                if (string.IsNullOrWhiteSpace(pushToken)) return;
+
+                await client.PostAsJsonAsync("clocknest/mobileapp/saveuserpushnotificationtoken/post",
+                    new MobileAppAction { UserId = userId, UserPushNotificationToken = pushToken });
             }
-            catch (JsonException)
+            catch (Exception ex)
             {
-                return Failed("Invalid server response.");
+                System.Diagnostics.Debug.WriteLine($"Push notification registration failed: {ex.Message}");
             }
+        }
+        public void Logout(bool clearSavedCredentials = false)
+        {
+            SecureStorage.Default.Remove("auth_token");
+            _userContextService.ClearSession();
+
+            if (clearSavedCredentials)
+                _security.DeleteCredentials();
         }
         public async Task<ForgotPasswordResult> ForgotPassword(ForgotPasswordViewModel model)
         {

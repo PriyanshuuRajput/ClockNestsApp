@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             x:Class="ClockNestsApp.Controls.ConfirmationView">
+    <Grid>
+        <Grid x:Name="Scrim" BackgroundColor="Transparent" Opacity="0">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnScrimTapped" />
+            </Grid.GestureRecognizers>
+        </Grid>
+
+        <Border x:Name="Sheet" VerticalOptions="End" Margin="10,0,10,10"
+                Padding="16,8,16,16" StrokeThickness="0" StrokeShape="RoundRectangle 26">
+            <Border.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnPan" />
+            </Border.GestureRecognizers>
+
+            <VerticalStackLayout>
+                <BoxView x:Name="Handle" WidthRequest="34" HeightRequest="4" CornerRadius="2"
+                         HorizontalOptions="Center" Margin="0,0,0,14" />
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border x:Name="IconTile" WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12" VerticalOptions="Start">
+                        <Label x:Name="IconLabel" FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                               FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                        <Label x:Name="TitleLabel" FontSize="17" FontAttributes="Bold" />
+                        <Label x:Name="MessageLabel" FontSize="13" LineHeight="1.25" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,16,0,0">
+                    <Border x:Name="SecondaryBtn" HeightRequest="46" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSecondaryTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="SecondaryLabel" FontSize="14" FontAttributes="Bold"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+
+                    <Border x:Name="PrimaryBtn" Grid.Column="1" HeightRequest="46" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPrimaryTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid>
+                            <HorizontalStackLayout x:Name="PrimaryContent" Spacing="8"
+                                                   HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label x:Name="PrimaryIconLabel" FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                       FontSize="14" VerticalOptions="Center" />
+                                <Label x:Name="PrimaryLabel" FontSize="14" FontAttributes="Bold"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <ActivityIndicator x:Name="Spinner" IsRunning="False" IsVisible="False"
+                                               WidthRequest="20" HeightRequest="20"
+                                               HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

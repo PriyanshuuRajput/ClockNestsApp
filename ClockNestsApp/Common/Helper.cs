@@ -1,23 +1,40 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using ClockNestsApp.MVVM.Models.Enums;
+using Microsoft.Maui.Storage;
+using System;
+using System.Globalization;
 
 namespace ClockNestsApp.Common
 {
-    public class Helper
+    public static class Helper
     {
-        static public string GetHoursMinsString(int Minutes)
+        public static string GetHoursMinsString(int minutes)
         {
-            string result = string.Empty;
+            string sign = minutes < 0 ? "-" : "";
 
-            if (Minutes < 0)
-                result = "-";
+            long totalMinutes = Math.Abs((long)minutes);
 
-            Minutes = System.Math.Abs(Minutes);
+            int hours = (int)(totalMinutes / 60);
+            int mins = (int)(totalMinutes % 60);
 
-            string formatHoursMins = String.Format("{0:N0}", (Minutes / 60)) + ":" + String.Format("{00:00}", (Minutes % 60));
+            return $"{sign}{hours:N0}:{mins:00}";
+        }
 
-            return result += formatHoursMins;
+        public static string GetRegionFormat(this DateTime date)
+        {
+            int region = Preferences.Get("clocknestregion", -1);
+
+            string format = "dd/MM/yyyy";
+
+            if (region == (int)RegionType.UnitedStatesOfAmerica)
+            {
+                format = "MM/dd/yyyy";
+            }
+            else if (region == (int)RegionType.India || region == (int)RegionType.UnitedKingdom)
+            {
+                format = "dd/MM/yyyy";
+            }
+
+            return date.ToString(format, CultureInfo.InvariantCulture);
         }
     }
 }
