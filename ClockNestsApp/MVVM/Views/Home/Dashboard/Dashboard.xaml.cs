@@ -5,14 +5,18 @@ using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.Models.RingfencedCostCentreModels;
 using ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels;
 using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
+using ClockNestsApp.MVVM.Views.Announcements;
 using ClockNestsApp.MVVM.Views.Home.FaceRegister;
 using ClockNestsApp.MVVM.Views.Home.LeaveRequest;
+using ClockNestsApp.Services.Announcements;
 using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.FaceRecognition;
 using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Maui.Graphics.Platform;
-
+#if ANDROID || IOS
+using Plugin.Firebase.CloudMessaging;
+#endif
 namespace ClockNestsApp.MVVM.Views.Home.Dashboard;
 
 public partial class Dashboard : ContentPage
@@ -22,6 +26,7 @@ public partial class Dashboard : ContentPage
     private readonly MobileAppLoginDetails _details;
     private readonly User? _user;
     private readonly DashboardService _dashboardService;
+    private readonly AnnouncementService _announcementService;
     private readonly UserContextService _userContextService;
     private readonly FaceService _faceService;
     private readonly MobileAppViewModel _viewModel;
@@ -34,7 +39,7 @@ public partial class Dashboard : ContentPage
     private DateTime _breakStart;
     private IDispatcherTimer? _breakTimer;
 
-    public Dashboard(DashboardService dashboardService, UserContextService userContextService, FaceService faceService)
+    public Dashboard(DashboardService dashboardService, UserContextService userContextService, FaceService faceService, AnnouncementService announcementService)
     {
         InitializeComponent();
         BottomBar.ClockInTapped += OnClockInTapped;
@@ -44,6 +49,7 @@ public partial class Dashboard : ContentPage
         _userContextService = userContextService;
         _dashboardService = dashboardService;
         _faceService = faceService;
+        _announcementService = announcementService;
         _viewModel = new MobileAppViewModel(dashboardService, _details, userContextService);
         EmployeeName.Text = $"Welcome back, {_details.EmployeeName ?? "Employee"}";
         BindingContext = _viewModel;
@@ -87,6 +93,8 @@ public partial class Dashboard : ContentPage
         base.OnAppearing();
         if (_onBreak) _breakTimer?.Start();
         await LoadDashboardAsync();
+        await LoadLatestAnnouncementAsync();
+        await SetupPushAsync();
     }
 
     protected override void OnDisappearing()
@@ -108,7 +116,25 @@ public partial class Dashboard : ContentPage
 
         BottomBar.SetClockedIn(currentUser?.IsClockedIn == true);
     }
+    private async Task LoadLatestAnnouncementAsync()
+    {
+        try
+        {
+            var data = await _announcementService.GetAnnouncementsAsync();
+            var count = data.EmployeeAnnouncements?.Count() ?? 0;
 
+            AnnouncementCount.Text = count > 9 ? "9+" : count.ToString();
+            AnnouncementBadge.IsVisible = count > 0;
+
+            BindableLayout.SetItemsSource(LatestList,
+                data.EmployeeAnnouncements?.OrderByDescending(x => x.CreatedDate).Take(3).ToList());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Announcement count failed: {ex}");
+            AnnouncementBadge.IsVisible = false;
+        }
+    }
     private async Task LoadDashboardAsync()
     {
         bool showSkeleton = _firstLoad;
@@ -165,6 +191,7 @@ public partial class Dashboard : ContentPage
         try
         {
             await LoadDashboardAsync();
+            await LoadLatestAnnouncementAsync();
         }
         catch (Exception ex)
         {
@@ -355,7 +382,7 @@ public partial class Dashboard : ContentPage
             return;
         }
         _breakPending = true;
-        button.IsEnabled = false;   
+        button.IsEnabled = false;
 
         try
         {
@@ -391,12 +418,12 @@ public partial class Dashboard : ContentPage
 
                 if (!ok)
                 {
-                    _ = ToastView.ShowAsync("Unable to start break. Please try again.",false);
+                    _ = ToastView.ShowAsync("Unable to start break. Please try again.", false);
                     throw new InvalidOperationException("Start break failed.");
                 }
 
                 ShowOnBreakUI(_viewModel.LastClockingTime ?? DateTime.Now);
-                _ = ToastView.ShowAsync(_viewModel.ClockInMessage,true);
+                _ = ToastView.ShowAsync(_viewModel.ClockInMessage, true);
             }
         });
     }
@@ -419,12 +446,12 @@ public partial class Dashboard : ContentPage
 
                 if (!ok)
                 {
-                    _ = ToastView.ShowAsync("Unable to end break. Please try again.",false);
+                    _ = ToastView.ShowAsync("Unable to end break. Please try again.", false);
                     throw new InvalidOperationException("End break failed.");
                 }
 
                 ShowReadyUI();
-                _ = ToastView.ShowAsync(_viewModel.ClockInMessage,true);
+                _ = ToastView.ShowAsync(_viewModel.ClockInMessage, true);
             }
         });
     }
@@ -613,4 +640,73 @@ public partial class Dashboard : ContentPage
             _busy = false;
         }
     }
+    // ---------- Announcements in header ----------
+
+    private void OnBellTapped(object? sender, TappedEventArgs e) =>
+        AnnouncementPanel.IsVisible = !AnnouncementPanel.IsVisible;
+
+    private void OnViewAllTapped(object? sender, TappedEventArgs e)
+    {
+        AnnouncementPanel.IsVisible = false;
+        OnAnnouncementsTapped(this, e);
+    }
+
+    private void OnAnnouncementRowTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not VerticalStackLayout row || row.Children[0] is not Label message) return;
+
+        bool expand = message.MaxLines == 1;
+        message.LineBreakMode = expand ? LineBreakMode.WordWrap : LineBreakMode.TailTruncation;
+        message.MaxLines = expand ? -1 : 1;
+    }
+
+    private async void OnAnnouncementsTapped(object? sender, TappedEventArgs e)
+    {
+        if (_busy) return;
+        _busy = true;
+
+        try
+        {
+            var page = Handler!.MauiContext!.Services
+                .GetRequiredService<ClockNestsApp.MVVM.Views.Announcements.AnnouncementPage>();
+            await Navigation.PushAsync(page);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            _ = ToastView.ShowErrorAsync(ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+    private async Task SetupPushAsync()
+    {
+#if ANDROID || IOS
+        try
+        {
+            var messaging = CrossFirebaseCloudMessaging.Current;
+            messaging.NotificationTapped -= OnNotificationTapped;
+            messaging.NotificationTapped += OnNotificationTapped;
+
+            await messaging.CheckIfValidAsync();
+            var token = await messaging.GetTokenAsync();
+            System.Diagnostics.Debug.WriteLine($"FCM TOKEN: {token}");
+
+            await _announcementService.SendPushTokenAsync(token);
+            System.Diagnostics.Debug.WriteLine("TOKEN SENT");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"PUSH FAILED: {ex}");
+        }
+#endif
+    }
+
+#if ANDROID || IOS
+    private void OnNotificationTapped(object? sender,
+        Plugin.Firebase.CloudMessaging.EventArgs.FCMNotificationTappedEventArgs e) =>
+        MainThread.BeginInvokeOnMainThread(() => OnAnnouncementsTapped(this, null!));
+#endif
 }

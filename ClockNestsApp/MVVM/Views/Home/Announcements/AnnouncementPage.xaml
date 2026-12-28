@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             xmlns:models="clr-namespace:ClockNestsApp.MVVM.Models.AnnouncementModels"
+             xmlns:vm="clr-namespace:ClockNestsApp.MVVM.ViewModels"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             x:Class="ClockNestsApp.MVVM.Views.Announcements.AnnouncementPage"
+             x:DataType="vm:AnnouncementViewModel"
+             BackgroundColor="#F3F7FB"
+             NavigationPage.HasNavigationBar="False">
+
+    <ContentPage.Resources>
+        <Style x:Key="Glyph" TargetType="Label">
+            <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Button" TargetType="Button">
+            <Setter Property="HeightRequest" Value="42" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="BackgroundColor" Value="#168FAE" />
+        </Style>
+        <Style x:Key="ButtonPlain" TargetType="Button" BasedOn="{StaticResource Button}">
+            <Setter Property="BackgroundColor" Value="#EEF2F6" />
+            <Setter Property="TextColor" Value="#25394A" />
+        </Style>
+        <Style x:Key="Sheet" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 16,16,0,0" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="VerticalOptions" Value="End" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*, Auto">
+
+        <!-- Header -->
+        <Border Margin="18,28,18,12" Padding="16,12" BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1" StrokeShape="RoundRectangle 6">
+            <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                <Border BackgroundColor="#DDF7FC" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                WidthRequest="40" HeightRequest="40">
+                    <Label Style="{StaticResource Glyph}" FontSize="17" TextColor="#168FAE"
+                   Text="{x:Static icons:FontAwesomeSolid.Bullhorn}" />
+                </Border>
+                <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                    <Label Text="Announcements" FontSize="20" FontAttributes="Bold" TextColor="#123B58" />
+                    <Label Text="Company updates and attachments" FontSize="12" TextColor="#78899A" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- List (pull down to refresh) -->
+        <RefreshView Grid.Row="1" RefreshColor="#168FAE" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Announcements}" SelectionMode="None"
+                            AutomationId="AnnouncementListView" Margin="18,0">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="No announcements. Pull down to check again."
+                           FontSize="13" TextColor="#78899A" HorizontalTextAlignment="Center" Margin="0,48" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:EmployeeAnnouncement">
+                        <Border BackgroundColor="White" Stroke="#E4ECF3" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 6" Padding="14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenMessageCommand, Source={RelativeSource AncestorType={x:Type vm:AnnouncementViewModel}}, x:DataType=vm:AnnouncementViewModel}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border BackgroundColor="#FFF0D9" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                        WidthRequest="42" HeightRequest="42" VerticalOptions="Start">
+                                    <Label Style="{StaticResource Glyph}" FontSize="17" TextColor="#E49A24"
+                                           Text="{x:Static icons:FontAwesomeSolid.Bullhorn}" />
+                                </Border>
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="{Binding PartMessage}" FontSize="14" FontAttributes="Bold"
+                                           TextColor="#25394A" MaxLines="2" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Username}" FontSize="12" TextColor="#66788A" />
+                                    <Label Text="{Binding CreatedDateDisplay}" FontSize="11" TextColor="#8A9AAA" />
+                                    <HorizontalStackLayout Spacing="5" IsVisible="{Binding IsDocumentRead}">
+                                        <Label Style="{StaticResource Glyph}" FontSize="11" TextColor="#159568"
+                                               Text="{x:Static icons:FontAwesomeSolid.CircleCheck}" />
+                                        <Label Text="Attachment read" FontSize="11" TextColor="#159568" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+
+                                <Button Grid.Column="2" IsVisible="{Binding IsDocument}"
+                                        Text="{x:Static icons:FontAwesomeSolid.Paperclip}"
+                                        FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                        BackgroundColor="#DDF7FC" TextColor="#168FAE"
+                                        WidthRequest="42" HeightRequest="42" CornerRadius="11" Padding="0"
+                                        VerticalOptions="Center"
+                                        SemanticProperties.Description="Open attachment"
+                                        Command="{Binding AnnouncementAttachmentClickCommand, Source={RelativeSource AncestorType={x:Type vm:AnnouncementViewModel}}, x:DataType=vm:AnnouncementViewModel}" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <controls:BottomTabBar x:Name="BottomBar" Grid.Row="2" />
+        <!-- Message and attachment sheets -->
+        <Grid IsVisible="{Binding IsPopupOpen}" Grid.RowSpan="3" BackgroundColor="#990E2433">
+
+            <Border IsVisible="{Binding IsMessageOpen}" Style="{StaticResource Sheet}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Announcement" FontSize="18" FontAttributes="Bold" TextColor="#172B3A" />
+                    <ScrollView MaximumHeightRequest="300">
+                        <Label Text="{Binding PopupMessage}" FontSize="14" LineHeight="1.3" TextColor="#25394A" />
+                    </ScrollView>
+                    <Label IsVisible="{Binding MustReadFirst}" FontSize="12" TextColor="#9A6B1F"
+                           Text="Open the attachment with the paperclip before removing this." />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Button Text="Close" Style="{StaticResource ButtonPlain}" AutomationId="CloseBtn" Command="{Binding ClosePopupCommand}" />
+                        <Button IsVisible="{Binding CanRemove}" Grid.Column="1" Text="Remove" Style="{StaticResource Button}"
+                                BackgroundColor="#D9534F" WidthRequest="110" AutomationId="DeleteBtn" Command="{Binding RemoveCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border IsVisible="{Binding IsAttachmentOpen}" Style="{StaticResource Sheet}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Attachment" FontSize="18" FontAttributes="Bold" TextColor="#172B3A" />
+                    <Label Text="{Binding AttachmentFileName}" FontSize="12" TextColor="#78899A" LineBreakMode="MiddleTruncation" />
+                    <Button Text="View" Style="{StaticResource Button}" AutomationId="ViewBtn" Command="{Binding ViewCommand}" />
+                    <Button Text="Download" Style="{StaticResource ButtonPlain}" AutomationId="DownloadBtn" Command="{Binding DownloadCommand}" />
+                    <Button Text="Email to me" Style="{StaticResource ButtonPlain}" AutomationId="EmailBtn" Command="{Binding EmailCommand}" />
+                    <Button Text="Close" Style="{StaticResource ButtonPlain}" BackgroundColor="Transparent" Command="{Binding ClosePopupCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <Grid Grid.RowSpan="3" IsVisible="{Binding IsLoading}" BackgroundColor="#40FFFFFF">
+            <ActivityIndicator IsRunning="True" Color="#168FAE" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:dashboard="clr-namespace:ClockNestsApp.MVVM.Views.Home.Dashboard"
     xmlns:timeregister="clr-namespace:ClockNestsApp.MVVM.Views.Home.TimeRegister"
-    xmlns:leave="clr-namespace:ClockNestsApp.MVVM.Views.Home.Leave"
+    xmlns:leave="clr-namespace:ClockNestsApp.MVVM.Views.Home.LeaveRequest"
     xmlns:payroll="clr-namespace:ClockNestsApp.MVVM.Views.Home.Payroll"
     xmlns:local="clr-namespace:ClockNestsApp.MVVM.Views.Home.IncidentUploads"
     xmlns:faceregister="clr-namespace:ClockNestsApp.MVVM.Views.Home.FaceRegister"
@@ -26,7 +26,7 @@
         <ShellContent
             Title="Leave"
             Route="leave"
-            ContentTemplate="{DataTemplate leave:Leave}"/>
+            ContentTemplate="{DataTemplate leave:LeaveRequestPage}"/>
         <ShellContent
             Title="Incidents"
             Route="incidents"

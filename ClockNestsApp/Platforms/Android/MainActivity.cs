@@ -15,7 +15,7 @@ namespace ClockNestsApp
             CreateNotificationChannel();
             RequestNotificationPermission();
         }
-        
+
         private void CreateNotificationChannel()
         {
             if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
