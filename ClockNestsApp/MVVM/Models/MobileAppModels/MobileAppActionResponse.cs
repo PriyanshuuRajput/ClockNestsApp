@@ -1,4 +1,5 @@
 ﻿using ClockNestsApp.MVVM.Models.AbsenteeRecordModels;
+using ClockNestsApp.MVVM.Models.AnnouncementModels;
 using ClockNestsApp.MVVM.Models.EmployeeModels;
 using ClockNestsApp.MVVM.Models.Enums;
 using ClockNestsApp.MVVM.Models.Holiday;
@@ -27,8 +28,8 @@ namespace ClockNestsApp.MVVM.Models.MobileAppModels
         public string? HolidayRequestresponsestatus { get; set; }
         public List<WeeklySummary>? WeeklySummary { get; set; }
         public HolidayThreshold? HolidayThreshold { get; set; }
-        //public List<Announcement.EmployeeAnnouncement> EmployeeAnnouncements { get; set; }
-        //public List<Announcement.Announcement> Announcements { get; set; }
+        public List<EmployeeAnnouncement>? EmployeeAnnouncements { get; set; }
+        public List<Annoucements>? Announcements { get; set; }
         //public List<VisitorModule.Visitor> Visitors { get; set; }
         //public List<VisitorModule.EmployeeOnOffSiteDetails> EmployeesOnOffSite { get; set; }
         //public List<Payslip.PayrollPayment> PayrollPayments { get; set; }

@@ -28,6 +28,9 @@ using Plugin.Firebase.CloudMessaging;
 #if ANDROID
 using Microsoft.Maui.ApplicationModel;
 using Plugin.Firebase.Bundled.Platforms.Android;
+using ClockNestsApp.Services.Announcements;
+using ClockNestsApp.MVVM.ViewModels;
+using ClockNestsApp.MVVM.Views.Announcements;
 #elif IOS
 using Plugin.Firebase.Bundled.Platforms.iOS;
 #endif
@@ -74,6 +77,7 @@ namespace ClockNestsApp
             builder.Services.AddTransient<IncidentsUploadService>();
             builder.Services.AddTransient<TimeRegisterService>();
             builder.Services.AddTransient<LeaveRequestService>();
+            builder.Services.AddTransient<ClockNestsApp.Services.Announcements.AnnouncementService>();
             builder.Services.AddTransient<ClockNestsApp.Services.Account.Security>();
             builder.Services.AddSingleton<UserContextService>();
             //builder.Services.AddSingleton<DeepLinkService>();
@@ -100,6 +104,10 @@ namespace ClockNestsApp
             //Leave Request
             builder.Services.AddTransient<LeaveRequestViewModel>();
             builder.Services.AddTransient<LeaveRequestPage>();
+
+            //Announcement
+            builder.Services.AddTransient<ClockNestsApp.MVVM.ViewModels.AnnouncementViewModel>();
+            builder.Services.AddTransient<ClockNestsApp.MVVM.Views.Announcements.AnnouncementPage>();
 
             builder.Services.AddSingleton<ClockNestsApp.Services.FaceRecognition.FaceService>();
 

@@ -264,8 +264,8 @@
         </RefreshView>
 
         <controls:BottomTabBar x:Name="BottomBar" Grid.Row="1" />
-
-        <BoxView Grid.RowSpan="2" Color="#80000000" IsVisible="{Binding IsSheetOpen}">
+        
+        <BoxView Grid.RowSpan="2" Color="#01000000" IsVisible="{Binding IsSheetOpen}">
             <BoxView.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnScrimTapped" />
             </BoxView.GestureRecognizers>
