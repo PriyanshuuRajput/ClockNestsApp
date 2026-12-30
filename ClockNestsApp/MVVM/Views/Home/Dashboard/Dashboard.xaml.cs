@@ -1,19 +1,14 @@
 using ClockNestsApp.Controls;
-using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.Enums;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
-using ClockNestsApp.MVVM.Models.RingfencedCostCentreModels;
-using ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels;
 using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
-using ClockNestsApp.MVVM.Views.Announcements;
-using ClockNestsApp.MVVM.Views.Home.FaceRegister;
+using ClockNestsApp.MVVM.ViewModels.OfflineDataViewModels;
 using ClockNestsApp.MVVM.Views.Home.LeaveRequest;
+using ClockNestsApp.MVVM.Views.Home.OfflineData;
 using ClockNestsApp.Services.Announcements;
 using ClockNestsApp.Services.Dashboard;
-using ClockNestsApp.Services.FaceRecognition;
 using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
-using Microsoft.Maui.Graphics.Platform;
 #if ANDROID || IOS
 using Plugin.Firebase.CloudMessaging;
 #endif
@@ -24,37 +19,48 @@ public partial class Dashboard : ContentPage
     private const int BreakAllowedMins = 30;   // TODO: read this from your shift data
 
     private readonly MobileAppLoginDetails _details;
-    private readonly User? _user;
-    private readonly DashboardService _dashboardService;
     private readonly AnnouncementService _announcementService;
     private readonly UserContextService _userContextService;
-    private readonly FaceService _faceService;
     private readonly MobileAppViewModel _viewModel;
     private bool _firstLoad = true;
     private bool _skeletonOn;
     private bool _onBreak;
     private bool _busy;
-    private bool _breakPending;
 
     private DateTime _breakStart;
     private IDispatcherTimer? _breakTimer;
 
-    public Dashboard(DashboardService dashboardService, UserContextService userContextService, FaceService faceService, AnnouncementService announcementService)
+    public Dashboard(DashboardService dashboardService, UserContextService userContextService, AnnouncementService announcementService)
     {
         InitializeComponent();
-        BottomBar.ClockInTapped += OnClockInTapped;
 
         _details = userContextService.loggedInUser ?? throw new InvalidOperationException("Dashboard opened without a signed-in session.");
-        _user = userContextService.CurrentEmployee;
         _userContextService = userContextService;
-        _dashboardService = dashboardService;
-        _faceService = faceService;
         _announcementService = announcementService;
         _viewModel = new MobileAppViewModel(dashboardService, _details, userContextService);
         EmployeeName.Text = $"Welcome back, {_details.EmployeeName ?? "Employee"}";
         BindingContext = _viewModel;
 
         UpdateAttendanceUI();
+        ApplyPermissions();
+    }
+
+    // ---------- Permissions ----------
+
+    private bool Has(MobileAppAccessTypes type) =>
+        _userContextService.loggedInUser?.MobileAppAccess?.Any(x => x.Id == (int)type) == true;
+
+    private void ApplyPermissions()
+    {
+        bool announcements = !Has(MobileAppAccessTypes.HideAnnoucements);
+        BellButton.IsVisible = announcements;
+        if (!announcements) AnnouncementPanel.IsVisible = false;
+
+        LeaveCard.IsVisible = !Has(MobileAppAccessTypes.HideHolidays);
+        BreakCard.IsVisible = !Has(MobileAppAccessTypes.DisableClockInOut);
+
+        WorkWeekTitle.IsVisible = WorkWeekCard.IsVisible = !Has(MobileAppAccessTypes.HideTimesheet);
+        NoteTitle.IsVisible = NoteCard.IsVisible = !Has(MobileAppAccessTypes.HideSendNote);
     }
 
     // ---------- Skeleton ----------
@@ -91,7 +97,12 @@ public partial class Dashboard : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        BottomTabBar.Clocked -= OnClocked;
+        BottomTabBar.Clocked += OnClocked;
+
         if (_onBreak) _breakTimer?.Start();
+        await UpdatePendingAsync();
         await LoadDashboardAsync();
         await LoadLatestAnnouncementAsync();
         await SetupPushAsync();
@@ -100,24 +111,35 @@ public partial class Dashboard : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        BottomTabBar.Clocked -= OnClocked;
         _breakTimer?.Stop();
+    }
+
+    // Raised by the bottom bar after a successful clock in or out
+    private async void OnClocked()
+    {
+        await UpdatePendingAsync();
+        await LoadDashboardAsync();
     }
 
     private void UpdateAttendanceUI()
     {
         var currentUser = _userContextService.loggedInUser;
-        ClockInStatus.Text = currentUser?.IsClockedIn == true
-            ? currentUser.ClockInTime?.ToString("hh:mm tt") ?? "Clocked in"
+        bool clockedIn = currentUser?.IsClockedIn == true;
+
+        ClockInStatus.Text = clockedIn
+            ? currentUser!.ClockInTime?.ToString("hh:mm tt") ?? "Clocked in"
             : "Not clocked in";
 
-        AttendanceTitle.Text = currentUser?.IsClockedIn == true
-            ? "You're clocked in"
-            : "Ready to start your day?";
+        AttendanceTitle.Text = clockedIn ? "You're clocked in" : "Ready to start your day?";
 
-        BottomBar.SetClockedIn(currentUser?.IsClockedIn == true);
+        BottomBar.SetClockedIn(clockedIn);
     }
+
     private async Task LoadLatestAnnouncementAsync()
     {
+        if (Has(MobileAppAccessTypes.HideAnnoucements)) return;
+
         try
         {
             var data = await _announcementService.GetAnnouncementsAsync();
@@ -135,6 +157,7 @@ public partial class Dashboard : ContentPage
             AnnouncementBadge.IsVisible = false;
         }
     }
+
     private async Task LoadDashboardAsync()
     {
         bool showSkeleton = _firstLoad;
@@ -144,16 +167,11 @@ public partial class Dashboard : ContentPage
         {
             await Task.WhenAll(_viewModel.LoadDashboardAsync(), LoadEmployeePhotoAsync());
             UpdateAttendanceUI();
+            ApplyPermissions();
             SyncBreakUI();
 
             if (!string.IsNullOrWhiteSpace(_viewModel.ErrorMessage))
-            {
                 _ = ToastView.ShowErrorAsync(_viewModel.ErrorMessage);
-                return;
-            }
-
-            // TODO: restore break state if your API returns it, e.g.
-            // if (_viewModel.BreakStartTime is DateTime started && !_onBreak) ShowOnBreakUI(started);
         }
         catch (Exception ex)
         {
@@ -169,6 +187,26 @@ public partial class Dashboard : ContentPage
         }
     }
 
+    private async Task UpdatePendingAsync()
+    {
+        try
+        {
+            var key = _userContextService.loggedInUser is null
+                ? null
+                : OfflineDataViewModel.OwnerKey(_userContextService);
+
+            var count = (await OfflineDataViewModel.ReadAsync(key)).Count;
+            PendingLabel.Text = $"{count} waiting to sync (tap)";
+            PendingLabel.IsVisible = count > 0;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+    }
+
+    private async void OnPendingTapped(object? sender, TappedEventArgs e) => await OpenPageAsync<OfflineDataPage>();
+
     private async Task LoadEmployeePhotoAsync()
     {
         try
@@ -176,9 +214,7 @@ public partial class Dashboard : ContentPage
             var photoBytes = await _viewModel.GetEmployeePhotoAsync();
 
             if (photoBytes is { Length: > 0 })
-            {
                 Photo.Source = ImageSource.FromStream(() => new MemoryStream(photoBytes));
-            }
         }
         catch (Exception ex)
         {
@@ -203,205 +239,30 @@ public partial class Dashboard : ContentPage
         }
     }
 
-    // ---------- Clock in / out ----------
-
-    private async void OnClockInTapped(object? sender, EventArgs e)
-    {
-        try
-        {
-            await OnClockInTappedCoreAsync();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"CLOCK TAP ERROR: {ex}");
-            try { await BottomBar.ShowResultAsync(false); } catch { /* ignore */ }
-            _ = ToastView.ShowErrorAsync($"{ex.GetType().Name}: {ex.Message}");
-        }
-    }
-
-    private async Task OnClockInTappedCoreAsync()
-    {
-        if (_firstLoad || _viewModel.IsLoading || _viewModel.IsClockInLoading)
-            return;
-
-        bool wasClockedIn = _userContextService.loggedInUser?.IsClockedIn == true;
-
-        if (wasClockedIn)
-        {
-            if (_onBreak)
-            {
-                _ = ToastView.ShowWarningAsync("End your break before clocking out.");
-                return;
-            }
-
-            // Confirm dialog stays as an alert: a toast can't show Yes/Cancel buttons
-            bool confirm = await DisplayAlertAsync("Clock out", "Do you want to clock out now?", "Yes", "Cancel");
-            if (!confirm) return;
-
-            var (passedOut, _, loadingShownOut) = await RunFaceCheckAsync("clock out");
-            if (!passedOut) return;
-
-            await RunClockingAsync(() => _viewModel.SubmitClockOutAsync(), skipLoading: loadingShownOut, clockingIn: false);
-            return;
-        }
-
-        var (passedIn, photo, loadingShownIn) = await RunFaceCheckAsync("clock in");
-        if (!passedIn) return;
-
-        await RunClockingAsync(() => _viewModel.SubmitClockInAsync(photo), skipLoading: loadingShownIn, clockingIn: true);
-    }
-
-    private async Task<(bool Passed, byte[]? Photo, bool LoadingShown)> RunFaceCheckAsync(string actionName)
-    {
-        if (!FaceEnabled)
-            return (true, null, false);
-
-        if (!await EnsureFaceRegisteredAsync())
-            return (false, null, false);
-
-        var photo = await CapturePhotoAsync();
-        if (photo == null)
-        {
-            _ = ToastView.ShowWarningAsync($"A face photo is required to {actionName}.");
-            return (false, null, false);
-        }
-
-        // Show feedback right away so the screen doesn't look idle during verification
-        await BottomBar.ShowLoadingAsync();
-
-        var (ok, _, error) = await _faceService.VerifyAsync(_userContextService.loggedInUser?.EmployeeId ?? 0, photo);
-        if (!ok)
-        {
-            _ = ToastView.ShowErrorAsync(error ?? "Face verification failed.");
-            await BottomBar.ShowResultAsync(false);
-            return (false, photo, true);
-        }
-
-        return (true, photo, true);
-    }
-
-    private async Task RunClockingAsync(
-        Func<Task<MobileAppViewModel.ClockInResult>> action,
-        bool skipLoading = false,
-        bool? clockingIn = null)
-    {
-        var result = MobileAppViewModel.ClockInResult.Failed;
-        string? message = null;
-
-        try
-        {
-            if (!skipLoading)
-                await BottomBar.ShowLoadingAsync();
-
-            result = await action();
-            message = _viewModel.ClockInMessage;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(ex);
-            message = ex.Message;
-        }
-
-        if (result == MobileAppViewModel.ClockInResult.NeedsCostCentre)
-        {
-            await BottomBar.ShowResultAsync(false);
-            CostCentreList.SelectedItem = null;
-            CostCentreOverlay.IsVisible = true;
-            return;
-        }
-
-        bool success = result == MobileAppViewModel.ClockInResult.Success;
-
-        if (success)
-        {
-            // Update the in-memory session right away so the UI doesn't wait for a restart
-            var user = _userContextService.loggedInUser;
-            if (user != null && clockingIn.HasValue)
-            {
-                user.IsClockedIn = clockingIn.Value;
-                user.ClockInTime = clockingIn.Value ? DateTime.Now : null;
-            }
-
-            UpdateAttendanceUI();
-        }
-
-        _ = ToastView.ShowAsync(message, success);   // don't await: it completes only after the toast hides
-        await BottomBar.ShowResultAsync(success);
-
-        if (!success) return;
-
-        // A failed refresh must not replace the clock-in result shown above
-        try
-        {
-            await _viewModel.LoadDashboardAsync();
-            UpdateAttendanceUI();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Refresh after clocking failed: {ex}");
-        }
-    }
-
     // ---------- Break ----------
 
-    private async void OnStartBreakClicked(object? sender, EventArgs e) => await StartBreakAsync();
-
-    private async void OnEndBreakClicked(object? sender, EventArgs e) => await EndBreakAsync();
-
-    private bool ClockingDisabled => _details.MobileAppAccess?.Any(x => x.Id == (int)MobileAppAccessTypes.DisableClockInOut) == true;
-
-    private async Task ConfirmBreakAsync(Button button, string title, string question, Func<Task> action)
+    private bool CanChangeBreak(bool starting)
     {
-        if (_busy || _breakPending || _firstLoad) return;
+        if (_firstLoad) return false;
 
-        if (ClockingDisabled)
-        {
-            _ = ToastView.ShowWarningAsync("Clocking is disabled for your account.");
-            return;
-        }
+        string? warning =
+            Has(MobileAppAccessTypes.DisableClockInOut) ? "Clocking is disabled for your account." :
+            _userContextService.loggedInUser?.IsClockedIn != true ? "Clock in before using breaks." :
+            starting && _viewModel.IsOnBreak ? "You are already on a break." :
+            !starting && !_viewModel.IsOnBreak ? "You are not on a break." :
+            null;
 
-        if (_userContextService.loggedInUser?.IsClockedIn != true)
-        {
-            _ = ToastView.ShowWarningAsync("Clock in before using breaks.");
-            return;
-        }
+        if (warning is null) return true;
 
-        bool starting = ReferenceEquals(button, StartBreakButton);
-
-        if (starting && _viewModel.IsOnBreak)
-        {
-            _ = ToastView.ShowWarningAsync("You are already on a break.");
-            SyncBreakUI();
-            return;
-        }
-
-        if (!starting && !_viewModel.IsOnBreak)
-        {
-            _ = ToastView.ShowWarningAsync("You are not on a break.");
-            SyncBreakUI();
-            return;
-        }
-        _breakPending = true;
-        button.IsEnabled = false;
-
-        try
-        {
-            if (await DisplayAlertAsync(title, question, "Yes", "Cancel"))
-                await action();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(ex);
-            _ = ToastView.ShowErrorAsync(ex.Message);
-        }
-        finally
-        {
-            _breakPending = false;
-            button.IsEnabled = true;
-        }
+        _ = ToastView.ShowWarningAsync(warning);
+        SyncBreakUI();
+        return false;
     }
-    private async Task StartBreakAsync()
+
+    private async void OnStartBreakClicked(object? sender, EventArgs e)
     {
+        if (!CanChangeBreak(starting: true)) return;
+
         await ConfirmationView.ShowAsync(new PopupOptions
         {
             Tone = PopupTone.Warning,
@@ -414,9 +275,7 @@ public partial class Dashboard : ContentPage
 
             OnPrimary = async () =>
             {
-                bool ok = await _viewModel.SubmitBreakStartAsync();
-
-                if (!ok)
+                if (!await _viewModel.SubmitBreakStartAsync())
                 {
                     _ = ToastView.ShowAsync("Unable to start break. Please try again.", false);
                     throw new InvalidOperationException("Start break failed.");
@@ -424,12 +283,15 @@ public partial class Dashboard : ContentPage
 
                 ShowOnBreakUI(_viewModel.LastClockingTime ?? DateTime.Now);
                 _ = ToastView.ShowAsync(_viewModel.ClockInMessage, true);
+                await UpdatePendingAsync();
             }
         });
     }
 
-    private async Task EndBreakAsync()
+    private async void OnEndBreakClicked(object? sender, EventArgs e)
     {
+        if (!CanChangeBreak(starting: false)) return;
+
         await ConfirmationView.ShowAsync(new PopupOptions
         {
             Tone = PopupTone.Success,
@@ -442,9 +304,7 @@ public partial class Dashboard : ContentPage
 
             OnPrimary = async () =>
             {
-                bool ok = await _viewModel.SubmitBreakEndAsync();
-
-                if (!ok)
+                if (!await _viewModel.SubmitBreakEndAsync())
                 {
                     _ = ToastView.ShowAsync("Unable to end break. Please try again.", false);
                     throw new InvalidOperationException("End break failed.");
@@ -452,6 +312,7 @@ public partial class Dashboard : ContentPage
 
                 ShowReadyUI();
                 _ = ToastView.ShowAsync(_viewModel.ClockInMessage, true);
+                await UpdatePendingAsync();
             }
         });
     }
@@ -472,6 +333,7 @@ public partial class Dashboard : ContentPage
         _breakTimer.Tick += (s, e) => UpdateBreakProgress();
         _breakTimer.Start();
     }
+
     private void SyncBreakUI()
     {
         if (_viewModel.IsOnBreak && _viewModel.BreakStartLocal is DateTime started)
@@ -483,6 +345,7 @@ public partial class Dashboard : ContentPage
             ShowReadyUI();
         }
     }
+
     private void UpdateBreakProgress()
     {
         var elapsed = DateTime.Now - _breakStart;
@@ -509,101 +372,6 @@ public partial class Dashboard : ContentPage
         BreakSub.Text = $"Last break: {(int)duration.TotalMinutes} min";
     }
 
-    // ---------- Cost centre ----------
-
-    private async void OnCostCentreSelected(object? sender, SelectionChangedEventArgs e)
-    {
-        if (e.CurrentSelection.FirstOrDefault() is not RingfencedCostCentre cc) return;
-
-        CostCentreOverlay.IsVisible = false;
-
-        try
-        {
-            await RunClockingAsync(() => _viewModel.ClockInAtCostCentreAsync(cc), clockingIn: true);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(ex);
-            _ = ToastView.ShowErrorAsync(ex.Message);
-        }
-    }
-
-    private void OnCostCentreCancel(object? sender, EventArgs e) => CostCentreOverlay.IsVisible = false;
-
-    // ---------- Face ----------
-
-    private bool FaceEnabled =>
-        _details.MobileAppAccess?.Any(x => x.Id == (int)MobileAppAccessTypes.EnableFacialRecognitionOnClockIn) == true;
-
-    private async Task<bool> EnsureFaceRegisteredAsync()
-    {
-        int empId = _userContextService.loggedInUser?.EmployeeId ?? 0;
-
-        if (_details.IsRegisteredForFaceRecognition &&
-            await _faceService.HasTemplateAsync(empId))
-            return true;
-
-        var tcs = new TaskCompletionSource<bool>();
-
-        var vm = new FaceRegisterViewModel(_dashboardService, _userContextService, _details, _faceService);
-
-        var page = new FaceRegisterPage(vm, async () =>
-        {
-            await Navigation.PopModalAsync();
-            tcs.TrySetResult(true);
-        },
-        async () =>
-        {
-            await Navigation.PopModalAsync();
-            tcs.TrySetResult(false);
-        });
-
-        await Navigation.PushModalAsync(page);
-
-        return await tcs.Task;
-    }
-
-    private async Task<byte[]?> CapturePhotoAsync()
-    {
-        try
-        {
-            if (!MediaPicker.Default.IsCaptureSupported) return null;
-
-            var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
-            if (status != PermissionStatus.Granted)
-                status = await Permissions.RequestAsync<Permissions.Camera>();
-            if (status != PermissionStatus.Granted) return null;
-
-            var photo = await MediaPicker.Default.CapturePhotoAsync();
-            if (photo == null) return null;
-
-            using var stream = await photo.OpenReadAsync();
-            using var ms = new MemoryStream();
-            await stream.CopyToAsync(ms);
-            var original = ms.ToArray();
-
-            // Shrink before upload: longest side 800px, JPEG 80%.
-            // If resizing fails on this platform, fall back to the original photo.
-            try
-            {
-                using var input = new MemoryStream(original);
-                using var image = PlatformImage.FromStream(input);
-                using var resized = image.Downsize(800, true);
-                return resized.AsBytes(ImageFormat.Jpeg, 0.8f);
-            }
-            catch (Exception resizeEx)
-            {
-                System.Diagnostics.Debug.WriteLine($"Resize failed: {resizeEx}");
-                return original;
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Capture failed: {ex}");
-            return null;
-        }
-    }
-
     // ---------- Profile photo overlay ----------
 
     private void OnPhotoTapped(object? sender, TappedEventArgs e)
@@ -620,14 +388,28 @@ public partial class Dashboard : ContentPage
         ProfileOverlay.IsVisible = false;
     }
 
+    // ---------- Navigation ----------
+
     private async void OnLeaveRequestsTapped(object? sender, TappedEventArgs e)
+    {
+        if (Has(MobileAppAccessTypes.HideHolidays)) return;
+        await OpenPageAsync<LeaveRequestPage>();
+    }
+
+    private async void OnAnnouncementsTapped(object? sender, TappedEventArgs e)
+    {
+        if (Has(MobileAppAccessTypes.HideAnnoucements)) return;
+        await OpenPageAsync<ClockNestsApp.MVVM.Views.Announcements.AnnouncementPage>();
+    }
+
+    private async Task OpenPageAsync<TPage>() where TPage : Page
     {
         if (_busy) return;
         _busy = true;
 
         try
         {
-            var page = Handler!.MauiContext!.Services.GetRequiredService<LeaveRequestPage>();
+            var page = Handler!.MauiContext!.Services.GetRequiredService<TPage>();
             await Navigation.PushAsync(page);
         }
         catch (Exception ex)
@@ -640,6 +422,7 @@ public partial class Dashboard : ContentPage
             _busy = false;
         }
     }
+
     // ---------- Announcements in header ----------
 
     private void OnBellTapped(object? sender, TappedEventArgs e) =>
@@ -651,6 +434,8 @@ public partial class Dashboard : ContentPage
         OnAnnouncementsTapped(this, e);
     }
 
+    private void OnViewAllClicked(object? sender, EventArgs e) => OnViewAllTapped(sender, null!);
+
     private void OnAnnouncementRowTapped(object? sender, TappedEventArgs e)
     {
         if (sender is not VerticalStackLayout row || row.Children[0] is not Label message) return;
@@ -660,27 +445,8 @@ public partial class Dashboard : ContentPage
         message.MaxLines = expand ? -1 : 1;
     }
 
-    private async void OnAnnouncementsTapped(object? sender, TappedEventArgs e)
-    {
-        if (_busy) return;
-        _busy = true;
+    // ---------- Push ----------
 
-        try
-        {
-            var page = Handler!.MauiContext!.Services
-                .GetRequiredService<ClockNestsApp.MVVM.Views.Announcements.AnnouncementPage>();
-            await Navigation.PushAsync(page);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(ex);
-            _ = ToastView.ShowErrorAsync(ex.Message);
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
     private async Task SetupPushAsync()
     {
 #if ANDROID || IOS
@@ -692,10 +458,7 @@ public partial class Dashboard : ContentPage
 
             await messaging.CheckIfValidAsync();
             var token = await messaging.GetTokenAsync();
-            System.Diagnostics.Debug.WriteLine($"FCM TOKEN: {token}");
-
             await _announcementService.SendPushTokenAsync(token);
-            System.Diagnostics.Debug.WriteLine("TOKEN SENT");
         }
         catch (Exception ex)
         {

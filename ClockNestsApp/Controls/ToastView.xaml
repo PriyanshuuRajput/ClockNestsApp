@@ -41,19 +41,32 @@
                       StrokeLineCap="Round"
                       StrokeLineJoin="Round"
                       VerticalOptions="Center" />
-
+                <Image x:Name="LogoImage"
+                       Source="clocknest"
+                       WidthRequest="36"
+                       HeightRequest="36"
+                       IsVisible="False"
+                       VerticalOptions="Center" />
                 <VerticalStackLayout Grid.Column="1"
                                      Spacing="1"
                                      VerticalOptions="Center">
                     <Label x:Name="ToastTitleLabel"
                            TextColor="#172B3A"
-                           FontSize="14"
+                           FontSize="15"
                            FontAttributes="Bold"
-                           LineBreakMode="WordWrap" />
+                           MaxLines="2"
+                           LineBreakMode="TailTruncation" />
                     <Label x:Name="ToastMessageLabel"
-                           TextColor="#78899A"
-                           FontSize="12"
+                           TextColor="#526577"
+                           FontSize="13"
+                           LineHeight="1.2"
+                           MaxLines="4"
                            LineBreakMode="WordWrap"
+                           IsVisible="False" />
+                    <Label x:Name="ToastDateLabel"
+                           TextColor="#8A99A8"
+                           FontSize="12"
+                           Margin="0,4,0,0"
                            IsVisible="False" />
                 </VerticalStackLayout>
 

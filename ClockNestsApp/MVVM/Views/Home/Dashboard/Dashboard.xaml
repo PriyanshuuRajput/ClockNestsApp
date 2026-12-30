@@ -93,7 +93,7 @@
                                         </VerticalStackLayout>
                                     </Grid>
 
-                                    <Grid Grid.Column="1" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" SemanticProperties.Description="Announcements">
+                                    <Grid x:Name="BellButton" Grid.Column="1" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" SemanticProperties.Description="Announcements">
                                         <Border BackgroundColor="#F3F7FB" Stroke="#E4ECF3" StrokeShape="RoundRectangle 14" WidthRequest="42" HeightRequest="42">
                                             <Label Style="{StaticResource ChipGlyph}" FontSize="18" TextColor="#123B58" Text="{x:Static icons:FontAwesomeSolid.Bell}" />
                                         </Border>
@@ -116,43 +116,6 @@
                                         </Grid.GestureRecognizers>
                                     </Grid>
                                 </Grid>
-
-                                <!-- Latest announcements (opens from the bell) -->
-                                <VerticalStackLayout x:Name="AnnouncementPanel" IsVisible="False" Spacing="12">
-                                    <BoxView HeightRequest="1" Color="#EEF2F6" />
-
-                                    <VerticalStackLayout x:Name="LatestList" Spacing="12">
-                                        <BindableLayout.EmptyView>
-                                            <Label Text="You're all caught up." Style="{StaticResource RowSub}" />
-                                        </BindableLayout.EmptyView>
-                                        <BindableLayout.ItemTemplate>
-                                            <DataTemplate x:DataType="announce:EmployeeAnnouncement">
-                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                                    <VerticalStackLayout Spacing="2">
-                                                        <Label Text="{Binding Message}" Style="{StaticResource RowTitle}" MaxLines="1" LineBreakMode="TailTruncation" />
-                                                        <Label Text="{Binding Username}" Style="{StaticResource RowSub}" />
-                                                        <Label Text="{Binding CreatedDateDisplay}" Style="{StaticResource StatCaption}" />
-                                                        <VerticalStackLayout.GestureRecognizers>
-                                                            <TapGestureRecognizer Tapped="OnAnnouncementRowTapped" />
-                                                        </VerticalStackLayout.GestureRecognizers>
-                                                    </VerticalStackLayout>
-                                                    <Label Grid.Column="1" IsVisible="{Binding IsDocument}" Style="{StaticResource ChipGlyph}" TextColor="#168FAE"
-                                                           Text="{x:Static icons:FontAwesomeSolid.Paperclip}" Padding="10">
-                                                        <Label.GestureRecognizers>
-                                                            <TapGestureRecognizer Tapped="OnViewAllTapped" />
-                                                        </Label.GestureRecognizers>
-                                                    </Label>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </BindableLayout.ItemTemplate>
-                                    </VerticalStackLayout>
-
-                                    <Label Text="View all →" FontSize="13" FontAttributes="Bold" TextColor="#168FAE" HorizontalOptions="Center" Padding="12,6">
-                                        <Label.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnViewAllTapped" />
-                                        </Label.GestureRecognizers>
-                                    </Label>
-                                </VerticalStackLayout>
                             </VerticalStackLayout>
                         </Border>
 
@@ -186,7 +149,11 @@
                                     <VerticalStackLayout Spacing="3">
                                         <Label Text="Today's clock-in" FontSize="12" TextColor="#D8F7FF" />
                                         <Label x:Name="ClockInStatus" Text="Not clocked in" FontSize="16" FontAttributes="Bold" TextColor="White" />
-                                        <Label x:Name="PendingLabel" FontSize="11" TextColor="#FFE9B8" IsVisible="False" />
+                                        <Label x:Name="PendingLabel" FontSize="12" TextColor="#FFE9B8" IsVisible="False" Padding="0,8" TextDecorations="Underline">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnPendingTapped" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
                                     </VerticalStackLayout>
                                     <VerticalStackLayout Grid.Column="1" Spacing="3">
                                         <Label Text="Expected out" FontSize="12" TextColor="#D8F7FF" />
@@ -223,7 +190,7 @@
                         </Grid>
 
                         <!-- Leave requests -->
-                        <Border Style="{StaticResource Card}">
+                        <Border x:Name="LeaveCard" Style="{StaticResource Card}">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                 <Border Style="{StaticResource IconChip}" BackgroundColor="#EEE8FB">
                                     <Label Style="{StaticResource ChipGlyph}" TextColor="#7C55D9" Text="{x:Static icons:FontAwesomeSolid.CalendarDays}" />
@@ -240,8 +207,8 @@
                         </Border>
 
                         <!-- Work week -->
-                        <Label Text="Your work week" Style="{StaticResource SectionTitle}" />
-                        <Border Style="{StaticResource Card}" Padding="16,14,16,12">
+                        <Label x:Name="WorkWeekTitle" Text="Your work week" Style="{StaticResource SectionTitle}" />
+                        <Border x:Name="WorkWeekCard" Style="{StaticResource Card}" Padding="16,14,16,12">
                             <VerticalStackLayout Spacing="10">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <VerticalStackLayout Spacing="2">
@@ -338,8 +305,8 @@
                         </Border>
 
                         <!-- Send a note -->
-                        <Label Text="Send a note" Style="{StaticResource SectionTitle}" />
-                        <Border Style="{StaticResource Card}" Padding="16,14">
+                        <Label x:Name="NoteTitle" Text="Send a note" Style="{StaticResource SectionTitle}" />
+                        <Border x:Name="NoteCard" Style="{StaticResource Card}" Padding="16,14">
                             <VerticalStackLayout Spacing="10">
                                 <Border BackgroundColor="#F3F7FB" Stroke="#E4ECF3" Padding="10,6" StrokeShape="RoundRectangle 12">
                                     <Editor Text="{Binding NoteText}" Placeholder="Write a note ..." PlaceholderColor="#8A9AAA" TextColor="#25394A"
@@ -389,25 +356,68 @@
         </RefreshView>
 
         <controls:BottomTabBar x:Name="BottomBar" Grid.Row="1" />
+        <!-- Announcements sheet -->
+        <Grid x:Name="AnnouncementPanel" Grid.RowSpan="2" IsVisible="False">
+            <BoxView Color="#990E2433">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBellTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
 
-        <!-- Cost centre picker -->
-        <Grid x:Name="CostCentreOverlay" Grid.RowSpan="2" IsVisible="False" BackgroundColor="#80000000">
-            <Border BackgroundColor="White" Margin="24" Padding="16" VerticalOptions="Center" StrokeThickness="0" StrokeShape="RoundRectangle 16">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Select cost centre" FontSize="18" FontAttributes="Bold" TextColor="#172B3A" />
-                    <CollectionView x:Name="CostCentreList" ItemsSource="{Binding RingfencedCostCentres}" SelectionMode="Single"
-                                    SelectionChanged="OnCostCentreSelected" MaximumHeightRequest="300">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <Label Text="{Binding Name}" Padding="12" TextColor="#25394A" />
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-                    <Button Text="Cancel" Clicked="OnCostCentreCancel" BackgroundColor="#EEF2F6" TextColor="#25394A" CornerRadius="12" />
+            <Border VerticalOptions="End" BackgroundColor="White" StrokeThickness="0"
+            Padding="20,10,20,24" StrokeShape="RoundRectangle 24,24,0,0">
+                <VerticalStackLayout Spacing="14">
+                    <BoxView WidthRequest="40" HeightRequest="4" CornerRadius="2" Color="#D5DEE7" HorizontalOptions="Center" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Announcements" FontSize="20" FontAttributes="Bold" TextColor="#123B58" VerticalOptions="Center" />
+                        <Border Grid.Column="1" WidthRequest="36" HeightRequest="36" BackgroundColor="#F3F7FB"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 18">
+                            <Label Style="{StaticResource ChipGlyph}" TextColor="#78899A" Text="{x:Static icons:FontAwesomeSolid.Xmark}" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnBellTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+
+                    <ScrollView MaximumHeightRequest="380">
+                        <VerticalStackLayout x:Name="LatestList" Spacing="10">
+                            <BindableLayout.EmptyView>
+                                <Label Text="You're all caught up." Style="{StaticResource RowSub}" HorizontalOptions="Center" Padding="0,28" />
+                            </BindableLayout.EmptyView>
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="announce:EmployeeAnnouncement">
+                                    <Border BackgroundColor="#F3F7FB" StrokeThickness="0" Padding="12" StrokeShape="RoundRectangle 14">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Style="{StaticResource IconChip}" BackgroundColor="#FFF0D9" VerticalOptions="Start">
+                                                <Label Style="{StaticResource ChipGlyph}" TextColor="#E49A24" Text="{x:Static icons:FontAwesomeSolid.Bullhorn}" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                                <Label Text="{Binding Message}" Style="{StaticResource RowTitle}" MaxLines="1" LineBreakMode="TailTruncation" />
+                                                <Label Text="{Binding Username}" Style="{StaticResource RowSub}" />
+                                                <Label Text="{Binding CreatedDateDisplay}" Style="{StaticResource StatCaption}" />
+                                                <VerticalStackLayout.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnAnnouncementRowTapped" />
+                                                </VerticalStackLayout.GestureRecognizers>
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" IsVisible="{Binding IsDocument}" Style="{StaticResource ChipGlyph}" TextColor="#168FAE"
+                                           Text="{x:Static icons:FontAwesomeSolid.Paperclip}" Padding="8">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnViewAllTapped" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <Button Text="View all announcements" Clicked="OnViewAllClicked" BackgroundColor="#168FAE"
+                    TextColor="White" FontAttributes="Bold" CornerRadius="12" HeightRequest="48" />
                 </VerticalStackLayout>
             </Border>
         </Grid>
-
         <!-- Profile photo -->
         <Grid x:Name="ProfileOverlay" Grid.RowSpan="2" IsVisible="False" BackgroundColor="#990E2433">
             <Grid.GestureRecognizers>

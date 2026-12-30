@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
              x:Class="ClockNestsApp.Controls.BottomTabBar">
 
     <Grid HeightRequest="96" BackgroundColor="Transparent">
@@ -12,10 +11,11 @@
                 <RoundRectangle CornerRadius="22,22,0,0" />
             </Border.StrokeShape>
 
-            <Grid ColumnDefinitions="*,*,1.3*,*,*" Padding="4,10,4,8">
+            <Grid ColumnDefinitions="*,*,1.3*,*,*" Padding="4,0">
 
                 <!-- Home -->
-                <VerticalStackLayout Grid.Column="0" ClassId="dashboard" Spacing="3" HorizontalOptions="Center">
+                <VerticalStackLayout Grid.Column="0" ClassId="dashboard" Spacing="3" Padding="0,10,0,8"
+                                     HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="Transparent">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
@@ -25,7 +25,8 @@
                 </VerticalStackLayout>
 
                 <!-- Time Register -->
-                <VerticalStackLayout Grid.Column="1" ClassId="timeregister" Spacing="3" HorizontalOptions="Center">
+                <VerticalStackLayout x:Name="TimeRegisterTab" Grid.Column="1" ClassId="timeregister" Spacing="3" Padding="0,10,0,8"
+                                     HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="Transparent">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
@@ -35,10 +36,12 @@
                 </VerticalStackLayout>
 
                 <!-- Clock in label under FAB -->
-                <Label x:Name="ClockInfo" Grid.Column="2" Text="Clock in" FontSize="11" FontAttributes="Bold" TextColor="#168FAE" VerticalOptions="End" HorizontalOptions="Center"/>
+                <Label x:Name="ClockInfo" Grid.Column="2" Text="Clock in" FontSize="11" FontAttributes="Bold"
+                       TextColor="#168FAE" VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,8"/>
 
                 <!-- Leave -->
-                <VerticalStackLayout Grid.Column="3" ClassId="leave" Spacing="3" HorizontalOptions="Center">
+                <VerticalStackLayout x:Name="LeaveTab" Grid.Column="3" ClassId="leave" Spacing="3" Padding="0,10,0,8"
+                     HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="Transparent">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
@@ -48,7 +51,8 @@
                 </VerticalStackLayout>
 
                 <!-- More -->
-                <VerticalStackLayout Grid.Column="4" ClassId="more" Spacing="3" HorizontalOptions="Center">
+                <VerticalStackLayout Grid.Column="4" ClassId="more" Spacing="3" Padding="0,10,0,8"
+                                     HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="Transparent">
                     <VerticalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnTabTapped"/>
                     </VerticalStackLayout.GestureRecognizers>
@@ -60,7 +64,7 @@
         </Border>
 
         <!-- FAB -->
-        <Grid VerticalOptions="Start" HorizontalOptions="Center" WidthRequest="60" HeightRequest="60">
+        <Grid x:Name="FabArea" VerticalOptions="Start" HorizontalOptions="Center" WidthRequest="60" HeightRequest="60">
             <Ellipse x:Name="FabRing" Fill="#168FAE" Opacity="0" />
             <Border x:Name="Fab" BackgroundColor="#168FAE" Stroke="#F3F7FB" StrokeThickness="5">
                 <Border.StrokeShape>
@@ -70,11 +74,9 @@
                     <TapGestureRecognizer Tapped="OnFabTapped"/>
                 </Border.GestureRecognizers>
                 <Grid>
-                    <Image x:Name="FabIcon" Source="fingerprinticon.png"
-                           WidthRequest="30" HeightRequest="30"
+                    <Image x:Name="FabIcon" Source="fingerprinticon.png" WidthRequest="30" HeightRequest="30"
                            HorizontalOptions="Center" VerticalOptions="Center"/>
-                    <ActivityIndicator x:Name="FabSpinner" Color="White"
-                                       WidthRequest="28" HeightRequest="28"
+                    <ActivityIndicator x:Name="FabSpinner" Color="White" WidthRequest="28" HeightRequest="28"
                                        IsRunning="False" IsVisible="False"
                                        HorizontalOptions="Center" VerticalOptions="Center"/>
                 </Grid>
