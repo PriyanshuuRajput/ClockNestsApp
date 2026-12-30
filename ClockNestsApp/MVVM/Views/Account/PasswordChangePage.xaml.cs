@@ -11,7 +11,7 @@ public partial class PasswordChangePage : ContentPage
 {
     private readonly UserContextService _userContext;
     private readonly AuthService _authService;
-    private readonly Security _security;
+    private readonly ClockNestsApp.Services.Account.Security _security;
     private PasswordPolicyType _policy = PasswordPolicyType.Basic;
     private PasswordChangeData? _resetData;
     private bool _isBusy;
@@ -28,7 +28,7 @@ public partial class PasswordChangePage : ContentPage
         }
     }
 
-    public PasswordChangePage(UserContextService userContext, AuthService authService, Security security)
+    public PasswordChangePage(UserContextService userContext, AuthService authService, ClockNestsApp.Services.Account.Security security)
     {
         InitializeComponent();
         _userContext = userContext;

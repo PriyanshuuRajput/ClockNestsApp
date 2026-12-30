@@ -1,5 +1,6 @@
 ﻿using ClockNestsApp.MVVM.Models.AbsenteeRecordModels;
 using ClockNestsApp.MVVM.Models.AnnouncementModels;
+using ClockNestsApp.MVVM.Models.Documents;
 using ClockNestsApp.MVVM.Models.EmployeeModels;
 using ClockNestsApp.MVVM.Models.Enums;
 using ClockNestsApp.MVVM.Models.Holiday;
@@ -52,7 +53,7 @@ namespace ClockNestsApp.MVVM.Models.MobileAppModels
         public bool IsTabletLockPin { get; set; }
         public List<Employee>? Employees { get; set; }
 
-      //  public CompanyDocument CompanyDocument { get; set; }
+        public CompanyDocument? CompanyDocument { get; set; }
 
         public int SignedStageAssignmentId { get; set; }
 
