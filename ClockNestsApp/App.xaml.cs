@@ -1,5 +1,6 @@
 ﻿using MVVM.Views.Account;
 using Plugin.Firebase.CloudMessaging;
+using ClockNestsApp.Common;
 
 namespace ClockNestsApp
 {
@@ -10,22 +11,48 @@ namespace ClockNestsApp
         {
             InitializeComponent();
             _serviceProvider = serviceProvider;
-            var notificationmsg = CrossFirebaseCloudMessaging.Current;
-            notificationmsg.NotificationReceived += (sender, eventArgs) =>
-            {
-                System.Diagnostics.Debug.WriteLine("FCM received");
-                var notify = eventArgs.Notification;
-                System.Diagnostics.Debug.WriteLine($"Title:{notify?.Title}");
-                System.Diagnostics.Debug.WriteLine($"Body;{notify?.Body}");
-            };
 
-            notificationmsg.NotificationTapped += (sender, eventArgs) =>
+            var messaging = CrossFirebaseCloudMessaging.Current;
+
+            messaging.NotificationReceived += (sender, e) =>
             {
-                System.Diagnostics.Debug.WriteLine("FCM Notification tapped");
-                var notify = eventArgs.Notification;
-                System.Diagnostics.Debug.WriteLine($"Title:{notify?.Title}");
-                System.Diagnostics.Debug.WriteLine($"Body:{notify?.Body}");
+                if (DeviceInfo.Platform == DevicePlatform.iOS)
+                    ShowMessage(e.Notification?.Title, e.Notification?.Body);
             };
+            messaging.NotificationTapped += (sender, e) =>
+                ShowMessage(e.Notification?.Title, e.Notification?.Body);
+        }
+
+        private void ShowMessage(string? title, string? body)
+        {
+            var localBody = ConvertNotificationTime(body);
+            var lines = (localBody ?? string.Empty).Split('\n', 2);
+            var message = lines[0];
+            var dateText = lines.Length > 1 ? lines[1] : null;
+
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                for (int i = 0; i < 20 && !Controls.ToastView.IsReady; i++)
+                    await Task.Delay(250);
+
+                await Controls.ToastView.ShowNotificationAsync(
+                    title ?? "ClockNests", message, dateText);
+            });
+        }
+
+        private string? ConvertNotificationTime(string? body)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+                return body;
+
+            var lines = body.Split('\n');
+
+            if (lines.Length < 2)
+                return body;
+
+            lines[1] = Helper.ConvertUtcToLocalTime(lines[1].Trim());
+
+            return string.Join("\n", lines);
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

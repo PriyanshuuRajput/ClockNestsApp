@@ -12,5 +12,11 @@ namespace ClockNestsApp
         }
 
         protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+
+        public override void OnCreate()
+        {
+            base.OnCreate();
+            ClockNestNotification.Setup(this);
+        }
     }
 }

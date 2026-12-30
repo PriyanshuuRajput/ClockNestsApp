@@ -28,10 +28,6 @@
             Route="leave"
             ContentTemplate="{DataTemplate leave:LeaveRequestPage}"/>
         <ShellContent
-            Title="Incidents"
-            Route="incidents"
-            ContentTemplate="{DataTemplate local:IncidentUploads}" />
-        <ShellContent
             Title="Payroll"
             Route="payroll"
             ContentTemplate="{DataTemplate payroll:Payroll}"/>

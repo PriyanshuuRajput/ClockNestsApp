@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             xmlns:vm="clr-namespace:ClockNestsApp.MVVM.ViewModels.AccountViewModels"
+             x:Class="ClockNestsApp.MVVM.Views.Account.CostCentrePage"
+             x:DataType="vm:CostCentreViewModel"
+             BackgroundColor="#F3F7FB"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="Stroke" Value="#E4ECF3" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Padding" Value="14" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid Padding="14,18,14,16" RowSpacing="10" RowDefinitions="Auto,*,Auto">
+
+            <!-- Header -->
+            <Border Style="{StaticResource Card}" Padding="16,12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border BackgroundColor="#DDF7FC" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                            WidthRequest="40" HeightRequest="40">
+                        <Label Text="{x:Static icons:FontAwesomeSolid.Building}" FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                               FontSize="18" TextColor="#168FAE" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                        <Label Text="Cost centre" FontSize="20" FontAttributes="Bold" TextColor="#123B58" />
+                        <Label Text="{Binding CurrentText}" FontSize="12" TextColor="#78899A" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Search and list -->
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="10">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <Border BackgroundColor="#F7FAFC" Stroke="#E4ECF3" Padding="4,0" StrokeShape="RoundRectangle 6">
+                        <SearchBar Placeholder="Search cost centre" Text="{Binding SearchText}" FontSize="14"
+                                   TextColor="#25394A" PlaceholderColor="#8A9AAA" BackgroundColor="Transparent" />
+                    </Border>
+
+                    <CollectionView Grid.Row="1" SelectionMode="Single" ItemsSource="{Binding CostCentres}"
+                                    SelectedItem="{Binding Selected, Mode=TwoWay}">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="8" Padding="20">
+                                <Label Text="{x:Static icons:FontAwesomeSolid.Building}" FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                       FontSize="30" TextColor="#B5C3D0" HorizontalOptions="Center" />
+                                <Label Text="No cost centres found" FontSize="14" TextColor="#78899A" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid RowDefinitions="Auto,1">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal">
+                                                <VisualState.Setters>
+                                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            <VisualState x:Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="BackgroundColor" Value="#DDF7FC" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+
+                                    <Label x:DataType="{x:Null}" Text="{Binding Name}" Padding="12,14"
+                                           FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
+                                    <BoxView Grid.Row="1" Color="#EEF2F6" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+            <!-- Actions -->
+            <VerticalStackLayout Grid.Row="2" Spacing="8">
+                <Button Text="Set cost centre" Clicked="OnSetClicked" IsEnabled="{Binding CanSet}"
+                        BackgroundColor="#168FAE" TextColor="White" FontSize="13" FontAttributes="Bold"
+                        CornerRadius="8" HeightRequest="42" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="Clear" Clicked="OnClearClicked" BackgroundColor="#FCEBEB" TextColor="#C23B3A"
+                            FontSize="13" FontAttributes="Bold" CornerRadius="8" HeightRequest="42" />
+                    <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelClicked" BackgroundColor="#EEF2F6" TextColor="#25394A"
+                            FontSize="13" FontAttributes="Bold" CornerRadius="8" HeightRequest="42" />
+                </Grid>
+            </VerticalStackLayout>
+        </Grid>
+        <controls:ToastView VerticalOptions="Start" Margin="0,40,0,0" />
+    </Grid>
+</ContentPage>

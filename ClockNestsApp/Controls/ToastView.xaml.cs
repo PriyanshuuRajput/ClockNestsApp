@@ -23,7 +23,7 @@ public partial class ToastView : ContentView
     private const string InfoIcon = CircleData + "M12,8 L12,8.1 M11,12 L12,12 L12,16 L13,16";
 
     private static ToastView? _current;
-
+    public static bool IsReady => _current is not null;
     private CancellationTokenSource? _cts;
     private Page? _hostPage;
 
@@ -49,7 +49,15 @@ public partial class ToastView : ContentView
         int duration = durationMs ?? (type == ToastType.Success ? 3500 : 5000);
         return MainThread.InvokeOnMainThreadAsync(() => toast.ShowInternalAsync(message, title, type, duration));
     }
+    public static Task ShowNotificationAsync(string? title, string? message, string? dateText = null, int durationMs = 6000)
+    {
+        var toast = _current;
+        if (toast is null)
+            return Task.CompletedTask;
 
+        return MainThread.InvokeOnMainThreadAsync(() =>
+            toast.ShowInternalAsync(message, title, ToastType.Info, durationMs, dateText, useLogo: true));
+    }
     protected override void OnHandlerChanged()
     {
         base.OnHandlerChanged();
@@ -85,7 +93,7 @@ public partial class ToastView : ContentView
         return e as Page;
     }
 
-    private async Task ShowInternalAsync(string? message, string? title, ToastType type, int durationMs)
+    private async Task ShowInternalAsync(string? message, string? title, ToastType type, int durationMs, string? dateText = null, bool useLogo = false)
     {
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
@@ -97,6 +105,14 @@ public partial class ToastView : ContentView
             ToastType.Warning => (Color.FromArgb("#E49A24"), WarningIcon),
             _ => (Color.FromArgb("#168FAE"), InfoIcon)
         };
+
+        if (useLogo)
+            accent = Color.FromArgb("#29C3E5");
+
+        LogoImage.IsVisible = useLogo;
+        IconPath.IsVisible = !useLogo;
+        ToastDateLabel.Text = dateText ?? string.Empty;
+        ToastDateLabel.IsVisible = useLogo && !string.IsNullOrWhiteSpace(dateText);
 
         bool hasTitle = !string.IsNullOrWhiteSpace(title);
         bool hasMessage = !string.IsNullOrWhiteSpace(message);

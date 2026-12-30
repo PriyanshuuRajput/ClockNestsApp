@@ -102,6 +102,9 @@
 	  <Compile Update="Controls\BottomTabBar.xaml.cs">
 	    <DependentUpon>BottomTabBar.xaml</DependentUpon>
 	  </Compile>
+	  <Compile Update="MVVM\Views\Account\PasswordChangePage.xaml.cs">
+	    <DependentUpon>PasswordChangePage.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="MVVM\Views\Home\Attendance\Attendance.xaml.cs">
 	    <DependentUpon>Attendance.xaml</DependentUpon>
 	  </Compile>
@@ -135,6 +138,9 @@
 	  <MauiXaml Update="Controls\ToastView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Account\CostCentrePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="MVVM\Views\Account\Forgot.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
@@ -142,6 +148,12 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Controls\BottomTabBar.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Account\PasswordChangePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Account\RegionChangePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="MVVM\Views\Account\ResetPassword.xaml">
@@ -169,6 +181,9 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="MVVM\Views\Home\More\More.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="MVVM\Views\Home\OfflineData\OfflineDataPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="MVVM\Views\Home\Payroll\Payroll.xaml">

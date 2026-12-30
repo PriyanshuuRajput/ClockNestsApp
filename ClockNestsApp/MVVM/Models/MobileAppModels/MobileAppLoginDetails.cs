@@ -1,5 +1,6 @@
 ﻿using ClockNestsApp.MVVM.Models.EmployeeModels;
 using ClockNestsApp.MVVM.Models.Holiday;
+using ClockNestsApp.MVVM.Models.WorkRecordModels;
 namespace ClockNestsApp.MVVM.Models.MobileAppModels
 {
     public class MobileAppLoginDetails
@@ -22,7 +23,7 @@ namespace ClockNestsApp.MVVM.Models.MobileAppModels
 
         //public List<Activity> Activities { get; set; } = new();
 
-        //public List<CostCentre> CostCentres { get; set; } = new();
+        public List<CostCentre> CostCentres { get; set; } = new();
 
         public List<MobileAppAccessType> MobileAppAccess { get; set; } = new();
 

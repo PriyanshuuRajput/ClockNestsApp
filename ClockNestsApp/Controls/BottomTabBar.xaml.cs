@@ -1,6 +1,14 @@
+using ClockNestsApp.MVVM.Models.Enums;
+using ClockNestsApp.MVVM.Models.MobileAppModels;
+using ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels;
+using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
+using ClockNestsApp.MVVM.Views.Home.FaceRegister;
+using ClockNestsApp.Services.Dashboard;
+using ClockNestsApp.Services.FaceRecognition;
 using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
 using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics.Platform;
 
 namespace ClockNestsApp.Controls;
 
@@ -15,9 +23,13 @@ public partial class BottomTabBar : ContentView
     static readonly Color Orange = Color.FromArgb("#E49A24");
 
     static bool _isClockedIn;
+    static bool _clocking;
     static event Action? ClockStateChanged;
-    Page? _page;
 
+    // Raised after a successful clock in or out, so the Dashboard can refresh
+    public static event Action? Clocked;
+
+    Page? _page;
     CancellationTokenSource? _pulseCts;
     bool _busy;
     string _selected = "dashboard";
@@ -33,8 +45,6 @@ public partial class BottomTabBar : ContentView
         get => (int)GetValue(LeaveBadgeCountProperty);
         set => SetValue(LeaveBadgeCountProperty, value);
     }
-
-    public event EventHandler? ClockInTapped;
 
     public BottomTabBar()
     {
@@ -57,6 +67,7 @@ public partial class BottomTabBar : ContentView
     }
 
     // ---------- clock state ----------
+
     public void SetClockedIn(bool isClockedIn)
     {
         _isClockedIn = isClockedIn;
@@ -72,11 +83,25 @@ public partial class BottomTabBar : ContentView
         FabRing.Fill = new SolidColorBrush(IdleColor);
         if (!_busy) Fab.BackgroundColor = IdleColor;
     }
+    bool Has(MobileAppAccessTypes type) =>
+    Handler?.MauiContext?.Services.GetService<UserContextService>()?
+        .loggedInUser?.MobileAppAccess?.Any(x => x.Id == (int)type) == true;
+
+    void ApplyPermissions()
+    {
+        TimeRegisterTab.IsVisible = !Has(MobileAppAccessTypes.HideTimesheet);
+        LeaveTab.IsVisible = !Has(MobileAppAccessTypes.HideHolidays);
+
+        bool canClock = !Has(MobileAppAccessTypes.DisableClockInOut);
+        FabArea.IsVisible = canClock;
+        ClockInfo.IsVisible = canClock;
+    }
     void SyncClockState()
     {
         var user = Handler?.MauiContext?.Services.GetService<UserContextService>()?.loggedInUser;
         if (user != null) _isClockedIn = user.IsClockedIn == true;
         ApplyClockState();
+        ApplyPermissions();
     }
 
     void OnPageAppearing(object? sender, EventArgs e) => SyncClockState();
@@ -90,49 +115,46 @@ public partial class BottomTabBar : ContentView
         _page = element as Page;
         if (_page != null) _page.Appearing += OnPageAppearing;
     }
+
     // ---------- tabs ----------
+
     void Refresh()
     {
         var current = _selected is "payroll" or "incidents" ? "more" : _selected;
 
         var pngTabs = new (string Route, Image Icon, string IconName, Label Text, Ellipse Dot)[]
         {
-            ("dashboard",  HomeIcon,       "homeicon",     HomeLabel,       HomeDot),
-            ("timeregister", TimeRegisterIcon, "clockicon", TimeRegisterLabel, TimeRegisterDot),
-            ("leave",      LeaveIcon,      "calendaricon", LeaveLabel,      LeaveDot),
+            ("dashboard",    HomeIcon,         "homeicon",     HomeLabel,         HomeDot),
+            ("timeregister", TimeRegisterIcon, "clockicon",    TimeRegisterLabel, TimeRegisterDot),
+            ("leave",        LeaveIcon,        "calendaricon", LeaveLabel,        LeaveDot),
         };
 
         foreach (var t in pngTabs)
         {
             bool on = t.Route == current;
             t.Icon.Source = on ? $"{t.IconName}_active.png" : $"{t.IconName}.png";
-            t.Text.TextColor = on ? Active : Inactive;
-            t.Text.FontAttributes = on ? FontAttributes.Bold : FontAttributes.None;
-            t.Dot.Opacity = on ? 1 : 0;
+            SetTab(t.Text, t.Dot, on);
         }
 
-        var glyphTabs = new (string Route, Image Icon, string Glyph, Label Text, Ellipse Dot)[]
+        bool more = current == "more";
+        MoreIcon.Source = new FontImageSource
         {
-            ("more",      MoreIcon,      FontAwesomeSolid.TableCellsLarge,     MoreLabel,      MoreDot),
+            FontFamily = FontAwesome.FontFamily,
+            Glyph = FontAwesomeSolid.TableCellsLarge,
+            Color = more ? Active : Inactive,
+            Size = 20
         };
-
-        foreach (var t in glyphTabs)
-        {
-            bool on = t.Route == current;
-            t.Icon.Source = Glyph(t.Glyph, on);
-            t.Text.TextColor = on ? Active : Inactive;
-            t.Text.FontAttributes = on ? FontAttributes.Bold : FontAttributes.None;
-            t.Dot.Opacity = on ? 1 : 0;
-        }
+        SetTab(MoreLabel, MoreDot, more);
     }
 
-    static ImageSource Glyph(string glyph, bool active) => new FontImageSource
+    static void SetTab(Label text, Ellipse dot, bool on)
     {
-        FontFamily = FontAwesome.FontFamily,
-        Glyph = glyph,
-        Color = active ? Active : Inactive,
-        Size = 20
-    };
+        text.TextColor = on ? Active : Inactive;
+        text.FontAttributes = on ? FontAttributes.Bold : FontAttributes.None;
+        dot.Opacity = on ? 1 : 0;
+    }
+
+    static bool _navigating;
 
     async void OnTabTapped(object? sender, TappedEventArgs e)
     {
@@ -140,23 +162,32 @@ public partial class BottomTabBar : ContentView
         var route = tab?.ClassId;
         var shell = Shell.Current;
 
-        if (string.IsNullOrEmpty(route) || shell is null)
+        if (_navigating || string.IsNullOrEmpty(route) || shell is null)
             return;
 
-        // small press effect on the icon
-        if (tab!.Children.FirstOrDefault() is Image icon)
-        {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
-            _ = PressAsync(icon);
-        }
+        var current = shell.CurrentState.Location.OriginalString.TrimEnd('/');
+        if (current.EndsWith("/" + route, StringComparison.OrdinalIgnoreCase))
+            return;
 
+        _navigating = true;
         try
         {
-            await shell.GoToAsync($"//{route}");
+            if (tab!.Children.FirstOrDefault() is Image icon)
+            {
+                HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+                _ = PressAsync(icon);
+            }
+
+            await Task.Yield();
+            await shell.GoToAsync($"//{route}", false);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine("NAV ERROR: " + ex);
+        }
+        finally
+        {
+            _navigating = false;
         }
     }
 
@@ -166,12 +197,183 @@ public partial class BottomTabBar : ContentView
         await icon.ScaleToAsync(1, 100, Easing.SpringOut);
     }
 
-    // ---------- clock button ----------
-    void OnFabTapped(object? sender, TappedEventArgs e)
+    // ---------- clock in / out (works on any page) ----------
+
+    async void OnFabTapped(object? sender, TappedEventArgs e)
     {
-        if (_busy) return;
-        ClockInTapped?.Invoke(this, EventArgs.Empty);
+        var services = Handler?.MauiContext?.Services;
+        var page = _page ?? Shell.Current?.CurrentPage;
+        if (_busy || _clocking || services is null || page is null) return;
+
+        var context = services.GetRequiredService<UserContextService>();
+        if (context.loggedInUser is not { } details) return;
+        if (Has(MobileAppAccessTypes.DisableClockInOut)) return;
+        _clocking = true;
+        try
+        {
+            var dashboard = services.GetRequiredService<DashboardService>();
+            var vm = new MobileAppViewModel(dashboard, details, context);
+
+            // Get the latest clock and break state first
+            await ShowLoadingAsync();
+            await vm.LoadDashboardAsync();
+            StopLoading();
+
+            if (!string.IsNullOrWhiteSpace(vm.ErrorMessage))
+            {
+                _ = ToastView.ShowErrorAsync(vm.ErrorMessage);
+                return;
+            }
+
+            bool clockingIn = context.loggedInUser?.IsClockedIn != true;
+
+            if (!clockingIn)
+            {
+                if (vm.IsOnBreak)
+                {
+                    _ = ToastView.ShowWarningAsync("End your break before clocking out.");
+                    return;
+                }
+
+                if (!await page.DisplayAlertAsync("Clock out", "Do you want to clock out now?", "Yes", "Cancel"))
+                    return;
+            }
+
+            byte[]? photo = null;
+            bool faceEnabled = details.MobileAppAccess?
+                .Any(x => x.Id == (int)MobileAppAccessTypes.EnableFacialRecognitionOnClockIn) == true;
+
+            if (faceEnabled)
+            {
+                var faces = services.GetRequiredService<FaceService>();
+                if (!await EnsureFaceRegisteredAsync(page, dashboard, context, faces, details)) return;
+
+                photo = await CapturePhotoAsync();
+                if (photo is null)
+                {
+                    _ = ToastView.ShowWarningAsync("A face photo is required.");
+                    return;
+                }
+
+                await ShowLoadingAsync();
+                var (ok, _, error) = await faces.VerifyAsync(context.loggedInUser?.EmployeeId ?? 0, photo);
+                if (!ok)
+                {
+                    _ = ToastView.ShowErrorAsync(error ?? "Face verification failed.");
+                    await ShowResultAsync(false);
+                    return;
+                }
+                StopLoading();
+            }
+
+            await ShowLoadingAsync();
+            var result = clockingIn
+                ? await vm.SubmitClockInAsync(photo)
+                : await vm.SubmitClockOutAsync();
+
+            if (result == MobileAppViewModel.ClockInResult.NeedsCostCentre)
+            {
+                StopLoading();
+
+                var centres = vm.RingfencedCostCentres.ToList();
+                var choice = await page.DisplayActionSheetAsync("Select cost centre", "Cancel", null,
+                    centres.Select(c => c.Name).ToArray());
+
+                var centre = centres.FirstOrDefault(c => c.Name == choice);
+                if (centre is null) return;
+
+                await ShowLoadingAsync();
+                result = await vm.ClockInAtCostCentreAsync(centre);
+            }
+
+            bool success = result == MobileAppViewModel.ClockInResult.Success;
+
+            if (success && context.loggedInUser is { } user)
+            {
+                user.IsClockedIn = clockingIn;
+                user.ClockInTime = clockingIn ? DateTime.Now : null;
+                SetClockedIn(clockingIn);
+            }
+
+            _ = ToastView.ShowAsync(vm.ClockInMessage, success);
+            await ShowResultAsync(success);
+
+            if (success) Clocked?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Clocking failed: {ex}");
+            StopLoading();
+            _ = ToastView.ShowErrorAsync("Couldn't complete clocking. Please try again.");
+        }
+        finally
+        {
+            _clocking = false;
+        }
     }
+
+    static async Task<bool> EnsureFaceRegisteredAsync(Page page, DashboardService dashboard,
+        UserContextService context, FaceService faces, MobileAppLoginDetails details)
+    {
+        if (details.IsRegisteredForFaceRecognition &&
+            await faces.HasTemplateAsync(context.loggedInUser?.EmployeeId ?? 0))
+            return true;
+
+        var done = new TaskCompletionSource<bool>();
+        var vm = new FaceRegisterViewModel(dashboard, context, details, faces);
+
+        async Task Close(bool registered)
+        {
+            await page.Navigation.PopModalAsync();
+            done.TrySetResult(registered);
+        }
+
+        await page.Navigation.PushModalAsync(
+            new FaceRegisterPage(vm, async () => await Close(true), async () => await Close(false)));
+
+        return await done.Task;
+    }
+
+    static async Task<byte[]?> CapturePhotoAsync()
+    {
+        try
+        {
+            if (!MediaPicker.Default.IsCaptureSupported) return null;
+
+            var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
+            if (status != PermissionStatus.Granted)
+                status = await Permissions.RequestAsync<Permissions.Camera>();
+            if (status != PermissionStatus.Granted) return null;
+
+            var photo = await MediaPicker.Default.CapturePhotoAsync();
+            if (photo is null) return null;
+
+            using var stream = await photo.OpenReadAsync();
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var original = ms.ToArray();
+
+            try
+            {
+                using var input = new MemoryStream(original);
+                using var image = PlatformImage.FromStream(input);
+                using var resized = image.Downsize(800, true);
+                return resized.AsBytes(ImageFormat.Jpeg, 0.8f);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Resize failed: {ex}");
+                return original;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Capture failed: {ex}");
+            return null;
+        }
+    }
+
+    // ---------- button animation ----------
 
     public async Task ShowLoadingAsync()
     {
@@ -187,6 +389,17 @@ public partial class BottomTabBar : ContentView
 
         _pulseCts = new CancellationTokenSource();
         _ = PulseLoopAsync(_pulseCts.Token);
+    }
+
+    public void StopLoading()
+    {
+        _pulseCts?.Cancel();
+        FabRing.Opacity = 0;
+        FabSpinner.IsRunning = false;
+        FabSpinner.IsVisible = false;
+        FabIcon.IsVisible = true;
+        _busy = false;
+        ApplyClockState();
     }
 
     async Task PulseLoopAsync(CancellationToken ct)
@@ -227,7 +440,6 @@ public partial class BottomTabBar : ContentView
 
         await Task.Delay(1200);
 
-        Fab.BackgroundColor = IdleColor;
         FabIcon.Source = "fingerprinticon.png";
         _busy = false;
         ApplyClockState();

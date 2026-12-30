@@ -1,5 +1,7 @@
 using ClockNestsApp.Controls;
+using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels;
+using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
 using ClockNestsApp.MVVM.Views.Home.FaceRegister;
 using ClockNestsApp.Services.Account;
 using ClockNestsApp.Services.Dashboard;
@@ -7,6 +9,7 @@ using ClockNestsApp.Services.FaceRecognition;
 using ClockNestsApp.Services.Shared;
 using IconFont.Maui.FontAwesome;
 using MVVM.Views.Account;
+using ClockNestsApp.MVVM.Models.Enums;
 
 namespace ClockNestsApp.MVVM.Views.Home.More;
 
@@ -26,24 +29,83 @@ public partial class More : ContentPage
         SignOutMenu.Clicked += OnSignOutClicked;
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        ApplyPermissions();
+        var user = _userContextService.loggedInUser;
+        var name = user?.EmployeeName?.Trim();
+        if (string.IsNullOrEmpty(name)) name = "Employee";
+
+        EmployeeName.Text = name;
+        Initials.Text = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                          .Take(2).Select(p => char.ToUpper(p[0])));
+        EmployeeRole.Text = user is null ? "" : $"Employee ID: {user.EmployeeId}";
+        RegionLabel.Text = new RegionViewModel().CurrentRegionTextDisplay;
+        CostCentreLabel.Text = new CostCentreViewModel(_userContextService).CurrentText;
+        VersionLabel.Text = $"ClockNests {AppInfo.VersionString}";
+
+        await LoadPhotoAsync();
+    }
+    private bool Has(MobileAppAccessTypes type) =>
+    _userContextService.loggedInUser?.MobileAppAccess?.Any(x => x.Id == (int)type) == true;
+
+    private void ApplyPermissions()
+    {
+        PayrollMenu.IsVisible = !Has(MobileAppAccessTypes.HidePayslips);
+        HolidaysMenu.IsVisible = !Has(MobileAppAccessTypes.HideHolidays);
+        DocumentsMenu.IsVisible = !Has(MobileAppAccessTypes.HideUpload);
+        IncidentsMenu.IsVisible = !Has(MobileAppAccessTypes.HideIncident);
+        AnnouncementsMenu.IsVisible = !Has(MobileAppAccessTypes.HideAnnoucements);
+        CostCentreMenu.IsVisible = !Has(MobileAppAccessTypes.HideChangeCostCentre);
+
+        FaceRegisterMenu.IsVisible = Has(MobileAppAccessTypes.EnableFacialRecognition)
+                                  || Has(MobileAppAccessTypes.EnableFacialRecognitionOnClockIn);
+
+        var rows = WorkMenu.Children.OfType<MenuRow>().Where(r => r.IsVisible).ToList();
+        foreach (var row in rows) row.ShowDivider = row != rows[^1];
+
+        WorkCaption.IsVisible = WorkCard.IsVisible = rows.Count > 0;
+    }
+    private async Task LoadPhotoAsync()
+    {
+        try
+        {
+            if (_userContextService.loggedInUser is not { } details) return;
+
+            var viewModel = new MobileAppViewModel(_dashboardService, details, _userContextService);
+            var bytes = await viewModel.GetEmployeePhotoAsync();
+            System.Diagnostics.Debug.WriteLine($"MORE PHOTO BYTES: {bytes?.Length ?? 0}");
+
+            if (bytes is { Length: > 0 })
+            {
+                Photo.Source = ImageSource.FromStream(() => new MemoryStream(bytes));
+                Initials.IsVisible = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"MORE PHOTO ERROR: {ex}");
+        }
+    }
 
     private async void FaceRegisterMenu_Clicked(object? sender, EventArgs e)
     {
         try
         {
             var details = _userContextService.loggedInUser;
-            if (details == null || details.EmployeeId == 0)
+            if (details == null)
             {
                 _ = ToastView.ShowErrorAsync("No logged-in user found.");
                 return;
             }
 
-            var employeeId = details.EmployeeId;
-            if (employeeId <= 0)
+            if (details.EmployeeId <= 0)
             {
                 _ = ToastView.ShowErrorAsync("Invalid employee ID.");
                 return;
             }
+
             var faceRegisterViewModel = new FaceRegisterViewModel(_dashboardService, _userContextService, details, _faceService);
             var page = new FaceRegisterPage(faceRegisterViewModel, async () =>
             {
@@ -79,15 +141,16 @@ public partial class More : ContentPage
                 SecondaryText = "Stay signed in"
             });
             if (!ok) return;
+
             BottomBar.SetClockedIn(false);
             var services = Application.Current!.Handler!.MauiContext!.Services;
             services.GetRequiredService<AuthService>().Logout();
 
             var loginPage = services.GetRequiredService<Login>();
-            #if ANDROID
-                        Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.SetBackgroundDrawable(
-                            new Android.Graphics.Drawables.ColorDrawable(Android.Graphics.Color.ParseColor("#0B2A43")));
-            #endif
+        #if ANDROID
+            Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.SetBackgroundDrawable(
+                new Android.Graphics.Drawables.ColorDrawable(Android.Graphics.Color.ParseColor("#0B2A43")));
+        #endif
             Application.Current!.Windows[0].Page = new NavigationPage(loginPage);
         }
         catch (Exception ex)

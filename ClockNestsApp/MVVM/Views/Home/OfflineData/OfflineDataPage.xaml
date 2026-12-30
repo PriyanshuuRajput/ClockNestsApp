@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClockNestsApp.MVVM.ViewModels.OfflineDataViewModels"
+             xmlns:models="clr-namespace:ClockNestsApp.MVVM.Models.OfflineDataModels"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             x:Class="ClockNestsApp.MVVM.Views.Home.OfflineData.OfflineDataPage"
+             x:DataType="vm:OfflineDataViewModel"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F3F7FB">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E4ECF3" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+            </Style>
+            <Style x:Key="IconChip" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="WidthRequest" Value="34" />
+                <Setter Property="HeightRequest" Value="34" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 11" />
+            </Style>
+            <Style x:Key="ChipGlyph" TargetType="Label">
+                <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#25394A" />
+            </Style>
+            <Style x:Key="RowSub" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="#78899A" />
+            </Style>
+            <Style x:Key="StatCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#8A9AAA" />
+            </Style>
+            <Style x:Key="Button" TargetType="Button">
+                <Setter Property="HeightRequest" Value="42" />
+                <Setter Property="MinimumHeightRequest" Value="42" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="#168FAE" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="#EEF2F6" />
+                                    <Setter Property="TextColor" Value="#78899A" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto,Auto">
+
+        <CollectionView ItemsSource="{Binding Punches}" Margin="14,0"
+                        VerticalScrollBarVisibility="Never">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="0,18,0,10" Spacing="10">
+                    <!-- Header -->
+                    <Border Style="{StaticResource Card}" Padding="16,12">
+                        <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                            <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF7FC"
+                                    WidthRequest="40" HeightRequest="40">
+                                <Label Style="{StaticResource ChipGlyph}" FontSize="17" TextColor="#168FAE"
+                                       Text="{x:Static icons:FontAwesomeSolid.CloudArrowUp}" />
+                            </Border>
+                            <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                <Label Text="Offline data" FontSize="20" FontAttributes="Bold" TextColor="#123B58" />
+                                <Label Text="{Binding Summary}" FontSize="12" TextColor="#78899A" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <!-- Notice -->
+                    <Border Style="{StaticResource Card}" Padding="14,10" BackgroundColor="#FFF7E8"
+                            Stroke="#F6DFB3" IsVisible="{Binding CanSync}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Border Style="{StaticResource IconChip}" BackgroundColor="#FFF0D9">
+                                <Label Style="{StaticResource ChipGlyph}" TextColor="#E49A24"
+                                       Text="{x:Static icons:FontAwesomeSolid.Clock}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                <Label Text="Not sent yet" Style="{StaticResource RowTitle}" />
+                                <Label Text="Tap Sync now when you're online." FontSize="12" TextColor="#8A5A10" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <Label Text="Everything is synced." Style="{StaticResource RowSub}"
+                       HorizontalOptions="Center" Margin="0,48" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:OfflineListData">
+                    <!-- Bottom padding makes the gap between cards -->
+                    <Grid Padding="0,0,0,10">
+                        <Border Style="{StaticResource Card}" Padding="14,12" StrokeShape="RoundRectangle 14">
+                            <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+
+                                <!-- Date -->
+                                <Border BackgroundColor="#DDF7FC" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                        HeightRequest="68" VerticalOptions="Center">
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="{Binding ClockingTime, StringFormat='{0:ddd}'}" FontSize="11"
+                                               FontAttributes="Bold" TextColor="#0F6B86" HorizontalOptions="Center" />
+                                        <Label Text="{Binding ClockingTime, StringFormat='{0:dd}'}" FontSize="20"
+                                               FontAttributes="Bold" TextColor="#123B58" HorizontalOptions="Center" />
+                                        <Label Text="{Binding ClockingTime, StringFormat='{0:MMM}'}" FontSize="11"
+                                               TextColor="#0F6B86" HorizontalOptions="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <!-- Type -->
+                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                    <Label Text="{Binding ClockingTypeName}" Style="{StaticResource RowTitle}" />
+                                    <Label Text="Saved offline" Style="{StaticResource StatCaption}" />
+                                </VerticalStackLayout>
+
+                                <!-- Time and status -->
+                                <VerticalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                                    <Label Text="{Binding ClockingTime, StringFormat='{0:hh:mm tt}'}" FontSize="16"
+                                           FontAttributes="Bold" TextColor="#123B58" HorizontalOptions="End" />
+                                    <Border BackgroundColor="#FFF0D9" StrokeThickness="0" Padding="10,3"
+                                            StrokeShape="RoundRectangle 9" HorizontalOptions="End">
+                                        <Label Text="Pending" FontSize="11" FontAttributes="Bold" TextColor="#8A5A10" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="1" Text="Sync now" Clicked="OnSyncClicked" IsEnabled="{Binding CanSync}"
+                Style="{StaticResource Button}" Margin="14,10" />
+
+        <controls:BottomTabBar x:Name="BottomBar" Grid.Row="2" />
+
+        <!-- Status -->
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           Color="#168FAE" HorizontalOptions="Center" VerticalOptions="Center" />
+
+        <Border Grid.RowSpan="3" IsVisible="{Binding IsSuccess}" Style="{StaticResource Card}" Padding="22,16"
+                StrokeShape="RoundRectangle 14" HorizontalOptions="Center" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="8">
+                <Label Style="{StaticResource ChipGlyph}" FontSize="26" TextColor="#159568"
+                       Text="{x:Static icons:FontAwesomeSolid.CircleCheck}" />
+                <Label Text="Action complete" Style="{StaticResource RowTitle}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <controls:ToastView Grid.RowSpan="3" VerticalOptions="Start" Margin="0,40,0,0" />
+    </Grid>
+</ContentPage>

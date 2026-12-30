@@ -1,33 +1,27 @@
 ﻿using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Plugin.Firebase.CloudMessaging;
 
 namespace ClockNestsApp
 {
-    [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, LaunchMode = LaunchMode.SingleTop, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+    [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTop, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+    [IntentFilter(new[] { "OPEN_ACTIVITY_1" },
+        Categories = new[] { Intent.CategoryDefault })]
     public class MainActivity : MauiAppCompatActivity
     {
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
             FirebaseCloudMessagingImplementation.OnNewIntent(Intent);
-            CreateNotificationChannel();
             RequestNotificationPermission();
         }
 
-        private void CreateNotificationChannel()
+        protected override void OnNewIntent(Intent? intent)
         {
-            if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
-            {
-                var channel = new NotificationChannel("default", "ClockNest Notifications", NotificationImportance.Default)
-                {
-                    Description = "ClockNest app notification channel"
-                };
-                var notificationManager = (NotificationManager)GetSystemService(NotificationService);
-                notificationManager.CreateNotificationChannel(channel);
-                FirebaseCloudMessagingImplementation.ChannelId = "default";
-            }
+            base.OnNewIntent(intent);
+            FirebaseCloudMessagingImplementation.OnNewIntent(intent);
         }
 
         private void RequestNotificationPermission()

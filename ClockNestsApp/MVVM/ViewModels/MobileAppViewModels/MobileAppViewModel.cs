@@ -4,6 +4,7 @@ using ClockNestsApp.MVVM.Models.MobileApp;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.Models.RingfencedCostCentreModels;
 using ClockNestsApp.MVVM.Models.WeeklySummaryModels;
+using ClockNestsApp.MVVM.ViewModels.OfflineDataViewModels;
 using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.Shared;
 using System.ComponentModel;
@@ -363,6 +364,12 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
 
         public async Task LoadDashboardAsync()
         {
+            if (Connectivity.NetworkAccess != NetworkAccess.Internet)
+            {
+                ErrorMessage = string.Empty;
+                RaiseClockStateChanged();
+                return;
+            }
             try
             {
                 IsLoading = true;
@@ -517,7 +524,8 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                     request.PhotoBytes = photo;
                     request.SaveClockInPhotoForSpotCheck = true;
                 }
-
+                if (Connectivity.NetworkAccess != NetworkAccess.Internet)
+                    return await SaveOfflineAsync(request, type);
                 var response = await _dashboardService.SubmitInAsync(request);
                 _selectedCostCentreLocation = null;   // reset after every call
 
@@ -592,7 +600,40 @@ namespace ClockNestsApp.MVVM.ViewModels.MobileAppViewModels
                 IsClockInLoading = false;
             }
         }
+        private async Task<ClockInResult> SaveOfflineAsync(MobileAppAction request, ClockingType type)
+        {
+            if (_details.MobileAppAccess?.Any(x => x.Id == (int)MobileAppAccessTypes.EnableOfflineData) != true)
+            {
+                ClockInMessage = "No internet connection.";
+                return ClockInResult.Failed;
+            }
 
+            await OfflineDataViewModel.AddAsync(request);
+
+            var time = DateTime.Now;
+            LastClockingTime = time;
+
+            if (_userContextService.loggedInUser is { } user)
+            {
+                switch (type)
+                {
+                    case ClockingType.ClockIn:
+                        user.IsClockedIn = true; user.ClockInTime = time; break;
+                    case ClockingType.ClockOut:
+                        user.IsClockedIn = false; user.IsOnBreak = false; user.BreakStartTime = null; break;
+                    case ClockingType.BreakStart:
+                        user.IsOnBreak = true; user.BreakStartTime = time; break;
+                    case ClockingType.BreakEnd:
+                        user.IsOnBreak = false; user.BreakStartTime = null; break;
+                }
+            }
+
+            _selectedCostCentreLocation = null;
+            _clockInPhoto = null;
+            RaiseClockStateChanged();
+            ClockInMessage = $"Saved offline at {time:hh:mm tt}. Sync when you're online.";
+            return ClockInResult.Success;
+        }
         // ---------- Location ----------
 
         private record LocationResult(double? Lat, double? Lng, string? Error);

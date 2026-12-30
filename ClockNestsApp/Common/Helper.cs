@@ -36,5 +36,14 @@ namespace ClockNestsApp.Common
 
             return date.ToString(format, CultureInfo.InvariantCulture);
         }
+        public static string ConvertUtcToLocalTime(string utcTime)
+        {
+            if (DateTime.TryParse(utcTime, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var time))
+            {
+                return time.ToLocalTime().ToString("dd/MM/yyyy hh:mm:ss tt");
+            }
+
+            return utcTime;
+        }
     }
 }
