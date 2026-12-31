@@ -52,9 +52,9 @@ public partial class More : ContentPage
 
     private void ApplyPermissions()
     {
-        PayrollMenu.IsVisible = !Has(MobileAppAccessTypes.HidePayslips);
-        HolidaysMenu.IsVisible = !Has(MobileAppAccessTypes.HideHolidays);
-        DocumentsMenu.IsVisible = !Has(MobileAppAccessTypes.HideUpload);
+        //PayrollMenu.IsVisible = !Has(MobileAppAccessTypes.HidePayslips);
+        //HolidaysMenu.IsVisible = !Has(MobileAppAccessTypes.HideHolidays);
+        //DocumentsMenu.IsVisible = !Has(MobileAppAccessTypes.HideUpload);
         IncidentsMenu.IsVisible = !Has(MobileAppAccessTypes.HideIncident);
         AnnouncementsMenu.IsVisible = !Has(MobileAppAccessTypes.HideAnnoucements);
         CostCentreMenu.IsVisible = !Has(MobileAppAccessTypes.HideChangeCostCentre);

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClockNestsApp.MVVM.ViewModels.WorkflowViewModels"
+             xmlns:models="clr-namespace:ClockNestsApp.MVVM.Models.Documents"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             x:Class="ClockNestsApp.MVVM.Views.Home.WorkFlow.WorkFlowPage"
+             x:DataType="vm:WorkflowViewModel"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F3F7FB">
+
+    <ContentPage.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="Stroke" Value="#E4ECF3" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#168FAE" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="14,18,14,10">
+            <Button Text="‹" FontSize="22" Padding="0" WidthRequest="44" Clicked="OnBackClicked" SemanticProperties.Description="Back" />
+            <Label Grid.Column="1" Text="Workflow" FontSize="20" FontAttributes="Bold" TextColor="#123B58" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="Refresh" Clicked="OnProcessChanged" />
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="14,0,14,10" Padding="10,2">
+            <Picker Title="Select a process" ItemsSource="{Binding Processes}" SelectedItem="{Binding Process}"
+                    ItemDisplayBinding="{Binding Name, x:DataType=vm:WorkflowProcess}"
+                    SelectedIndexChanged="OnProcessChanged" TextColor="#25394A" />
+        </Border>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Items}" Margin="14,0">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <Label Text="Nothing to show. Choose a process." TextColor="#78899A" HorizontalOptions="Center" Margin="0,40" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:EmployeeStageAssignment">
+                    <Border Style="{StaticResource Card}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnItemTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="{Binding AssignmentName}" FontSize="14" FontAttributes="Bold" TextColor="#25394A" />
+                                <Label Text="{Binding StageName, StringFormat='Stage: {0}'}" FontSize="12" TextColor="#78899A" />
+                                <Label Text="{Binding EmployeeSigned, StringFormat='Signed: {0}'}" FontSize="12" FontAttributes="Italic" TextColor="#25394A" />
+                                <Label Text="{Binding EmployeeActionedDisplay, StringFormat='Actioned at: {0}'}" IsVisible="{Binding IsSigned}" FontSize="11" TextColor="#8A9AAA" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Sign" Clicked="OnSignClicked" VerticalOptions="Center"
+                                    IsVisible="{Binding IsNotSigned}" IsEnabled="{Binding IsSignDisabled}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Document sheet -->
+        <Grid Grid.RowSpan="3" IsVisible="{Binding IsSheetOpen}" BackgroundColor="#990E2433">
+            <Border VerticalOptions="End" BackgroundColor="White" Padding="18" StrokeThickness="0" StrokeShape="RoundRectangle 20,20,0,0">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding Selected.AssignmentName}" FontSize="18" FontAttributes="Bold" TextColor="#123B58" />
+                    <Button Text="View" Clicked="OnViewClicked" IsVisible="{Binding HasDocument}" />
+                    <Button Text="Download" Clicked="OnDownloadClicked" IsVisible="{Binding HasDocument}" />
+                    <Button Text="Email" Clicked="OnEmailClicked" IsVisible="{Binding HasDocument}" />
+                    <Button Text="{Binding Selected.LinkName, StringFormat='Open link: {0}'}" Clicked="OnLinkClicked"
+                            IsVisible="{Binding HasLink}" BackgroundColor="#DDF7FC" TextColor="#168FAE" />
+                    <Button Text="Close" Clicked="OnCloseClicked" BackgroundColor="#EEF2F6" TextColor="#25394A" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#168FAE"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <controls:ToastView Grid.RowSpan="3" VerticalOptions="Start" Margin="0,40,0,0" />
+    </Grid>
+</ContentPage>

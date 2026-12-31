@@ -1,4 +1,5 @@
-﻿using ClockNestsApp.MVVM.Models.EmployeeModels;
+﻿using ClockNestsApp.MVVM.Models.Documents;
+using ClockNestsApp.MVVM.Models.EmployeeModels;
 using ClockNestsApp.MVVM.Models.Holiday;
 using ClockNestsApp.MVVM.Models.WorkRecordModels;
 namespace ClockNestsApp.MVVM.Models.MobileAppModels
@@ -63,7 +64,7 @@ namespace ClockNestsApp.MVVM.Models.MobileAppModels
 
         public bool EnableFacialRecognitionSpotCheck { get; set; }
 
-        //public List<Process> Processes { get; set; } = new();
+        public List<Process> Processes { get; set; } = new();
 
         public byte FaceVerificationEnhancedMode { get; set; }
     } 

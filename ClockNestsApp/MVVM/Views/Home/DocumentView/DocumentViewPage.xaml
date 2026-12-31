@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClockNestsApp.MVVM.ViewModels.DocumentViewerViewModels"
+             xmlns:controls="clr-namespace:ClockNestsApp.Controls"
+             xmlns:icons="clr-namespace:IconFont.Maui.FontAwesome;assembly=IconFont.Maui.FontAwesome"
+             x:Class="ClockNestsApp.MVVM.Views.Home.DocumentView.DocumentViewPage"
+             x:DataType="vm:DocumentViewerViewModel"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F3F7FB">
+
+    <ContentPage.Resources>
+        <Style x:Key="Tool" TargetType="Button">
+            <Setter Property="FontFamily" Value="{x:Static icons:FontAwesome.FontFamily}" />
+            <Setter Property="BackgroundColor" Value="#DDF7FC" />
+            <Setter Property="TextColor" Value="#168FAE" />
+            <Setter Property="WidthRequest" Value="44" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Margin="14,18,14,10" Padding="14,12" BackgroundColor="White" Stroke="#E4ECF3" StrokeShape="RoundRectangle 14">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Button Style="{StaticResource Tool}" Text="{x:Static icons:FontAwesomeSolid.ChevronLeft}"
+                        Clicked="OnBackClicked" SemanticProperties.Description="Back" />
+                <Label Grid.Column="1" Text="Document" FontSize="20" FontAttributes="Bold" TextColor="#123B58" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <ScrollView x:Name="Scroller" Grid.Row="1" Orientation="Both" IsVisible="{Binding ShowImage}" SizeChanged="OnScrollerSizeChanged">
+            <Image x:Name="Viewer" Source="{Binding PageImage}" Aspect="AspectFit" Margin="12" HorizontalOptions="Center" VerticalOptions="Start" />
+        </ScrollView>
+        <WebView Grid.Row="1" Source="{Binding PdfUrl}" IsVisible="{Binding ShowWeb}" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,*,Auto,Auto" ColumnSpacing="8" Padding="14,10"
+              BackgroundColor="White" IsVisible="{Binding ShowImage}">
+            <Button Style="{StaticResource Tool}" Text="{x:Static icons:FontAwesomeSolid.ArrowLeft}" Clicked="OnPreviousClicked"
+                    IsVisible="{Binding ShowPaging}" IsEnabled="{Binding CanPrevious}" SemanticProperties.Description="Previous page" />
+            <Button Grid.Column="1" Text="{Binding PageText}" IsVisible="{Binding ShowPaging}" Clicked="OnGoToClicked"
+                    BackgroundColor="Transparent" TextColor="#25394A" FontAttributes="Bold" />
+            <Button Grid.Column="2" Style="{StaticResource Tool}" Text="{x:Static icons:FontAwesomeSolid.ArrowRight}" Clicked="OnNextClicked"
+                    IsVisible="{Binding ShowPaging}" IsEnabled="{Binding CanNext}" SemanticProperties.Description="Next page" />
+            <Button Grid.Column="4" Style="{StaticResource Tool}" Text="{x:Static icons:FontAwesomeSolid.MagnifyingGlassMinus}"
+                    Clicked="OnZoomOutClicked" SemanticProperties.Description="Zoom out" />
+            <Button Grid.Column="5" Style="{StaticResource Tool}" Text="{x:Static icons:FontAwesomeSolid.MagnifyingGlassPlus}"
+                    Clicked="OnZoomInClicked" SemanticProperties.Description="Zoom in" />
+        </Grid>
+
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#168FAE"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <controls:ToastView Grid.RowSpan="3" VerticalOptions="Start" Margin="0,40,0,0" />
+    </Grid>
+</ContentPage>

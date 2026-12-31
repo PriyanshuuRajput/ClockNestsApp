@@ -205,7 +205,23 @@
                                 <TapGestureRecognizer Tapped="OnLeaveRequestsTapped" />
                             </Border.GestureRecognizers>
                         </Border>
-
+                        
+                        <!-- WorkFLow  -->
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border Style="{StaticResource IconChip}" BackgroundColor="#DDF7FC">
+                                    <Label Style="{StaticResource ChipGlyph}" TextColor="#168FAE" Text="{x:Static icons:FontAwesomeSolid.FileSignature}" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Workflow" Style="{StaticResource RowTitle}" />
+                                    <Label Text="Documents to view and sign" Style="{StaticResource RowSub}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Style="{StaticResource ChipGlyph}" TextColor="#78899A" Text="{x:Static icons:FontAwesomeSolid.ChevronRight}" />
+                            </Grid>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnWorkflowTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
                         <!-- Work week -->
                         <Label x:Name="WorkWeekTitle" Text="Your work week" Style="{StaticResource SectionTitle}" />
                         <Border x:Name="WorkWeekCard" Style="{StaticResource Card}" Padding="16,14,16,12">
