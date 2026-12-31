@@ -405,7 +405,11 @@ public partial class Dashboard : ContentPage
         if (Has(MobileAppAccessTypes.HideAnnoucements)) return;
         await OpenPageAsync<ClockNestsApp.MVVM.Views.Announcements.AnnouncementPage>();
     }
-
+    private async void OnWorkflowTapped(object? sender, TappedEventArgs e)
+    {
+        if (Has(MobileAppAccessTypes.HideWorkflow)) return;
+        await OpenPageAsync<ClockNestsApp.MVVM.Views.Home.WorkFlow.WorkFlowPage>();
+    }
     private async Task OpenPageAsync<TPage>() where TPage : Page
     {
         if (_busy) return;

@@ -33,6 +33,11 @@ using Plugin.Firebase.CloudMessaging;
 #if ANDROID
 using Microsoft.Maui.ApplicationModel;
 using Plugin.Firebase.Bundled.Platforms.Android;
+using ClockNestsApp.MVVM.Views.Home.WorkFlow;
+using ClockNestsApp.MVVM.ViewModels.WorkflowViewModels;
+using ClockNestsApp.MVVM.Views.Home.DocumentView;
+using ClockNestsApp.MVVM.ViewModels.DocumentViewerViewModels;
+using ClockNestsApp.Services.Workflow;
 #elif IOS
 using Plugin.Firebase.Bundled.Platforms.iOS;
 #endif
@@ -110,6 +115,13 @@ namespace ClockNestsApp
             builder.Services.AddSingleton<ClockNestsApp.Services.FaceRecognition.FaceService>();
             builder.Services.AddTransient<ClockNestsApp.MVVM.ViewModels.FaceRegisterViewModels.FaceRegisterViewModel>();
             builder.Services.AddTransient<ClockNestsApp.MVVM.Views.Home.FaceRegister.FaceRegisterPage>();
+            // Work FLow Page (opened from Dashboard) 
+            builder.Services.AddTransient<WorkflowViewModel>();
+            builder.Services.AddTransient<WorkflowService>();
+            builder.Services.AddTransient<WorkFlowPage>();
+            //Document View Page 
+            builder.Services.AddTransient<DocumentViewerViewModel>();
+            builder.Services.AddTransient<DocumentViewPage>();
             // Cost centre
             builder.Services.AddTransient<CostCentrePage>();
 

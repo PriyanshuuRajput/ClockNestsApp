@@ -63,9 +63,9 @@
                 <Label x:Name="WorkCaption" Text="Work" Style="{StaticResource SectionCaption}" />
                 <Border x:Name="WorkCard" Style="{StaticResource Card}">
                     <VerticalStackLayout x:Name="WorkMenu">
-                        <controls:MenuRow x:Name="PayrollMenu" Title="Payroll" Route="//payroll" Glyph="{x:Static icons:FontAwesomeSolid.MoneyBill}" IconColor="#159568" IconBackground="#DDF3EA" />
+                        <!--<controls:MenuRow x:Name="PayrollMenu" Title="Payroll" Route="//payroll" Glyph="{x:Static icons:FontAwesomeSolid.MoneyBill}" IconColor="#159568" IconBackground="#DDF3EA" />
                         <controls:MenuRow x:Name="HolidaysMenu" Title="Holidays and schedule" Route="holidays" Glyph="{x:Static icons:FontAwesomeSolid.CalendarDays}" IconColor="#7C55D9" IconBackground="#EEE8FB" />
-                        <controls:MenuRow x:Name="DocumentsMenu" Title="Documents" Route="documents" Glyph="{x:Static icons:FontAwesomeSolid.FileLines}" IconColor="#159568" IconBackground="#DDF7EA" />
+                        <controls:MenuRow x:Name="DocumentsMenu" Title="Documents" Route="documents" Glyph="{x:Static icons:FontAwesomeSolid.FileLines}" IconColor="#159568" IconBackground="#DDF7EA" />-->
                         <controls:MenuRow x:Name="IncidentsMenu" Title="Incidents" Route="incidents" Glyph="{x:Static icons:FontAwesomeSolid.TriangleExclamation}" IconColor="#D9822B" IconBackground="#FFF0D9" />
                         <controls:MenuRow x:Name="AnnouncementsMenu" Title="Announcements" Route="announcements" ShowDivider="False" Glyph="{x:Static icons:FontAwesomeSolid.Bullhorn}" IconColor="#E49A24" IconBackground="#FFF0D9" />
                     </VerticalStackLayout>
