@@ -18,13 +18,16 @@ public partial class More : ContentPage
     private readonly DashboardService _dashboardService;
     private readonly UserContextService _userContextService;
     private readonly FaceService _faceService;
+    private readonly BiometricService _biometric;
+    private bool _syncingSwitch;
 
-    public More(DashboardService dashboardService, UserContextService userContextService, FaceService faceService)
+    public More(DashboardService dashboardService, UserContextService userContextService, FaceService faceService, BiometricService biometric)
     {
         InitializeComponent();
         _dashboardService = dashboardService;
         _userContextService = userContextService;
         _faceService = faceService;
+        _biometric = biometric;
         FaceRegisterMenu.Clicked += FaceRegisterMenu_Clicked;
         SignOutMenu.Clicked += OnSignOutClicked;
     }
@@ -45,6 +48,7 @@ public partial class More : ContentPage
         CostCentreLabel.Text = new CostCentreViewModel(_userContextService).CurrentText;
         VersionLabel.Text = $"ClockNests {AppInfo.VersionString}";
 
+        await LoadBiometricAsync();
         await LoadPhotoAsync();
     }
     private bool Has(MobileAppAccessTypes type) =>
@@ -67,6 +71,65 @@ public partial class More : ContentPage
 
         WorkCaption.IsVisible = WorkCard.IsVisible = rows.Count > 0;
     }
+    private async Task LoadBiometricAsync()
+    {
+        try
+        {
+            var available = await BiometricService.IsAvailableAsync();
+            BiometricRow.IsVisible = BiometricDivider.IsVisible = available;
+            SetBiometricSwitch(available && await _biometric.IsEnabledAsync());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"MORE BIOMETRIC ERROR: {ex}");
+        }
+    }
+
+    private void SetBiometricSwitch(bool on)
+    {
+        _syncingSwitch = true;
+        BiometricSwitch.IsToggled = on;
+        _syncingSwitch = false;
+    }
+
+    private async void OnBiometricToggled(object? sender, ToggledEventArgs e)
+    {
+        if (_syncingSwitch) return;
+        BiometricSwitch.IsEnabled = false;
+
+        try
+        {
+            if (!e.Value)
+            {
+                _biometric.Disable();
+                _ = ToastView.ShowInfoAsync("Biometric sign-in is off.");
+            }
+            else if (!_biometric.CanEnable)
+            {
+                SetBiometricSwitch(false);
+                _ = ToastView.ShowWarningAsync("Sign out and sign in with your password first.");
+            }
+            else if (await _biometric.EnableAsync())
+            {
+                _ = ToastView.ShowSuccessAsync("Biometric sign-in is on.");
+            }
+            else
+            {
+                SetBiometricSwitch(false);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"MORE BIOMETRIC ERROR: {ex}");
+            SetBiometricSwitch(!e.Value);
+            _ = ToastView.ShowErrorAsync("Couldn't change biometric sign-in. Please try again.");
+        }
+        finally
+        {
+            BiometricSwitch.IsEnabled = true;
+        }
+    }
+
     private async Task LoadPhotoAsync()
     {
         try
@@ -147,10 +210,10 @@ public partial class More : ContentPage
             services.GetRequiredService<AuthService>().Logout();
 
             var loginPage = services.GetRequiredService<Login>();
-        #if ANDROID
+#if ANDROID
             Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.SetBackgroundDrawable(
                 new Android.Graphics.Drawables.ColorDrawable(Android.Graphics.Color.ParseColor("#0B2A43")));
-        #endif
+#endif
             Application.Current!.Windows[0].Page = new NavigationPage(loginPage);
         }
         catch (Exception ex)

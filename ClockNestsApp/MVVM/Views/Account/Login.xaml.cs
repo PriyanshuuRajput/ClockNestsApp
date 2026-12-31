@@ -4,6 +4,7 @@ using ClockNestsApp.MVVM.Models;
 using ClockNestsApp.MVVM.Models.MobileAppModels;
 using ClockNestsApp.MVVM.ViewModels.AccountViewModels;
 using ClockNestsApp.MVVM.Views.Account;
+using ClockNestsApp.Services.Account;
 using ClockNestsApp.Services.Shared;
 using Plugin.Maui.Biometric;
 namespace MVVM.Views.Account;
@@ -24,13 +25,32 @@ public partial class Login : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        BiometricLoginButton.IsVisible = false;
 
-        if (autoBiometricLoginAttempted)
+        var remembered = Preferences.Default.Get(AuthService.RememberedUserKey, string.Empty);
+        if (remembered.Length > 0 && string.IsNullOrEmpty(UsernameEntry.Text))
+            UsernameEntry.Text = remembered;
+
+        var ready = await IsBiometricReadyAsync();
+        BiometricLoginButton.IsVisible = ready;
+
+        if (!ready || autoBiometricLoginAttempted)
             return;
 
         autoBiometricLoginAttempted = true;
-        await AutoBiometricLoginAsync();
+        await PerformBiometricLoginAsync();
+    }
+
+    private async Task<bool> IsBiometricReadyAsync()
+    {
+        try
+        {
+            return await BiometricService.IsAvailableAsync() && await _viewModel.HasSavedCredentialsAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Biometric check failed: {ex}");
+            return false;
+        }
     }
 
     private static UserContextService GetUserContext() => Application.Current!.Handler!.MauiContext!.Services.GetRequiredService<UserContextService>();
@@ -79,15 +99,11 @@ public partial class Login : ContentPage
 
             if (result.Success && result.MobileAppDetails != null)
             {
-                // TODO: "must change password" check goes here once the flag is known
                 OpenDashboard(result.MobileAppDetails, result.User, GetUserContext());
                 return;
             }
 
-            await ToastView.ShowErrorAsync(
-                string.IsNullOrWhiteSpace(result.ErrorMessage)
-                    ? "Login failed. Please check your credentials."
-                    : result.ErrorMessage);
+            await ToastView.ShowErrorAsync(string.IsNullOrWhiteSpace(result.ErrorMessage) ? "Login failed. Please check your credentials." : result.ErrorMessage);
         }
         finally
         {
@@ -99,10 +115,10 @@ public partial class Login : ContentPage
     {
         userContextService.SetSession(details, employee);
 
-        #if ANDROID
-                Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.SetBackgroundDrawable(
-                    new Android.Graphics.Drawables.ColorDrawable(Android.Graphics.Color.ParseColor("#F3F7FB")));
-        #endif
+#if ANDROID
+        Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.SetBackgroundDrawable(
+            new Android.Graphics.Drawables.ColorDrawable(Android.Graphics.Color.ParseColor("#F3F7FB")));
+#endif
 
         Application.Current!.Windows[0].Page = new AppShell();
     }
@@ -122,24 +138,6 @@ public partial class Login : ContentPage
         catch (Exception)
         {
             await ToastView.ShowErrorAsync("Couldn't open the page. Please try again.");
-        }
-    }
-    private async Task AutoBiometricLoginAsync()
-    {
-        try
-        {
-            var biometric = BiometricAuthenticationService.Default;
-
-            var status = await biometric.GetAuthenticationStatusAsync();
-            var hasSaved = await _viewModel.HasSavedCredentialsAsync();
-            if (status != BiometricHwStatus.Success || !hasSaved)
-                return;
-
-            await PerformBiometricLoginAsync();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Auto Biometric Error: {ex}");
         }
     }
     private async void BiometricSignIn(object sender, EventArgs e)
@@ -182,7 +180,8 @@ public partial class Login : ContentPage
                 return;
             }
 
-            BiometricLoginButton.IsVisible = true;
+            // Saved login is deleted if the server rejected it
+            BiometricLoginButton.IsVisible = await _viewModel.HasSavedCredentialsAsync();
 
             await ToastView.ShowErrorAsync(string.IsNullOrWhiteSpace(login.ErrorMessage) ? "Sign in failed. Please use your password." : login.ErrorMessage);
         }
@@ -202,5 +201,4 @@ public partial class Login : ContentPage
     {
         await ToastView.ShowInfoAsync("Microsoft sign-in isn't configured yet.");
     }
-    private void OnRememberMeTapped(object? sender, TappedEventArgs e) => RememberCheckBox.IsChecked = !RememberCheckBox.IsChecked;
 }

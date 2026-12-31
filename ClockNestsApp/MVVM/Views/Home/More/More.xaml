@@ -76,6 +76,15 @@
                     <VerticalStackLayout>
                         <controls:MenuRow x:Name="FaceRegisterMenu" Title="Face register" Glyph="{x:Static icons:FontAwesomeSolid.UserCheck}" IconColor="#168FAE" IconBackground="#DDF7FC" />
                         <controls:MenuRow Title="Change password" Route="changepassword" Glyph="{x:Static icons:FontAwesomeSolid.Lock}" IconColor="#7C55D9" IconBackground="#EEE8FB" />
+                        <Grid x:Name="BiometricRow" IsVisible="False" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="0,10">
+                            <Border WidthRequest="36" HeightRequest="36" BackgroundColor="#DDF7FC" StrokeThickness="0" StrokeShape="RoundRectangle 11">
+                                <Label Text="{x:Static icons:FontAwesomeSolid.Fingerprint}" FontFamily="{x:Static icons:FontAwesome.FontFamily}"
+                                       FontSize="16" TextColor="#168FAE" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Biometric sign-in" FontSize="14" FontAttributes="Bold" TextColor="#25394A" VerticalOptions="Center" />
+                            <Switch x:Name="BiometricSwitch" Grid.Column="2" OnColor="#1899B5" VerticalOptions="Center" Toggled="OnBiometricToggled" />
+                        </Grid>
+                        <BoxView x:Name="BiometricDivider" IsVisible="False" HeightRequest="1" Color="#E4ECF3" />
                         <controls:MenuRow Title="Change region" Route="changeregion" Glyph="{x:Static icons:FontAwesomeSolid.Globe}" IconColor="#168FAE" IconBackground="#DDF7FC" />
                         <controls:MenuRow x:Name="CostCentreMenu" Title="Cost centre" Route="costcentre" ShowDivider="False" Glyph="{x:Static icons:FontAwesomeSolid.Building}" IconColor="#159568" IconBackground="#DDF3EA" />
                     </VerticalStackLayout>

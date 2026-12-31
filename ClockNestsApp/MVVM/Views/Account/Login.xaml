@@ -90,35 +90,15 @@
                                         ReturnType="Go"
                                         Text="{Binding Password}"
                                         Completed="OnPasswordCompleted" />
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
-                                <CheckBox x:Name="RememberCheckBox"
-                                          Grid.Column="0"
-                                          IsChecked="{Binding RememberMe}"
-                                          Color="#1899B5"
-                                          VerticalOptions="Center"
-                                          Margin="-6,0,0,0" />
-
-                                <Label Grid.Column="1"
-                                       Text="Remember me"
-                                       FontSize="13"
-                                       TextColor="#6E7A89"
-                                       VerticalOptions="Center">
-                                    <Label.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnRememberMeTapped" />
-                                    </Label.GestureRecognizers>
-                                </Label>
-
-                                <Label Grid.Column="2"
-                                       Text="Forgot password?"
-                                       FontSize="13"
-                                       FontAttributes="Bold"
-                                       TextColor="#159DB8"
-                                       VerticalOptions="Center">
-                                    <Label.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="ForgotPassword" />
-                                    </Label.GestureRecognizers>
-                                </Label>
-                            </Grid>
+                            <Label Text="Forgot password?"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#159DB8"
+                                   HorizontalOptions="End">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="ForgotPassword" />
+                                </Label.GestureRecognizers>
+                            </Label>
                         </VerticalStackLayout>
 
                         <!-- Primary action -->
@@ -190,7 +170,7 @@
 
                     </VerticalStackLayout>
                 </Border>
-                
+
                 <!-- Footer -->
                 <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
 
@@ -220,6 +200,6 @@
 
             </VerticalStackLayout>
         </ScrollView>
-        
+
     </Grid>
 </ContentPage>

@@ -5,6 +5,7 @@ using ClockNestsApp.MVVM.ViewModels.MobileAppViewModels;
 using ClockNestsApp.MVVM.ViewModels.OfflineDataViewModels;
 using ClockNestsApp.MVVM.Views.Home.LeaveRequest;
 using ClockNestsApp.MVVM.Views.Home.OfflineData;
+using ClockNestsApp.Services.Account;
 using ClockNestsApp.Services.Announcements;
 using ClockNestsApp.Services.Dashboard;
 using ClockNestsApp.Services.Shared;
@@ -22,6 +23,7 @@ public partial class Dashboard : ContentPage
     private readonly AnnouncementService _announcementService;
     private readonly UserContextService _userContextService;
     private readonly MobileAppViewModel _viewModel;
+    private readonly BiometricService _biometric;
     private bool _firstLoad = true;
     private bool _skeletonOn;
     private bool _onBreak;
@@ -30,13 +32,14 @@ public partial class Dashboard : ContentPage
     private DateTime _breakStart;
     private IDispatcherTimer? _breakTimer;
 
-    public Dashboard(DashboardService dashboardService, UserContextService userContextService, AnnouncementService announcementService)
+    public Dashboard(DashboardService dashboardService, UserContextService userContextService, AnnouncementService announcementService, BiometricService biometric)
     {
         InitializeComponent();
 
         _details = userContextService.loggedInUser ?? throw new InvalidOperationException("Dashboard opened without a signed-in session.");
         _userContextService = userContextService;
         _announcementService = announcementService;
+        _biometric = biometric;
         _viewModel = new MobileAppViewModel(dashboardService, _details, userContextService);
         EmployeeName.Text = $"Welcome back, {_details.EmployeeName ?? "Employee"}";
         BindingContext = _viewModel;
@@ -105,6 +108,7 @@ public partial class Dashboard : ContentPage
         await UpdatePendingAsync();
         await LoadDashboardAsync();
         await LoadLatestAnnouncementAsync();
+        await OfferBiometricAsync();
         await SetupPushAsync();
     }
 
@@ -443,6 +447,35 @@ public partial class Dashboard : ContentPage
         bool expand = message.MaxLines == 1;
         message.LineBreakMode = expand ? LineBreakMode.WordWrap : LineBreakMode.TailTruncation;
         message.MaxLines = expand ? -1 : 1;
+    }
+
+    // ---------- Biometric offer (once per user) ----------
+
+    private async Task OfferBiometricAsync()
+    {
+        try
+        {
+            if (!await _biometric.ShouldOfferAsync()) return;
+            _biometric.MarkAsked();
+
+            bool ok = await ConfirmationView.ShowAsync(new PopupOptions
+            {
+                Tone = PopupTone.Success,
+                Icon = FontAwesomeSolid.Fingerprint,
+                Title = "Enable biometric sign-in?",
+                Message = "Sign in faster next time. You can change this in More.",
+                PrimaryText = "Enable",
+                PrimaryIcon = FontAwesomeSolid.Check,
+                SecondaryText = "Not now"
+            });
+
+            if (ok && await _biometric.EnableAsync())
+                _ = ToastView.ShowSuccessAsync("Biometric sign-in is on.");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Biometric offer failed: {ex}");
+        }
     }
 
     // ---------- Push ----------

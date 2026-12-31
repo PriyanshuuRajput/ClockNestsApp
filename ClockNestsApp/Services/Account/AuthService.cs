@@ -17,6 +17,7 @@ namespace ClockNestsApp.Services.Account
     {
         private const string TokenKey = "auth_token";
         private const string UsernameKey = "login_username";
+        public const string RememberedUserKey = "remembered_username";
         private const string BaseUrl = "https://hatchdesk-001-site1.ftempurl.com";
         private const string ConnectionError = "Unable to connect to the server.";
         private const string ResponseError = "Invalid server response.";
@@ -26,12 +27,14 @@ namespace ClockNestsApp.Services.Account
         private readonly IHttpClientFactory _httpClient;
         private readonly Security _security;
         private readonly UserContextService _userContextService;
+        private readonly BiometricService _biometric;
 
-        public AuthService(IHttpClientFactory httpClient, Security security, UserContextService userContextService)
+        public AuthService(IHttpClientFactory httpClient, Security security, UserContextService userContextService, BiometricService biometric)
         {
             _httpClient = httpClient;
             _security = security;
             _userContextService = userContextService;
+            _biometric = biometric;
         }
 
         private HttpClient CreateClient() => _httpClient.CreateClient("ClockNestClient");
@@ -98,11 +101,10 @@ namespace ClockNestsApp.Services.Account
                 _userContextService.SetSession(details);
                 await SecureStorage.Default.SetAsync(UsernameKey, username);
 
-                if (!useSavedCredentials)
-                {
-                    if (login.RememberMe) await _security.SaveCredentialsAsync(username, hash);
-                    else _security.DeleteCredentials();
-                }
+                await _biometric.OnSignedInAsync(username, hash);
+
+                // Pre-fills the username on the next sign-in
+                Preferences.Default.Set(RememberedUserKey, username);
 
                 _ = RegisterPushTokenAsync(client, details.UserId);
 
@@ -130,6 +132,7 @@ namespace ClockNestsApp.Services.Account
         {
             SecureStorage.Default.Remove(TokenKey);
             _userContextService.ClearSession();
+            _biometric.ClearSession();
 
             if (clearSavedCredentials)
                 _security.DeleteCredentials();
